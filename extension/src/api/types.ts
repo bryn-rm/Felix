@@ -23,18 +23,30 @@ export interface AssistItem {
   created_at: string;
 }
 
+interface MeetingIdentity {
+  id: string;
+  title: string | null;
+  status: "recording" | "processing" | "done" | "error";
+  template: string | null;
+  source: string;
+  meeting_type: "general" | "interview" | null;
+  user_role: "candidate" | "interviewer" | null;
+  started_at: string | null;
+}
+
 export interface Snapshot {
-  meeting: {
-    id: string;
-    title: string | null;
-    status: "recording" | "processing" | "done" | "error";
-    template: string | null;
-    source: string;
-    meeting_type: "general" | "interview" | null;
-    user_role: "candidate" | "interviewer" | null;
-    started_at: string | null;
-    ended_at: string | null;
-  };
+  meeting: MeetingIdentity & { ended_at: string | null };
   items: AssistItem[];
   capture_attached: boolean | null;
+}
+
+// GET /meetings/active-assist. Same pinning as above.
+export interface ActiveMeeting extends MeetingIdentity {
+  /** Same heartbeat semantics as Snapshot; null for a manual session. */
+  capture_attached: boolean | null;
+}
+
+export interface ActiveMeetings {
+  meetings: ActiveMeeting[];
+  has_more: boolean;
 }

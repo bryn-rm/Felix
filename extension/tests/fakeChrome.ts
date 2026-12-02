@@ -12,10 +12,12 @@ export function fakeChrome() {
       onInstalled: { addListener: vi.fn() },
       onMessage: { addListener: vi.fn() },
     },
+    windows: { getCurrent: vi.fn(async () => ({ id: 7 })) },
     identity: { getRedirectURL: () => redirect, launchWebAuthFlow: vi.fn() },
     storage: {
       session: {
-        get: async (k: string) => ({ [k]: values[k] }),
+        get: async (k: string | null) =>
+          k === null ? { ...values } : { [k]: values[k] },
         set: async (update: Record<string, unknown>) =>
           Object.assign(values, update),
         remove: async (keys: string | string[]) => {

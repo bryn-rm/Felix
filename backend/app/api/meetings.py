@@ -44,6 +44,22 @@ router = APIRouter()
 # guidance, but we validate at the edge so the picker can't drift silently).
 _TEMPLATES = {"general", "one_on_one", "interview", "sales", "standup", "user_research"}
 
+# Is the capturing device still attached? Shared by the live-view snapshot and
+# the active-assist list so both report the same liveness. Callers bind
+# MEETING_SOURCE_CAPTURE as $3. The stale window is interpolated, not bound: it
+# is a module constant that must stay pinned to the writer's heartbeat
+# interval, and constant query text preserves the prepared-statement cache.
+_CAPTURE_ATTACHED_SQL = (
+    "CASE WHEN source = $3 THEN "
+    "  status = 'recording' "
+    "  AND capture_connection_id IS NOT NULL "
+    f"  AND capture_heartbeat_at >= NOW() - INTERVAL '{CAPTURE_HEARTBEAT_STALE_S} seconds' "
+    "ELSE NULL END AS capture_attached "
+)
+
+# Open meetings returned to the extension's picker; older ones join by link.
+ACTIVE_ASSIST_LIMIT = 20
+
 
 async def _require_capture_enabled(user_id: str) -> None:
     """Fail closed: hide the whole capture surface (404) when the flag is off/unset.
@@ -234,6 +250,39 @@ async def list_capture_meetings(current_user: dict = Depends(get_current_user)):
     return {"meetings": await meeting_service.list_meetings(user_id)}
 
 
+# Declared before GET /{meeting_id}, which would otherwise capture this path.
+@router.get("/active-assist")
+@limiter.limit("30/minute")
+async def list_active_assist_meetings(
+    request: Request,
+    current_user: dict = Depends(get_current_user),
+):
+    """The user's open meetings, for a Live Assist client to choose one to join.
+
+    Metadata only, newest first, capped: a picker needs a name, a start time,
+    the mode and whether capture is attached — never the transcript, notes or
+    context digest, which `GET /meetings` would send for every meeting. Fails
+    closed 404 on the assist gates, which also tells a client that Live Assist
+    is not enabled for this account.
+    """
+    user_id = current_user["id"]
+    if not await _assist_enabled(user_id):
+        raise HTTPException(status_code=404, detail="Not found")
+    rows = await db.query(
+        "SELECT id, title, status, source, template, meeting_type, user_role, "
+        "started_at, "
+        + _CAPTURE_ATTACHED_SQL
+        + "FROM meetings WHERE user_id = $1 AND status = 'recording' "
+        "ORDER BY started_at DESC NULLS LAST, created_at DESC, id DESC "
+        "LIMIT $2",
+        user_id, ACTIVE_ASSIST_LIMIT + 1, MEETING_SOURCE_CAPTURE,
+    )
+    return {
+        "meetings": rows[:ACTIVE_ASSIST_LIMIT],
+        "has_more": len(rows) > ACTIVE_ASSIST_LIMIT,
+    }
+
+
 @router.post("/{meeting_id}/notes")
 @limiter.limit("120/minute")
 async def save_capture_notes(
@@ -349,15 +398,8 @@ async def get_live_assist_view(
         # re-sent on every poll.
         "SELECT id, title, status, source, template, meeting_type, user_role, "
         "started_at, ended_at, "
-        "CASE WHEN source = $3 THEN "
-        "  status = 'recording' "
-        "  AND capture_connection_id IS NOT NULL "
-        # Interpolated, not a bound parameter: it is a module constant that
-        # must stay pinned to the writer's heartbeat interval, and keeping the
-        # query text constant preserves the prepared-statement cache.
-        f"  AND capture_heartbeat_at >= NOW() - INTERVAL '{CAPTURE_HEARTBEAT_STALE_S} seconds' "
-        "ELSE NULL END AS capture_attached "
-        "FROM meetings WHERE id = $1 AND user_id = $2",
+        + _CAPTURE_ATTACHED_SQL
+        + "FROM meetings WHERE id = $1 AND user_id = $2",
         meeting_id, user_id, MEETING_SOURCE_CAPTURE,
     )
     if not meeting:

@@ -124,8 +124,12 @@ it("reconstructs a session, serializes rotation, scopes grants and signs out loc
   expect(
     await createBroker(auth, "anon")({ type: "token", user: account.id }),
   ).toEqual({ ...account, token: "second" });
+  fake.values["felix.selection.user-1.7"] = "meeting";
+  fake.values["unrelated"] = "kept";
   await broker({ type: "logout" });
   expect(String(http.mock.calls.at(-1)?.[0])).toContain("logout?scope=local");
+  expect(fake.values["felix.selection.user-1.7"]).toBeUndefined();
+  expect(fake.values["unrelated"]).toBe("kept");
   expect(await broker({ type: "status" })).toBeNull();
 });
 

@@ -72,3 +72,41 @@ article p {
   outline: 3px solid #a2b6ff;
   outline-offset: 2px;
 }
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+.meetings {
+  list-style: none;
+  margin: 0.75rem 0;
+  padding: 0;
+}
+.meetings li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  background: #19263b;
+  padding: 0.7rem 0.8rem;
+  margin-bottom: 0.5rem;
+  border-radius: 0.55rem;
+}
+.meetings li div {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.meetings span,
+.meta {
+  color: #aab5d3;
+  font-size: 0.9rem;
+}
+details {
+  margin-top: 1.25rem;
+}
+summary {
+  cursor: pointer;
+}

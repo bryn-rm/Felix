@@ -1,75 +1,142 @@
-import { useEffect, useState, useRef, type FormEvent } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { IDENTITY, request, type Account } from "./messages";
 import type { Snapshot } from "./api/types";
-import { loadMeeting } from "./viewer";
+import { ApiError, describe } from "./api/client";
+import { connectionLabel, loadSelection, saveSelection } from "./discovery";
+import { MeetingPicker } from "./picker";
+import { MEETING_UNAVAILABLE, loadMeeting } from "./viewer";
 import "./styles.css";
 
-function Viewer({ account }: { account: Account }) {
-  const [link, setLink] = useState("");
+// Mounted per account and meeting (keyed by both), so nothing from a previous
+// selection can render here; unmounting aborts its read.
+function MeetingView({
+  user,
+  id,
+  onLeave,
+  onGone,
+}: {
+  user: string;
+  id: string;
+  onLeave: () => void;
+  onGone: (reason: string) => void;
+}) {
   const [meeting, setMeeting] = useState<Snapshot | null>(null);
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
   const current = useRef<AbortController>();
-  useEffect(() => () => current.current?.abort(), []);
-  async function open(event: FormEvent) {
-    event.preventDefault();
+  const gone = useRef(onGone);
+  gone.current = onGone;
+  const load = useCallback(async () => {
     current.current?.abort();
     const controller = new AbortController();
     current.current = controller;
-    setMeeting(null);
-    setMessage("Loading meeting…");
+    setLoading(true);
     try {
-      const data = await loadMeeting(
-        link.trim(),
-        account.id,
-        controller.signal,
-      );
+      const data = await loadMeeting(id, user, controller.signal);
       if (!controller.signal.aborted) {
         setMeeting(data);
         setMessage("");
       }
     } catch (error) {
-      if (!controller.signal.aborted)
-        setMessage(
-          error instanceof Error ? error.message : "Could not load meeting.",
-        );
+      if (controller.signal.aborted) return;
+      // Not this account's, or no longer visible: forget the selection.
+      if (error instanceof ApiError && [403, 404].includes(error.status))
+        return gone.current(MEETING_UNAVAILABLE);
+      setMessage(
+        error instanceof ApiError
+          ? describe(error, MEETING_UNAVAILABLE)
+          : error instanceof Error
+            ? error.message
+            : "Could not load this meeting.",
+      );
+    } finally {
+      if (!controller.signal.aborted) setLoading(false);
     }
-  }
+  }, [id, user]);
+  useEffect(() => {
+    void load();
+    return () => current.current?.abort();
+  }, [load]);
+
+  const visible = meeting?.items.filter((item) => !item.dismissed) ?? [];
   return (
-    <>
-      <form onSubmit={open}>
-        <label htmlFor="viewer">Felix meeting viewer link</label>
-        <input
-          id="viewer"
-          type="url"
-          required
-          value={link}
-          onChange={(e) => setLink(e.target.value)}
-        />
-        <button>Open meeting</button>
-      </form>
-      <p role="status">{message}</p>
+    <section>
+      <div className="bar">
+        <button onClick={onLeave}>All meetings</button>
+        <button disabled={loading} onClick={() => void load()}>
+          {loading ? "Loading…" : "Refresh"}
+        </button>
+      </div>
+      {message && <p role="alert">{message}</p>}
       {meeting && (
-        <section>
+        <>
           <h2>{meeting.meeting.title || "Untitled meeting"}</h2>
-          {meeting.items
-            .filter((item) => !item.dismissed)
-            .map((item) => (
-              <article key={item.id}>
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-              </article>
-            ))}
-          {meeting.items.every((item) => item.dismissed) && (
+          <p className="meta">
+            {meeting.meeting.status === "recording"
+              ? connectionLabel({
+                  ...meeting.meeting,
+                  capture_attached: meeting.capture_attached,
+                })
+              : "This meeting has ended."}
+          </p>
+          {visible.map((item) => (
+            <article key={item.id}>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </article>
+          ))}
+          {!visible.length && (
             <p>
               {meeting.items.length
                 ? "All saved cards have been dismissed."
                 : "No saved cards yet."}
             </p>
           )}
-        </section>
+        </>
       )}
-    </>
+    </section>
+  );
+}
+
+// One account's choice of meeting in this window. Joining is always explicit;
+// a remembered selection is revalidated by the meeting read itself.
+function Session({ account }: { account: Account }) {
+  const [selected, setSelected] = useState<string | null>();
+  const [notice, setNotice] = useState("");
+  const saving = useRef<Promise<void>>(Promise.resolve());
+  useEffect(() => {
+    let live = true;
+    loadSelection(account.id).then(
+      (id) => live && setSelected(id),
+      () => live && setSelected(null),
+    );
+    return () => {
+      live = false;
+    };
+  }, [account.id]);
+  const choose = useCallback(
+    (id: string | null, reason = "") => {
+      setNotice(reason);
+      setSelected(id);
+      // Chained so a quick leave-then-join cannot store out of order.
+      saving.current = saving.current
+        .then(() => saveSelection(account.id, id))
+        .catch(() => {});
+    },
+    [account.id],
+  );
+  if (selected === undefined) return <p role="status">Loading…</p>;
+  return selected ? (
+    <MeetingView
+      key={account.id + ":" + selected}
+      user={account.id}
+      id={selected}
+      onLeave={() => choose(null)}
+      onGone={(reason) => choose(null, reason)}
+    />
+  ) : (
+    <MeetingPicker user={account.id} notice={notice} onJoin={(id) => choose(id)} />
   );
 }
 
@@ -132,7 +199,7 @@ function Panel() {
             <strong>{account.email}</strong>
             <button onClick={() => void update("logout")}>Sign out</button>
           </div>
-          <Viewer key={account.id} account={account} />
+          <Session key={account.id} account={account} />
         </>
       ) : (
         <>

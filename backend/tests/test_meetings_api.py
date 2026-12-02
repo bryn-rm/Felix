@@ -796,6 +796,113 @@ def test_live_view_still_serves_an_ended_meeting(client, monkeypatch):
     assert resp.json()["meeting"]["status"] == "done"
 
 
+# --- Active-assist meeting list (Chrome extension picker) -------------------
+
+_ACTIVE_ROW = {
+    "id": "m-1", "title": "Roadmap", "status": "recording",
+    "source": "browser_capture", "template": "general",
+    "meeting_type": "general", "user_role": None,
+    "started_at": None, "capture_attached": True,
+}
+
+
+def test_active_assist_404s_when_assist_disabled(client, monkeypatch):
+    """The gated-off 404 is the extension's 'not enabled' signal."""
+    from unittest.mock import AsyncMock
+
+    from app.api import meetings as meetings_api
+
+    monkeypatch.setattr(meetings_api, "_capture_enabled", AsyncMock(return_value=True))
+    monkeypatch.setattr(meetings_api, "_assist_enabled", AsyncMock(return_value=False))
+    query = AsyncMock(return_value=[])
+    monkeypatch.setattr(meetings_api.db, "query", query)
+
+    assert client.get("/meetings/active-assist").status_code == 404
+    query.assert_not_awaited()
+
+
+def test_active_assist_is_not_captured_by_the_meeting_detail_route(client, monkeypatch):
+    from unittest.mock import AsyncMock
+
+    from app.api import meetings as meetings_api
+
+    monkeypatch.setattr(meetings_api, "_capture_enabled", AsyncMock(return_value=True))
+    monkeypatch.setattr(meetings_api, "_assist_enabled", AsyncMock(return_value=True))
+    monkeypatch.setattr(meetings_api.db, "query", AsyncMock(return_value=[]))
+    get_meeting = AsyncMock(return_value=None)
+    monkeypatch.setattr(meetings_api.meeting_service, "get_meeting", get_meeting)
+
+    resp = client.get("/meetings/active-assist")
+
+    assert resp.status_code == 200
+    assert resp.json() == {"meetings": [], "has_more": False}
+    get_meeting.assert_not_awaited()
+
+
+def test_active_assist_reads_only_the_owners_open_meeting_metadata(client, monkeypatch):
+    from unittest.mock import AsyncMock
+
+    from app.api import meetings as meetings_api
+    from app.models.meeting import MEETING_SOURCE_CAPTURE
+
+    monkeypatch.setattr(meetings_api, "_assist_enabled", AsyncMock(return_value=True))
+    query = AsyncMock(return_value=[dict(_ACTIVE_ROW)])
+    monkeypatch.setattr(meetings_api.db, "query", query)
+
+    body = client.get("/meetings/active-assist").json()
+
+    sql, *args = query.await_args.args
+    assert args == ["user-cap-1", meetings_api.ACTIVE_ASSIST_LIMIT + 1, MEETING_SOURCE_CAPTURE]
+    assert "WHERE user_id = $1 AND status = 'recording'" in sql
+    assert "ORDER BY started_at DESC NULLS LAST, created_at DESC, id DESC" in sql
+    assert "LIMIT $2" in sql
+    assert "SELECT *" not in sql
+    for leaked in ("user_notes", "live_context", "segments", "transcript"):
+        assert leaked not in sql
+    # Wire fields consumed by the packaged Chrome picker.
+    assert set(body) == {"meetings", "has_more"}
+    assert set(body["meetings"][0]) == {
+        "id", "title", "status", "source", "template", "meeting_type", "user_role",
+        "started_at", "capture_attached",
+    }
+
+
+@pytest.mark.parametrize("found,expected_more", [(20, False), (21, True)])
+def test_active_assist_caps_the_list_and_reports_more(client, monkeypatch, found, expected_more):
+    from unittest.mock import AsyncMock
+
+    from app.api import meetings as meetings_api
+
+    monkeypatch.setattr(meetings_api, "_assist_enabled", AsyncMock(return_value=True))
+    rows = [{**_ACTIVE_ROW, "id": f"m-{i}"} for i in range(found)]
+    monkeypatch.setattr(meetings_api.db, "query", AsyncMock(return_value=rows))
+
+    body = client.get("/meetings/active-assist").json()
+
+    assert [m["id"] for m in body["meetings"]] == [f"m-{i}" for i in range(20)]
+    assert body["has_more"] is expected_more
+
+
+def test_active_assist_reports_capture_liveness_like_the_snapshot(client, monkeypatch):
+    """Same heartbeat expression as live-view: stale capture is False, a manual
+    session (no socket to lose) is None."""
+    from unittest.mock import AsyncMock
+
+    from app.api import meetings as meetings_api
+
+    monkeypatch.setattr(meetings_api, "_assist_enabled", AsyncMock(return_value=True))
+    query = AsyncMock(return_value=[
+        {**_ACTIVE_ROW, "id": "stale", "capture_attached": False},
+        {**_ACTIVE_ROW, "id": "manual", "source": "manual_notes", "capture_attached": None},
+    ])
+    monkeypatch.setattr(meetings_api.db, "query", query)
+
+    body = client.get("/meetings/active-assist").json()
+
+    assert [m["capture_attached"] for m in body["meetings"]] == [False, None]
+    assert meetings_api._CAPTURE_ATTACHED_SQL in query.await_args.args[0]
+
+
 # ===========================================================================
 # WebSocket
 # ===========================================================================

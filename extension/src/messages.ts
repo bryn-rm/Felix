@@ -1,5 +1,7 @@
 export const SESSION = "felix.auth";
 export const IDENTITY = "felix.identity";
+// Joined meeting per user and window: SELECTION + user + "." + windowId.
+export const SELECTION = "felix.selection.";
 export type Account = { id: string; email: string };
 export type Grant = Account & { token: string };
 export type Command =
@@ -20,10 +22,13 @@ export function isCommand(value: unknown): value is Command {
   );
 }
 
+// A failure the worker reported, with text safe to show in the panel.
+export class BrokerError extends Error {}
+
 export async function request(
   command: Command,
 ): Promise<Grant | Account | null> {
   const reply = await chrome.runtime.sendMessage(command);
-  if (!reply?.ok) throw Error(reply?.error || "Felix sign-in is unavailable.");
+  if (!reply?.ok) throw new BrokerError(reply?.error || "Felix sign-in is unavailable.");
   return reply.value;
 }

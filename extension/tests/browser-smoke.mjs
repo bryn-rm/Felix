@@ -12,11 +12,12 @@ import { chromium } from "playwright-core";
 
 const consentDelay = process.argv.includes("--slow-consent") ? 305_000 : 0;
 const id = "12345678-1234-1234-1234-123456789abc";
+const other = "87654321-4321-4321-4321-cba987654321";
 const user = { id: "user-1", email: "pilot@example.test" };
 let challenge,
   redirect,
   rotations = 0,
-  reads = 0,
+  reads = [],
   signedOut = false;
 const fixture = createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
@@ -58,11 +59,27 @@ const fixture = createServer(async (req, res) => {
         token_type: "bearer",
       }),
     );
-  } else if (url.pathname === "/meetings/" + id + "/live-view") {
-    reads++;
+  } else if (url.pathname.startsWith("/meetings/")) {
+    reads.push(url.pathname);
     if (req.headers.authorization !== "Bearer access-1")
       res.writeHead(401).end("{}");
-    else
+    else if (url.pathname === "/meetings/active-assist")
+      res.end(
+        JSON.stringify({
+          meetings: [
+            {
+              id,
+              title: "Design review",
+              status: "recording",
+              source: "browser_capture",
+              started_at: new Date().toISOString(),
+              capture_attached: true,
+            },
+          ],
+          has_more: false,
+        }),
+      );
+    else if (url.pathname === "/meetings/" + id + "/live-view")
       res.end(
         JSON.stringify({
           meeting: { id, title: "Design review", status: "recording" },
@@ -77,6 +94,7 @@ const fixture = createServer(async (req, res) => {
           capture_attached: true,
         }),
       );
+    else res.writeHead(404).end("{}");
   } else if (url.pathname === "/auth/v1/logout") {
     assert.equal(url.searchParams.get("scope"), "local");
     signedOut = true;
@@ -120,25 +138,52 @@ try {
   await page.goto(panel);
   await page.getByRole("button", { name: "Sign in with Google" }).click();
   await page.getByText(user.email).waitFor({ timeout: consentDelay + 30000 });
-  const second = await browser.newPage();
-  await second.goto(panel);
-  await second.getByText(user.email).waitFor();
+  // Sign-in lands on the picker. The fixture refuses its first token (401),
+  // so the list also proves one refresh-and-retry.
+  const joinButton = page.getByRole("button", { name: "Join Design review" });
+  await joinButton.waitFor();
+  await page.getByText("Recording in Felix").waitFor();
+  assert.equal(rotations, 1);
   const client = await browser.newCDPSession(page);
   await client.send("ServiceWorker.enable");
   await client.send("ServiceWorker.stopAllWorkers");
+  await joinButton.click();
+  await page.getByText("Pick a launch date.").waitFor();
+  assert.equal(rotations, 1);
+  // Reopening the panel in the same window restores the joined meeting.
+  await page.reload();
+  await page.getByText("Pick a launch date.").waitFor();
+  assert.equal(await joinButton.count(), 0);
+  await page.getByRole("button", { name: "All meetings" }).click();
+  await joinButton.waitFor();
+  await page.reload();
+  await joinButton.waitFor();
+
+  const second = await browser.newPage();
+  await second.goto(panel);
+  await second.getByText(user.email).waitFor();
+  await second.getByText("Join with a viewer link").click();
+  await second
+    .getByLabel("Felix meeting viewer link")
+    .fill(origin + "/meetings/live/" + other + "/viewer");
+  await second.getByRole("button", { name: "Open meeting" }).click();
+  await second.getByText("This meeting is not available for this account.").waitFor();
+  await second.getByText("Join with a viewer link").click();
   await second
     .getByLabel("Felix meeting viewer link")
     .fill(origin + "/meetings/live/" + id + "/viewer");
   await second.getByRole("button", { name: "Open meeting" }).click();
   await second.getByText("Pick a launch date.").waitFor();
-  assert.equal(rotations, 1);
-  assert.equal(reads, 2);
+
   await page.getByRole("button", { name: "Sign out" }).click();
   await second.getByRole("button", { name: "Sign in with Google" }).waitFor();
   assert.equal(await second.getByText("Pick a launch date.").count(), 0);
   assert.ok(signedOut);
+  assert.equal(rotations, 1);
+  assert.ok(reads.every((path) => path.startsWith("/meetings/")));
+  assert.ok(!reads.some((path) => /\/(ws|end|notes|assist)/.test(path)));
   console.log(
-    "Unpacked Chromium: PKCE, worker restart, bearer read/401 rotation, cards and two-panel logout passed.",
+    "Unpacked Chromium: PKCE, 401 rotation, picker join after worker restart, remembered selection, link join, unavailable meeting, and two-panel logout passed.",
   );
 } finally {
   await browser?.close();

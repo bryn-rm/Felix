@@ -1,6 +1,6 @@
 # Felix Live Assist for Chrome
 
-Phase 1 lets a signed-in Felix user paste a meeting viewer link and read its saved cards in a Chrome side panel. Use the toolbar button to open the panel. Recording runs in the Felix capture tab. Open meeting reads a fresh snapshot each time.
+A signed-in Felix user picks one of their open meetings (or pastes a viewer link) and reads its saved cards in a Chrome side panel. Use the toolbar button to open the panel. Recording runs in the Felix capture tab. Joining is always explicit, and the joined meeting is remembered per window until sign-out or browser restart. Refresh reads a fresh snapshot.
 
 ## Build and load the development extension
 
@@ -9,7 +9,7 @@ Use Node 20.19 or later and Chrome 129 or later. Run these commands from `extens
 1. Run `npm ci` and copy `.env.example` to `.env.local`. Set the test deployment’s web, API and Supabase origins and its Supabase **publishable** key or legacy **anon** JWT. Use bare HTTPS origins, or HTTP on localhost for local testing. Each build embeds the public settings and derives the manifest’s host permissions from them.
 2. Add the exact development callback `https://dbemffenialhagihjlekikgookkcbkpm.chromiumapp.org/` under the test Supabase project’s **Authentication → URL Configuration → Redirect URLs**. Keep the Google provider’s callback to Supabase configured for that project.
 3. Run `npm run build -- --mode development`. Enable Developer mode at `chrome://extensions`, select **Load unpacked**, and choose `extension/dist/`. This build uses the development public key in `dev-public-key.txt` to keep the callback stable across checkouts.
-4. Start or open a synthetic meeting with Live Assist enabled in Felix and copy its viewer link. Click the Felix toolbar action, sign in with Google, confirm the displayed email, paste the link, and choose **Open meeting**.
+4. Start or open a synthetic meeting with Live Assist enabled in Felix and copy its viewer link. Click the Felix toolbar action, sign in with Google, confirm the displayed email, and choose **Join** on the meeting. To join by link instead, open **Join with a viewer link**, paste it, and choose **Open meeting**.
 
 For a distribution build, run `npm run build` with the target environment’s public settings. The store assigns its own extension ID. Configure its exact callback in the corresponding Supabase project before testing that build.
 
