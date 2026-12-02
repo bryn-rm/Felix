@@ -1,103 +1,13 @@
 import { useCallback, useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
-import { IDENTITY, request, type Account } from "./messages";
-import type { Snapshot } from "./api/types";
-import { ApiError, describe } from "./api/client";
-import { connectionLabel, loadSelection, saveSelection } from "./discovery";
+import { HIDE_CONTENT, IDENTITY, request, type Account } from "./messages";
+import { loadSelection, saveSelection } from "./discovery";
+import { MeetingView } from "./meeting";
 import { MeetingPicker } from "./picker";
-import { MEETING_UNAVAILABLE, loadMeeting } from "./viewer";
 import "./styles.css";
 
-// Mounted per account and meeting (keyed by both), so nothing from a previous
-// selection can render here; unmounting aborts its read.
-function MeetingView({
-  user,
-  id,
-  onLeave,
-  onGone,
-}: {
-  user: string;
-  id: string;
-  onLeave: () => void;
-  onGone: (reason: string) => void;
-}) {
-  const [meeting, setMeeting] = useState<Snapshot | null>(null);
-  const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false);
-  const current = useRef<AbortController>();
-  const gone = useRef(onGone);
-  gone.current = onGone;
-  const load = useCallback(async () => {
-    current.current?.abort();
-    const controller = new AbortController();
-    current.current = controller;
-    setLoading(true);
-    try {
-      const data = await loadMeeting(id, user, controller.signal);
-      if (!controller.signal.aborted) {
-        setMeeting(data);
-        setMessage("");
-      }
-    } catch (error) {
-      if (controller.signal.aborted) return;
-      // Not this account's, or no longer visible: forget the selection.
-      if (error instanceof ApiError && [403, 404].includes(error.status))
-        return gone.current(MEETING_UNAVAILABLE);
-      setMessage(
-        error instanceof ApiError
-          ? describe(error, MEETING_UNAVAILABLE)
-          : error instanceof Error
-            ? error.message
-            : "Could not load this meeting.",
-      );
-    } finally {
-      if (!controller.signal.aborted) setLoading(false);
-    }
-  }, [id, user]);
-  useEffect(() => {
-    void load();
-    return () => current.current?.abort();
-  }, [load]);
-
-  const visible = meeting?.items.filter((item) => !item.dismissed) ?? [];
-  return (
-    <section>
-      <div className="bar">
-        <button onClick={onLeave}>All meetings</button>
-        <button disabled={loading} onClick={() => void load()}>
-          {loading ? "Loading…" : "Refresh"}
-        </button>
-      </div>
-      {message && <p role="alert">{message}</p>}
-      {meeting && (
-        <>
-          <h2>{meeting.meeting.title || "Untitled meeting"}</h2>
-          <p className="meta">
-            {meeting.meeting.status === "recording"
-              ? connectionLabel({
-                  ...meeting.meeting,
-                  capture_attached: meeting.capture_attached,
-                })
-              : "This meeting has ended."}
-          </p>
-          {visible.map((item) => (
-            <article key={item.id}>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </article>
-          ))}
-          {!visible.length && (
-            <p>
-              {meeting.items.length
-                ? "All saved cards have been dismissed."
-                : "No saved cards yet."}
-            </p>
-          )}
-        </>
-      )}
-    </section>
-  );
-}
+// A preference, not a credential, so it may outlive the browser session.
+const ONBOARDED = "felix.onboarded";
 
 // One account's choice of meeting in this window. Joining is always explicit;
 // a remembered selection is revalidated by the meeting read itself.
@@ -140,6 +50,22 @@ function Session({ account }: { account: Account }) {
   );
 }
 
+function Onboarding({ onDone }: { onDone: () => void }) {
+  return (
+    <aside className="note" aria-label="About this panel">
+      <p>
+        Recording stays in your Felix tab. This panel only shows the meeting’s
+        cards, and closing it does not stop or change the recording.
+      </p>
+      <p>
+        If you share your screen or this window, other people can see this
+        panel. Use <strong>Hide content</strong> before sharing.
+      </p>
+      <button onClick={onDone}>Got it</button>
+    </aside>
+  );
+}
+
 type Action = "status" | "login" | "logout";
 const BUSY_LABEL: Record<Action, string> = {
   status: "Checking account…",
@@ -151,6 +77,9 @@ function Panel() {
   const [account, setAccount] = useState<Account | null>(null);
   const [busy, setBusy] = useState<Action | null>("status");
   const [message, setMessage] = useState("");
+  // null until read: content stays hidden rather than flashing on reopen.
+  const [hidden, setHidden] = useState<boolean | null>(null);
+  const [onboarded, setOnboarded] = useState(true);
   const generation = useRef(0);
   async function update(type: Action) {
     const version = ++generation.current;
@@ -179,14 +108,30 @@ function Panel() {
         setMessage("");
         setBusy(null);
       }
+      // Hiding in one window hides every panel.
+      if (HIDE_CONTENT in changes)
+        setHidden(changes[HIDE_CONTENT].newValue === true);
     }
     chrome.storage.session.onChanged.addListener(changed);
     void update("status");
+    chrome.storage.session.get(HIDE_CONTENT).then(
+      (values) => setHidden(values[HIDE_CONTENT] === true),
+      () => setHidden(false),
+    );
+    chrome.storage.local.get(ONBOARDED).then(
+      (values) => setOnboarded(values[ONBOARDED] === true),
+      () => setOnboarded(false),
+    );
     return () => {
       ++generation.current;
       chrome.storage.session.onChanged.removeListener(changed);
     };
   }, []);
+  function toggleHidden() {
+    const next = !hidden;
+    setHidden(next);
+    void chrome.storage.session.set({ [HIDE_CONTENT]: next });
+  }
   return (
     <>
       <header>
@@ -197,9 +142,37 @@ function Panel() {
         <>
           <div className="account">
             <strong>{account.email}</strong>
-            <button onClick={() => void update("logout")}>Sign out</button>
+            <span className="actions">
+              <button
+                aria-pressed={hidden === true}
+                disabled={hidden === null}
+                onClick={toggleHidden}
+              >
+                {hidden ? "Show content" : "Hide content"}
+              </button>
+              <button onClick={() => void update("logout")}>Sign out</button>
+            </span>
           </div>
-          <Session key={account.id} account={account} />
+          {!onboarded && (
+            <Onboarding
+              onDone={() => {
+                setOnboarded(true);
+                void chrome.storage.local.set({ [ONBOARDED]: true });
+              }}
+            />
+          )}
+          {hidden !== false && (
+            <p className="meta" role="status">
+              {hidden === null
+                ? "Loading…"
+                : "Content hidden. Felix is still following this meeting."}
+            </p>
+          )}
+          {/* Stays mounted while hidden so polling and the selection persist;
+              `hidden` removes it from the rendered (and shared) page. */}
+          <div className="session" hidden={hidden !== false}>
+            <Session key={account.id} account={account} />
+          </div>
         </>
       ) : (
         <>

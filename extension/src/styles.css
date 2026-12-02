@@ -8,7 +8,22 @@
 }
 body {
   margin: 0;
-  padding: 1.25rem;
+}
+/* Full-height column: the header and meeting state stay put and only the
+   card stream scrolls (the picker scrolls the whole column). */
+#root {
+  box-sizing: border-box;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  overflow-y: auto;
+}
+.session:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 header,
 .account {
@@ -54,19 +69,10 @@ button:disabled {
   opacity: 0.65;
   cursor: wait;
 }
-article {
-  background: #19263b;
-  padding: 0.8rem;
-  margin: 0.75rem 0;
-  border-radius: 0.55rem;
-}
-article h3 {
+h1,
+h2,
+h3 {
   margin: 0;
-  font-size: 1rem;
-}
-article p {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 :focus-visible {
   outline: 3px solid #a2b6ff;
@@ -109,4 +115,173 @@ details {
 }
 summary {
   cursor: pointer;
+}
+.account .actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.note {
+  background: #19263b;
+  border: 1px solid #3a4a6e;
+  border-radius: 0.55rem;
+  padding: 0.2rem 0.8rem 0.8rem;
+  margin-bottom: 1rem;
+}
+.meeting {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 0.6rem;
+  position: relative;
+}
+.meeting-head {
+  overflow-wrap: anywhere;
+}
+.meeting-head p {
+  margin: 0.2rem 0 0;
+}
+.state {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.state-live {
+  color: #ffb4b4;
+}
+.state-warn {
+  color: #ffd38a;
+}
+.state-calm {
+  color: #9be8c4;
+}
+.state-ended {
+  color: #aab5d3;
+}
+.stale {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.45rem;
+  background: #3b2f12;
+  color: #ffe3a8;
+  font-size: 0.9rem;
+}
+.stream {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.stream > div + div {
+  margin-top: 0.6rem;
+}
+.empty {
+  text-align: center;
+  padding: 2rem 1rem;
+}
+.card {
+  background: #19263b;
+  padding: 0.75rem;
+  border-radius: 0.55rem;
+  overflow-wrap: anywhere;
+}
+.card h3 {
+  font-size: 1rem;
+  margin-top: 0.3rem;
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.75rem;
+  color: #aab5d3;
+}
+.kind {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.3rem;
+}
+.kind-context {
+  background: #12324a;
+  color: #a9dcff;
+}
+.kind-answer {
+  background: #222a55;
+  color: #c3c9ff;
+}
+.kind-fact {
+  background: #133a2e;
+  color: #a6f0cf;
+}
+.kind-contradiction {
+  background: #43320f;
+  color: #ffd98f;
+}
+.kind-follow_up {
+  background: #3d1d45;
+  color: #f4b8ff;
+}
+.question {
+  margin: 0.4rem 0 0;
+  font-style: italic;
+  color: #aab5d3;
+  font-size: 0.85rem;
+}
+.md {
+  font-size: 0.92rem;
+  color: #d3daf0;
+}
+.md p {
+  margin: 0.35rem 0;
+}
+.md .heading {
+  font-weight: 600;
+  color: #edf1ff;
+}
+.md .li {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.2rem 0 0.2rem 0.2rem;
+}
+.md code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+}
+.md p code,
+.md .li code {
+  background: #0d1526;
+  padding: 0.05rem 0.3rem;
+  border-radius: 0.25rem;
+}
+.md .code {
+  margin: 0.5rem 0;
+  border: 1px solid #2c3a58;
+  border-radius: 0.4rem;
+  background: #0b1220;
+}
+.md .lang {
+  padding: 0.2rem 0.5rem;
+  border-bottom: 1px solid #2c3a58;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: #8a96b8;
+}
+.md pre {
+  margin: 0;
+  padding: 0.5rem;
+  max-height: 18rem;
+  overflow: auto;
+}
+.link {
+  margin-top: 0.5rem;
+}
+.new-cards {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 4px 14px #0008;
 }

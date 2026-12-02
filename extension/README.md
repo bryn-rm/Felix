@@ -1,6 +1,6 @@
 # Felix Live Assist for Chrome
 
-A signed-in Felix user picks one of their open meetings (or pastes a viewer link) and reads its saved cards in a Chrome side panel. Use the toolbar button to open the panel. Recording runs in the Felix capture tab. Joining is always explicit, and the joined meeting is remembered per window until sign-out or browser restart. Refresh reads a fresh snapshot.
+A signed-in Felix user picks one of their open meetings (or pastes a viewer link) and reads its saved cards in a Chrome side panel. Use the toolbar button to open the panel. Recording runs in the Felix capture tab. Joining is always explicit, and the joined meeting is remembered per window until sign-out or browser restart. While the panel is visible and the meeting is recording, cards refresh every five seconds (with backoff on errors); an ended meeting is shown read-only. **Hide content** hides meeting content in every panel before screen sharing.
 
 ## Build and load the development extension
 

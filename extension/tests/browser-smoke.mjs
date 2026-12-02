@@ -18,7 +18,18 @@ let challenge,
   redirect,
   rotations = 0,
   reads = [],
-  signedOut = false;
+  signedOut = false,
+  meetingStatus = "recording";
+const card = (n, body = "Pick a launch date.") => ({
+  id: String(n),
+  kind: "context",
+  source: "proactive",
+  title: n === 1 ? "Next decision" : "Card " + n,
+  body,
+  transcript_ts: n * 10,
+  dismissed: false,
+});
+const items = [card(1)];
 const fixture = createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   let body = "";
@@ -60,7 +71,7 @@ const fixture = createServer(async (req, res) => {
       }),
     );
   } else if (url.pathname.startsWith("/meetings/")) {
-    reads.push(url.pathname);
+    reads.push(req.method + " " + url.pathname);
     if (req.headers.authorization !== "Bearer access-1")
       res.writeHead(401).end("{}");
     else if (url.pathname === "/meetings/active-assist")
@@ -82,16 +93,14 @@ const fixture = createServer(async (req, res) => {
     else if (url.pathname === "/meetings/" + id + "/live-view")
       res.end(
         JSON.stringify({
-          meeting: { id, title: "Design review", status: "recording" },
-          items: [
-            {
-              id: "1",
-              title: "Next decision",
-              body: "Pick a launch date.",
-              dismissed: false,
-            },
-          ],
-          capture_attached: true,
+          meeting: {
+            id,
+            title: "Design review",
+            status: meetingStatus,
+            source: "browser_capture",
+          },
+          items,
+          capture_attached: meetingStatus === "recording",
         }),
       );
     else res.writeHead(404).end("{}");
@@ -150,6 +159,42 @@ try {
   await joinButton.click();
   await page.getByText("Pick a launch date.").waitFor();
   assert.equal(rotations, 1);
+  await page.getByText("Live · recording in your Felix tab").waitFor();
+  await page.getByRole("button", { name: "Got it" }).click();
+
+  // Live polling at side-panel width: new cards arrive without a reload, and a
+  // reader at the newest edge is followed without a New cards prompt.
+  await page.setViewportSize({ width: 360, height: 640 });
+  const long = "A long card body that wraps. ".repeat(12);
+  for (let n = 2; n <= 8; n++) items.push(card(n, long));
+  await page.getByText("Card 8", { exact: true }).waitFor({ timeout: 15000 });
+  assert.equal(await page.getByRole("button", { name: "New cards ↓" }).count(), 0);
+  // A reader scrolled up is not moved; a New cards control appears instead.
+  await page.evaluate(() => {
+    document.querySelector(".stream").scrollTop = 0;
+  });
+  await page.waitForTimeout(200);
+  items.push(card(9, "Fresh card body."));
+  const newCards = page.getByRole("button", { name: "New cards ↓" });
+  await newCards.waitFor({ timeout: 15000 });
+  assert.equal(await page.evaluate(() => document.querySelector(".stream").scrollTop), 0);
+  await newCards.click();
+  await page.waitForTimeout(200);
+  const newestVisible = await page.evaluate(() => {
+    const stream = document.querySelector(".stream").getBoundingClientRect();
+    const title = [...document.querySelectorAll(".card h3")].at(-1).getBoundingClientRect();
+    return title.top >= stream.top && title.bottom <= stream.bottom;
+  });
+  assert.ok(newestVisible);
+  assert.equal(await newCards.count(), 0);
+
+  // Hide content removes every card from the rendered page and keeps polling.
+  await page.getByRole("button", { name: "Hide content" }).click();
+  assert.equal(await page.getByText("Fresh card body.").isVisible(), false);
+  assert.equal(await page.getByText("Design review").isVisible(), false);
+  await page.getByText("Content hidden").waitFor();
+  await page.getByRole("button", { name: "Show content" }).click();
+  await page.getByText("Fresh card body.").waitFor();
   // Reopening the panel in the same window restores the joined meeting.
   await page.reload();
   await page.getByText("Pick a launch date.").waitFor();
@@ -175,15 +220,24 @@ try {
   await second.getByRole("button", { name: "Open meeting" }).click();
   await second.getByText("Pick a launch date.").waitFor();
 
+  // Ending the meeting makes the panel read-only and stops live polling.
+  meetingStatus = "done";
+  await second.getByText("Meeting ended", { exact: true }).waitFor({ timeout: 15000 });
+  await second.getByRole("button", { name: "Open the meeting in Felix" }).waitFor();
+  const liveReads = () => reads.filter((r) => r.endsWith("/live-view")).length;
+  const afterEnd = liveReads();
+  await second.waitForTimeout(12000);
+  assert.equal(liveReads(), afterEnd);
+
   await page.getByRole("button", { name: "Sign out" }).click();
   await second.getByRole("button", { name: "Sign in with Google" }).waitFor();
   assert.equal(await second.getByText("Pick a launch date.").count(), 0);
   assert.ok(signedOut);
   assert.equal(rotations, 1);
-  assert.ok(reads.every((path) => path.startsWith("/meetings/")));
-  assert.ok(!reads.some((path) => /\/(ws|end|notes|assist)/.test(path)));
+  // Read-only client: every Felix API request was a GET of a read route.
+  assert.ok(reads.every((r) => /^GET \/meetings\/(active-assist|[0-9a-f-]{36}\/live-view)$/.test(r)));
   console.log(
-    "Unpacked Chromium: PKCE, 401 rotation, picker join after worker restart, remembered selection, link join, unavailable meeting, and two-panel logout passed.",
+    "Unpacked Chromium: PKCE, 401 rotation, picker join after worker restart, live polling, reader follow and New cards, hide content, remembered selection, link join, unavailable meeting, read-only end with polling stopped, GET-only reads, and two-panel logout passed.",
   );
 } finally {
   await browser?.close();
