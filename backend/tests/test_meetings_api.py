@@ -590,6 +590,17 @@ def test_live_view_returns_meeting_identity_and_dismissal_state(client, monkeypa
 
     assert resp.status_code == 200
     body = resp.json()
+    # Wire fields consumed by the packaged Chrome viewer.
+    assert set(body) == {"meeting", "items", "capture_attached"}
+    assert set(body["meeting"]) == {
+        "id", "title", "status", "source", "template", "meeting_type", "user_role",
+        "started_at", "ended_at",
+    }
+    assert set(body["items"][0]) == {
+        "id", "kind", "source", "question", "title", "body", "transcript_ts",
+        "dismissed", "request_id", "answer_type", "depth", "parent_item_id",
+        "expansion_options", "created_at",
+    }
     assert body["meeting"]["title"] == "Roadmap"
     assert body["meeting"]["status"] == "recording"
     assert body["items"][0]["id"] == "i-1"

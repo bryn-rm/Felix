@@ -111,6 +111,7 @@ temp/
 CODEBASE_REVIEW.md
 CLAUDE_CODEBASE_REVIEW.md
 *_REVIEW.md
+/docs/CHROME_EXTENSION_IMPLEMENTATION_PLAN.md
 .codex
 meeting_capture.MD
 meeting_capture_phases.md
@@ -119,3 +120,10 @@ GDPR_COMPLIANCE_ROADMAP.md
 graphify-out/
 .claude/settings.local.json
 design-reference/
+
+# Packaged Chrome extension
+/extension/node_modules/
+/extension/dist/
+/extension/coverage/
+/extension/.env*
+!/extension/.env.example
