@@ -1,5 +1,5 @@
 import { AuthClient, type Session } from "@supabase/auth-js";
-import { SESSION, IDENTITY, SELECTION, type Command } from "./messages";
+import { ASK, SESSION, IDENTITY, SELECTION, type Command } from "./messages";
 
 const PENDING = "felix.login";
 const VERIFIER = SESSION + "-code-verifier";
@@ -134,8 +134,8 @@ export function createBroker(authOrigin: string, publicKey: string) {
       try {
         await auth.signOut({ scope: "local" });
       } finally {
-        const joined = Object.keys(await area.get(null)).filter((key) =>
-          key.startsWith(SELECTION),
+        const joined = Object.keys(await area.get(null)).filter(
+          (key) => key.startsWith(SELECTION) || key.startsWith(ASK),
         );
         await area.remove([
           SESSION,

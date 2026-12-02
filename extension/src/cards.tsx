@@ -1,8 +1,7 @@
 // Adapted from frontend/src/components/meetings/AssistMarkdown.tsx and
 // AssistCard.tsx. Keep the parsing identical (tests/cards.test.tsx mirrors
 // frontend/src/__tests__/AssistMarkdown.test.tsx): no links, no raw HTML.
-// Styling is plain CSS here instead of Tailwind. Dismiss and expansion
-// controls arrive with Phase 4.
+// Styling is plain CSS here instead of Tailwind.
 import { Fragment, type ReactNode } from "react";
 import type { AssistItem } from "./api/types";
 
@@ -90,7 +89,32 @@ export function formatTs(ts: number | null): string | null {
   return Math.floor(total / 60) + ":" + String(total % 60).padStart(2, "0");
 }
 
-export function AssistCard({ item }: { item: AssistItem }) {
+// The concise card already carries a simple implementation, so "code" means
+// the full one; label the buttons by what they add.
+const EXPANSION_LABEL: Record<string, string> = {
+  code: "Full solution",
+  walkthrough: "Walk through",
+  edge_cases: "Edge cases",
+  architecture: "Architecture",
+  scale: "Scale",
+  tradeoffs: "Trade-offs",
+};
+
+export function AssistCard({
+  item,
+  onDismiss,
+  onExpand,
+  busy = false,
+}: {
+  item: AssistItem;
+  /** Omitted when the meeting has ended or state can't be verified. */
+  onDismiss?: (id: string) => void;
+  onExpand?: (
+    question: string,
+    options: { intent: "expand"; parentItemId: string; focus: string },
+  ) => void;
+  busy?: boolean;
+}) {
   const kind = KIND_LABEL[item.kind] ? item.kind : "context";
   const ts = formatTs(item.transcript_ts);
   return (
@@ -99,10 +123,41 @@ export function AssistCard({ item }: { item: AssistItem }) {
         <span className={"kind kind-" + kind}>{KIND_LABEL[kind]}</span>
         {ts && <span>{ts}</span>}
         {item.source === "ask" && <span>Your question</span>}
+        {onDismiss && (
+          <button
+            className="dismiss"
+            onClick={() => onDismiss(item.id)}
+            aria-label="Dismiss on all your Felix devices"
+            title="Dismiss on all your Felix devices"
+          >
+            ×
+          </button>
+        )}
       </div>
       {item.question && <p className="question">“{item.question}”</p>}
       <h3>{item.title}</h3>
       <AssistMarkdown body={item.body} />
+      {onExpand && !!item.expansion_options?.length && (
+        <div className="expand">
+          {/* Only the options the card itself offers. */}
+          {item.expansion_options.map((focus) => (
+            <button
+              key={focus}
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                onExpand(item.question ?? item.title, {
+                  intent: "expand",
+                  parentItemId: item.id,
+                  focus,
+                })
+              }
+            >
+              {EXPANSION_LABEL[focus] ?? focus.replace("_", " ")}
+            </button>
+          ))}
+        </div>
+      )}
     </article>
   );
 }

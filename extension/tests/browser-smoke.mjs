@@ -30,6 +30,11 @@ const card = (n, body = "Pick a launch date.") => ({
   dismissed: false,
 });
 const items = [card(1)];
+// Ask fixture: "answer" replies at once, "hold" parks the request (the panel
+// closes mid-ask), "limit" refuses with the meeting's ask cap.
+let askMode = "answer",
+  held = null;
+const posts = [];
 const fixture = createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   let body = "";
@@ -90,7 +95,36 @@ const fixture = createServer(async (req, res) => {
           has_more: false,
         }),
       );
-    else if (url.pathname === "/meetings/" + id + "/live-view")
+    else if (req.method === "POST" && url.pathname === "/meetings/" + id + "/assist/ask") {
+      posts.push(payload);
+      if (askMode === "limit")
+        res
+          .writeHead(400)
+          .end(JSON.stringify({ code: "ask_limit", message: "Ask limit reached for this meeting." }));
+      else if (askMode === "hold") held = { payload, res };
+      else {
+        const answer = {
+          id: "a-" + posts.length,
+          kind: "answer",
+          source: "ask",
+          question: payload.question,
+          title: "Answer: " + payload.question,
+          body: payload.intent === "expand" ? "Expanded body." : "Answer body.",
+          dismissed: false,
+          request_id: payload.request_id,
+          expansion_options: payload.intent === "expand" ? [] : ["code"],
+        };
+        items.push(answer);
+        res.end(JSON.stringify({ item: answer }));
+      }
+    } else if (req.method === "POST" && /\/assist\/[^/]+\/dismiss$/.test(url.pathname)) {
+      const itemId = url.pathname.split("/").at(-2);
+      if (itemId === "2") res.writeHead(500).end("{}");
+      else {
+        items.find((i) => i.id === itemId).dismissed = true;
+        res.end(JSON.stringify({ dismissed: true }));
+      }
+    } else if (url.pathname === "/meetings/" + id + "/live-view")
       res.end(
         JSON.stringify({
           meeting: {
@@ -195,6 +229,67 @@ try {
   await page.getByText("Content hidden").waitFor();
   await page.getByRole("button", { name: "Show content" }).click();
   await page.getByText("Fresh card body.").waitFor();
+
+  // Ask: Enter sends the full payload once and the answer appears.
+  const box = page.getByLabel("Ask Felix a question");
+  await box.fill("What did we agree?");
+  await box.press("Enter");
+  await page.getByText("Answer: What did we agree?").waitFor();
+  assert.equal(posts.length, 1);
+  assert.deepEqual(Object.keys(posts[0]).sort(), [
+    "focus", "intent", "parent_item_id", "question", "request_id",
+  ]);
+  assert.equal(posts[0].intent, "answer");
+  // Expansion uses the card's own option and is a separate ask.
+  await page.getByRole("button", { name: "Full solution" }).click();
+  await page.getByText("Expanded body.").waitFor();
+  assert.equal(posts[1].intent, "expand");
+  assert.equal(posts[1].parent_item_id, "a-1");
+  assert.equal(posts[1].focus, "code");
+  assert.notEqual(posts[1].request_id, posts[0].request_id);
+
+  // Dismissal is shared and optimistic; a refusal brings the card back.
+  const dismissOn = (title) =>
+    page
+      .locator(".card", { has: page.getByRole("heading", { name: title, exact: true }) })
+      .getByRole("button", { name: "Dismiss on all your Felix devices" });
+  await dismissOn("Card 3").click();
+  await page.getByRole("heading", { name: "Card 3", exact: true }).waitFor({ state: "detached" });
+  await dismissOn("Card 2").click();
+  await page.getByText("Couldn't dismiss that card").waitFor();
+  await page.getByRole("heading", { name: "Card 2", exact: true }).waitFor();
+
+  // The panel closes (here: reloads) mid-ask. The answer is saved anyway, and
+  // the reopened panel reconciles it from the snapshot instead of resending.
+  askMode = "hold";
+  await box.fill("Held question?");
+  await box.press("Enter");
+  await page.getByText("Felix is working on your question…").waitFor();
+  while (!held) await page.waitForTimeout(50);
+  await page.reload();
+  items.push({
+    id: "a-held",
+    kind: "answer",
+    source: "ask",
+    question: held.payload.question,
+    title: "Answer: Held question?",
+    body: "Saved while the panel was closed.",
+    dismissed: false,
+    request_id: held.payload.request_id,
+  });
+  held.res.destroy();
+  await page.getByText("Saved while the panel was closed.").waitFor({ timeout: 15000 });
+  assert.equal(posts.length, 3);
+  assert.equal(await page.getByRole("button", { name: "Retry" }).count(), 0);
+
+  // The meeting's ask cap closes asking with no Retry.
+  askMode = "limit";
+  await box.fill("One more?");
+  await box.press("Enter");
+  await page.getByText("Ask limit reached for this meeting.").waitFor();
+  assert.ok(await box.isDisabled());
+  assert.equal(await page.getByRole("button", { name: "Retry" }).count(), 0);
+  askMode = "answer";
   // Reopening the panel in the same window restores the joined meeting.
   await page.reload();
   await page.getByText("Pick a launch date.").waitFor();
@@ -224,6 +319,13 @@ try {
   meetingStatus = "done";
   await second.getByText("Meeting ended", { exact: true }).waitFor({ timeout: 15000 });
   await second.getByRole("button", { name: "Open the meeting in Felix" }).waitFor();
+  // Read-only once ended: no asking, expansion or dismissal.
+  assert.equal(await second.getByLabel("Ask Felix a question").count(), 0);
+  assert.equal(
+    await second.getByRole("button", { name: "Dismiss on all your Felix devices" }).count(),
+    0,
+  );
+  assert.equal(await second.getByRole("button", { name: "Full solution" }).count(), 0);
   const liveReads = () => reads.filter((r) => r.endsWith("/live-view")).length;
   const afterEnd = liveReads();
   await second.waitForTimeout(12000);
@@ -234,10 +336,14 @@ try {
   assert.equal(await second.getByText("Pick a launch date.").count(), 0);
   assert.ok(signedOut);
   assert.equal(rotations, 1);
-  // Read-only client: every Felix API request was a GET of a read route.
-  assert.ok(reads.every((r) => /^GET \/meetings\/(active-assist|[0-9a-f-]{36}\/live-view)$/.test(r)));
+  // Only the read routes plus ask and dismiss: never capture, notes or end.
+  assert.ok(
+    reads.every((r) =>
+      /^(GET \/meetings\/(active-assist|[0-9a-f-]{36}\/live-view)|POST \/meetings\/[0-9a-f-]{36}\/assist\/(ask|[^/]+\/dismiss))$/.test(r),
+    ),
+  );
   console.log(
-    "Unpacked Chromium: PKCE, 401 rotation, picker join after worker restart, live polling, reader follow and New cards, hide content, remembered selection, link join, unavailable meeting, read-only end with polling stopped, GET-only reads, and two-panel logout passed.",
+    "Unpacked Chromium: PKCE, 401 rotation, picker join after worker restart, live polling, reader follow and New cards, hide content, ask and expand, dismiss and rollback, mid-ask reload reconciled without resend, ask cap, remembered selection, link join, unavailable meeting, read-only end with polling stopped, only read, ask and dismiss requests, and two-panel logout passed.",
   );
 } finally {
   await browser?.close();

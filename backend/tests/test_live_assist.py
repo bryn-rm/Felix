@@ -728,6 +728,7 @@ async def test_call_deadline_beats_the_client_and_reports_it(monkeypatch):
         "type": "assist_error",
         "request_id": "req-slow",
         "message": "That took too long to answer — ask for a smaller piece of it.",
+        "code": "ask_failed",
     }]
     # The per-request timeout is passed too, so httpx tears the socket down.
     assert fake.calls[0]["timeout"] == 0.02
@@ -771,7 +772,7 @@ async def test_watcher_stops_on_exhausted_budget(monkeypatch):
 
     assert fake.calls == [] and inserted == []
     assert emitted == [{"type": "assist_error", "request_id": None,
-                        "message": "over budget"}]
+                        "message": "over budget", "code": "ai_budget"}]
 
 
 async def test_finals_never_block_when_queue_backed_up(monkeypatch):
@@ -1379,7 +1380,7 @@ async def test_proactive_solve_rechecks_budget_before_spending(monkeypatch):
     assert [c["model"] for c in fake.calls] == [las.settings.AI_MODEL_FAST]
     assert inserted == []
     assert emitted == [{"type": "assist_error", "request_id": None,
-                        "message": "over budget"}]
+                        "message": "over budget", "code": "ai_budget"}]
     # Refused for budget, not answered — the question stays solvable later.
     assert watcher._already_solved("Design a URL shortener") is False
 
@@ -1630,6 +1631,7 @@ async def test_rejected_expansion_does_not_consume_an_ask(monkeypatch):
                            parent_item_id="gone", focus="code")
         await _wait_until(lambda: emitted)
         assert emitted[0]["type"] == "assist_error"
+        assert emitted[0]["code"] == "invalid_request"
         assert fake.calls == []
         assert watcher._asks == 0
         # The 60s cooldown must not have started either — a real ask still lands.
@@ -1678,6 +1680,7 @@ async def test_ask_rejects_oversized_question(monkeypatch):
 
     assert emitted[0]["type"] == "assist_error"
     assert emitted[0]["request_id"] == "req-big"
+    assert emitted[0]["code"] == "invalid_request"
     assert fake.calls == []  # never reached the model
 
 
@@ -1696,7 +1699,7 @@ async def test_ask_over_budget_returns_assist_error(monkeypatch):
         await watcher.aclose()
 
     assert emitted[0] == {"type": "assist_error", "request_id": "req-2",
-                          "message": "over budget"}
+                          "message": "over budget", "code": "ai_budget"}
     assert fake.calls == []
 
 
@@ -1718,6 +1721,7 @@ async def test_ask_throttle_min_interval(monkeypatch):
     assert emitted[0]["type"] == "assist"
     assert emitted[1]["type"] == "assist_error"
     assert emitted[1]["request_id"] == "req-b"
+    assert emitted[1]["code"] == "ask_cooldown"
     assert len(fake.calls) == 1
 
 
@@ -1756,6 +1760,7 @@ async def test_ask_cap_survives_reconnect(monkeypatch):
 
     assert emitted[0]["type"] == "assist_error"
     assert emitted[0]["request_id"] == "req-over"
+    assert emitted[0]["code"] == "ask_limit"
     assert fake.calls == []
 
 
@@ -2368,6 +2373,7 @@ async def test_standalone_ask_reports_an_unexpected_failure_as_assist_error(monk
 
     assert payload["type"] == "assist_error"
     assert payload["request_id"] == "req-3"
+    assert payload["code"] == "ask_failed"
     assert "m-1" not in las._ask_slots
 
 
@@ -2662,6 +2668,7 @@ async def test_shared_ask_lock_refuses_another_instance_before_model_call(monkey
     await watcher._handle_ask("Can this run?", "r-remote")
 
     assert emitted[-1]["type"] == "assist_error"
+    assert emitted[-1]["code"] == "ask_busy"
     assert fake.calls == []
     unlock.assert_not_awaited()
 
@@ -2682,6 +2689,7 @@ async def test_shared_ask_lock_failure_reports_availability_not_contention(monke
     await watcher._handle_ask("Can this run?", "r-lock-error")
 
     assert emitted[-1]["type"] == "assist_error"
+    assert emitted[-1]["code"] == "ask_failed"
     message = emitted[-1]["message"].lower()
     assert "try again" in message
     assert "already answering another question" not in message
@@ -2707,6 +2715,7 @@ async def test_unknown_ask_slot_status_fails_closed(monkeypatch):
         "type": "assist_error",
         "request_id": "r-unknown-slot",
         "message": las.ASK_UNAVAILABLE_MESSAGE,
+        "code": "ask_failed",
     }
     assert fake.calls == []
 
@@ -2740,6 +2749,7 @@ async def test_a_concurrent_ask_names_the_other_question_in_progress(monkeypatch
     message = refused["message"].lower()
     assert "already answering another question" in message
     assert "try again" in message
+    assert refused["code"] == "ask_busy"
 
 
 async def test_the_refusal_reaches_both_transports_identically(monkeypatch):
@@ -2797,3 +2807,17 @@ async def test_the_burst_backstop_keeps_its_own_wording(monkeypatch):
     assert emitted[-1]["type"] == "assist_error"
     assert "already answering another question" not in emitted[-1]["message"].lower()
     assert fake.calls == []
+
+
+def test_extension_mirrors_the_ask_limits():
+    """The Chrome extension counts remaining asks and caps question length
+    client-side from its own copies of these constants; drift would mislead it."""
+    import re
+    from pathlib import Path
+
+    source = (
+        Path(__file__).resolve().parents[2] / "extension/src/ask.ts"
+    ).read_text()
+    mirrored = dict(re.findall(r"export const (MAX_ASKS|ASK_MAX_CHARS) = (\d+);", source))
+    assert int(mirrored["MAX_ASKS"]) == las.MAX_ASKS
+    assert int(mirrored["ASK_MAX_CHARS"]) == las.ASK_MAX_CHARS

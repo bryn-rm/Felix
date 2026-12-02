@@ -160,6 +160,14 @@ ASK_MAX_CHARS = 6000
 ASK_MIN_INTERVAL_S = 1.0
 MAX_ASKS = 20
 ASK_UNAVAILABLE_MESSAGE = "Couldn't answer that just now — try again."
+# Stable reason on every assist_error, so a client decides whether to retry
+# without matching message text. Messages stay free to change; codes don't.
+ASK_BUSY = "ask_busy"              # another ask holds the meeting's slot
+ASK_LIMIT = "ask_limit"            # MAX_ASKS reached for this meeting
+ASK_COOLDOWN = "ask_cooldown"      # inside ASK_MIN_INTERVAL_S
+AI_BUDGET = "ai_budget"            # monthly AI budget exhausted
+INVALID_REQUEST = "invalid_request"  # length, intent, or a refused expansion
+ASK_FAILED = "ask_failed"          # model/parse/persist failure, or unknown
 
 # Budget
 BUDGET_RECHECK_EVERY = 20     # watch calls between check_monthly_ai_budget runs
@@ -1238,6 +1246,7 @@ class LiveAssistWatcher:
                     "type": "assist_error",
                     "request_id": request_id,
                     "message": message,
+                    "code": ASK_BUSY if slot_status == "busy" else ASK_FAILED,
                 })
                 return
             # A capture watcher may have lived for hours while another device
@@ -1312,10 +1321,13 @@ class LiveAssistWatcher:
         parent_item_id: str | None = None,
         focus: str | None = None,
     ) -> None:
-        async def fail(message: str) -> None:
-            await self._send_json(
-                {"type": "assist_error", "request_id": request_id, "message": message}
-            )
+        async def fail(message: str, code: str = ASK_FAILED) -> None:
+            await self._send_json({
+                "type": "assist_error",
+                "request_id": request_id,
+                "message": message,
+                "code": code,
+            })
 
         # Replay a request_id that already has an answer, BEFORE any limit is
         # consulted: the first attempt may have persisted and started the
@@ -1338,23 +1350,25 @@ class LiveAssistWatcher:
 
         question = (question or "").strip()
         if not question or len(question) > ASK_MAX_CHARS:
-            await fail("Ask a question up to 6000 characters.")
+            await fail("Ask a question up to 6000 characters.", INVALID_REQUEST)
             return
         if intent not in {"answer", "expand"}:
-            await fail("Unsupported live-assist request.")
+            await fail("Unsupported live-assist request.", INVALID_REQUEST)
             return
         now = time.monotonic()
         if self._asks >= MAX_ASKS:
-            await fail("Ask limit reached for this meeting.")
+            await fail("Ask limit reached for this meeting.", ASK_LIMIT)
             return
         if now - self._last_ask_at < ASK_MIN_INTERVAL_S:
-            await fail("One question at a time — try again in a few seconds.")
+            await fail(
+                "One question at a time — try again in a few seconds.", ASK_COOLDOWN
+            )
             return
         try:
             from app.middleware.rate_limit import check_monthly_ai_budget
             await check_monthly_ai_budget(self.user_id, self._user_email)
         except HTTPException as exc:
-            await fail(str(exc.detail))
+            await fail(str(exc.detail), AI_BUDGET)
             return
 
         # Validate an expansion BEFORE charging the ask budget below: a request
@@ -1369,7 +1383,8 @@ class LiveAssistWatcher:
             if not self._candidate_assist:
                 await fail(
                     "Answer expansion is available when you're the candidate "
-                    "in an interview."
+                    "in an interview.",
+                    INVALID_REQUEST,
                 )
                 return
             parent = await db.query_one(
@@ -1387,7 +1402,9 @@ class LiveAssistWatcher:
                     metadata = {}
             allowed = metadata.get("expansion_options") or []
             if not parent or focus not in allowed:
-                await fail("That answer cannot be expanded in this way.")
+                await fail(
+                    "That answer cannot be expanded in this way.", INVALID_REQUEST
+                )
                 return
 
         self._asks += 1
@@ -1670,9 +1687,12 @@ class LiveAssistWatcher:
             return True
         except HTTPException as exc:
             self._stopped_for_budget = True
-            await self._send_json(
-                {"type": "assist_error", "request_id": None, "message": str(exc.detail)}
-            )
+            await self._send_json({
+                "type": "assist_error",
+                "request_id": None,
+                "message": str(exc.detail),
+                "code": AI_BUDGET,
+            })
             return False
         except Exception:
             logger.warning("live assist budget check failed", exc_info=True)
@@ -2189,6 +2209,7 @@ async def answer_typed_question(
         "type": "assist_error",
         "request_id": request_id,
         "message": ASK_UNAVAILABLE_MESSAGE,
+        "code": ASK_FAILED,
     }
 
 

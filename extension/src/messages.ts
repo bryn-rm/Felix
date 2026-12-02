@@ -2,6 +2,8 @@ export const SESSION = "felix.auth";
 export const IDENTITY = "felix.identity";
 // Joined meeting per user and window: SELECTION + user + "." + windowId.
 export const SELECTION = "felix.selection.";
+// Unresolved ask per user and window: ASK + user + "." + windowId.
+export const ASK = "felix.ask.";
 // Hide-content preference, shared by every panel in this browser session.
 export const HIDE_CONTENT = "felix.hide-content";
 export type Account = { id: string; email: string };

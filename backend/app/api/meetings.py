@@ -28,6 +28,8 @@ from app.models.meeting import (
     validate_meeting_mode,
 )
 from app.services.live_assist_service import (
+    ASK_FAILED,
+    ASK_UNAVAILABLE_MESSAGE,
     _assist_enabled,
     answer_typed_question,
     forget_meeting,
@@ -470,7 +472,15 @@ async def ask_assist(
         user_email=current_user.get("email"),
     )
     if payload.get("type") == "assist_error":
-        raise HTTPException(status_code=400, detail=payload.get("message"))
+        # Status stays 400 for every ask failure; the code tells a client
+        # whether retrying can help (see the codes in live_assist_service).
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "code": payload.get("code") or ASK_FAILED,
+                "message": payload.get("message") or ASK_UNAVAILABLE_MESSAGE,
+            },
+        )
     return {"item": payload["item"]}
 
 

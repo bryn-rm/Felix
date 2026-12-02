@@ -285,3 +285,79 @@ summary {
   transform: translateX(-50%);
   box-shadow: 0 4px 14px #0008;
 }
+.stream-wrap {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.stream-wrap .stream {
+  flex: 1;
+}
+.pending {
+  margin: 0.6rem 0 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.55rem;
+  border: 1px solid #3a4a8e;
+  color: #c3c9ff;
+  font-size: 0.9rem;
+}
+.problem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.45rem;
+  background: #3b2f12;
+  color: #ffe3a8;
+  font-size: 0.9rem;
+}
+.problem p {
+  margin: 0;
+}
+.composer {
+  margin: 0;
+  gap: 0.35rem;
+}
+.composer p {
+  margin: 0;
+}
+.composer div {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.45rem;
+  border: 1px solid #657292;
+  background: #162139;
+  color: inherit;
+}
+.dismiss {
+  margin-left: auto;
+  padding: 0 0.45rem;
+  background: transparent;
+  color: #aab5d3;
+  border-color: transparent;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+.expand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+.expand button {
+  padding: 0.3rem 0.55rem;
+  font-size: 0.8rem;
+  background: #222a55;
+  color: #c3c9ff;
+  border-color: #3a4a8e;
+}

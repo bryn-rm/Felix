@@ -48,21 +48,21 @@ export function startedLabel(startedAt: string | null, now = new Date()) {
         time;
 }
 
-// The joined meeting is remembered per Felix user and Chrome window in trusted
-// session storage, so it survives closing the panel but not a browser restart.
-async function selectionKey(user: string) {
+// Per Felix user and Chrome window, in trusted session storage: survives
+// closing the panel but not a browser restart.
+export async function windowKey(prefix: string, user: string) {
   const current = await chrome.windows.getCurrent();
-  return SELECTION + user + "." + current.id;
+  return prefix + user + "." + current.id;
 }
 
 export async function loadSelection(user: string) {
-  const key = await selectionKey(user);
+  const key = await windowKey(SELECTION, user);
   const value = (await chrome.storage.session.get(key))[key];
   return typeof value === "string" && uuid.test(value) ? value : null;
 }
 
 export async function saveSelection(user: string, id: string | null) {
-  const key = await selectionKey(user);
+  const key = await windowKey(SELECTION, user);
   if (id) await chrome.storage.session.set({ [key]: id });
   else await chrome.storage.session.remove(key);
 }

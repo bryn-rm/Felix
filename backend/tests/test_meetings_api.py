@@ -465,6 +465,40 @@ async def test_ask_rejects_a_meeting_that_is_no_longer_recording(monkeypatch):
     answer.assert_not_awaited()   # no model call for a closed session
 
 
+@pytest.mark.parametrize("code", [
+    "ask_busy", "ask_limit", "ask_cooldown", "ai_budget", "invalid_request",
+    "ask_failed", None,
+])
+def test_ask_failure_reaches_the_client_as_a_stable_code(monkeypatch, code):
+    """Every ask failure stays a 400; the envelope's code tells a client whether
+    retrying can help. A payload without one is reported as ask_failed."""
+    from unittest.mock import AsyncMock
+
+    from starlette.exceptions import HTTPException as StarletteHTTPException
+
+    from app.api import meetings as meetings_api
+    from app.main import http_exception_handler
+
+    app = _make_app()
+    app.add_exception_handler(StarletteHTTPException, http_exception_handler)
+    monkeypatch.setattr(meetings_api, "_assist_enabled", AsyncMock(return_value=True))
+    monkeypatch.setattr(meetings_api.db, "query_one", AsyncMock(return_value={
+        "id": "m-1", "source": "browser_capture", "status": "recording",
+        "has_context": True,
+    }))
+    error = {"type": "assist_error", "request_id": "r-1", "message": "Nope."}
+    if code:
+        error["code"] = code
+    monkeypatch.setattr(meetings_api, "answer_typed_question", AsyncMock(return_value=error))
+
+    resp = TestClient(app).post(
+        "/meetings/m-1/assist/ask", json={"question": "Q?", "request_id": "r-1"},
+    )
+
+    assert resp.status_code == 400
+    assert resp.json() == {"code": code or "ask_failed", "message": "Nope."}
+
+
 def test_ask_body_rejects_a_non_uuid_parent_item_id():
     """parent_item_id is compared against a uuid column. Unvalidated, an
     arbitrary string reached asyncpg and surfaced as a bare 500."""
