@@ -937,6 +937,90 @@ def test_active_assist_reports_capture_liveness_like_the_snapshot(client, monkey
     assert meetings_api._CAPTURE_ATTACHED_SQL in query.await_args.args[0]
 
 
+_EXTENSION_ID = "dbemffenialhagihjlekikgookkcbkpm"
+
+
+def _stub_extension_routes(monkeypatch):
+    from unittest.mock import AsyncMock
+
+    from app.api import meetings as meetings_api
+
+    monkeypatch.setattr(meetings_api, "_assist_enabled", AsyncMock(return_value=True))
+    monkeypatch.setattr(
+        meetings_api.db, "query_one", AsyncMock(return_value=dict(_VIEW_MEETING_ROW)),
+    )
+    monkeypatch.setattr(meetings_api.db, "query", AsyncMock(return_value=[]))
+
+
+@pytest.mark.parametrize("path,route", [
+    ("/meetings/active-assist", "active-assist"),
+    ("/meetings/m-1/live-view", "live-view"),
+])
+def test_extension_requests_are_attributed_without_content(
+    client, monkeypatch, caplog, path, route,
+):
+    """Pilot usage comes from extension-origin request logs (plan decision 9):
+    route, user and extension ID only — no meeting ID, title or card text."""
+    _stub_extension_routes(monkeypatch)
+
+    with caplog.at_level("INFO", logger="app.api.meetings"):
+        client.get(path, headers={"Origin": "chrome-extension://" + _EXTENSION_ID})
+
+    lines = [r.getMessage() for r in caplog.records if "extension_request" in r.getMessage()]
+    assert lines == [
+        f"extension_request route={route} user_id=user-cap-1 extension={_EXTENSION_ID}"
+    ]
+    assert "m-1" not in lines[0] and "Roadmap" not in lines[0]
+
+
+@pytest.mark.parametrize("origin", [
+    None,
+    "https://felix.example.test",
+    # Client-controlled header: anything but a well-formed ID is not logged,
+    # so a crafted Origin cannot forge or split log lines.
+    "chrome-extension://" + _EXTENSION_ID + "\nextension_request route=x",
+    "chrome-extension://not-an-id",
+])
+def test_only_well_formed_extension_origins_are_logged(client, monkeypatch, caplog, origin):
+    _stub_extension_routes(monkeypatch)
+    headers = {"Origin": origin} if origin else {}
+
+    with caplog.at_level("INFO", logger="app.api.meetings"):
+        client.get("/meetings/m-1/live-view", headers=headers)
+
+    assert not [r for r in caplog.records if "extension_request" in r.getMessage()]
+
+
+async def test_ask_and_dismiss_are_attributed_to_the_extension(monkeypatch, caplog):
+    from unittest.mock import AsyncMock, MagicMock
+
+    from app.api import meetings as meetings_api
+
+    monkeypatch.setattr(meetings_api, "_assist_enabled", AsyncMock(return_value=True))
+    monkeypatch.setattr(meetings_api.db, "query_one", AsyncMock(return_value={
+        "id": "m-1", "source": "manual_notes", "status": "recording", "has_context": True,
+    }))
+    monkeypatch.setattr(meetings_api, "answer_typed_question", AsyncMock(
+        return_value={"type": "assist", "item": {"id": "i-1"}},
+    ))
+    request = MagicMock()
+    request.headers = {"origin": "chrome-extension://" + _EXTENSION_ID}
+    user = {"id": "user-cap-1", "email": "cap@example.com"}
+
+    with caplog.at_level("INFO", logger="app.api.meetings"):
+        await meetings_api.ask_assist.__wrapped__(
+            "m-1", meetings_api.AssistAskBody(question="Secret?", request_id="r-1"),
+            request=request, current_user=user,
+        )
+        await meetings_api.dismiss_assist_item.__wrapped__(
+            "m-1", "i-1", request=request, current_user=user,
+        )
+
+    lines = [r.getMessage() for r in caplog.records if "extension_request" in r.getMessage()]
+    assert [line.split()[1] for line in lines] == ["route=ask", "route=dismiss"]
+    assert not any("Secret" in line for line in lines)
+
+
 # ===========================================================================
 # WebSocket
 # ===========================================================================

@@ -11,6 +11,8 @@ The live audio socket lives in a separate, unprefixed router
 (`app/api/meetings_ws.py`) — see §2.2 / Phase 6.
 """
 
+import logging
+import re
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -41,6 +43,7 @@ from app.services.meeting_service import _capture_enabled, meeting_service
 from app.utils.background import spawn
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 # Templates the summarizer understands (unknown values fall back to 'general'
 # guidance, but we validate at the edge so the picker can't drift silently).
@@ -61,6 +64,27 @@ _CAPTURE_ATTACHED_SQL = (
 
 # Open meetings returned to the extension's picker; older ones join by link.
 ACTIVE_ASSIST_LIMIT = 20
+
+# A Chrome extension ID is 32 letters a-p. Origin is client-controlled, so only
+# an exact match is logged: a crafted header cannot forge or split log lines.
+_EXTENSION_ORIGIN = re.compile(r"chrome-extension://([a-p]{32})")
+
+
+def _log_extension_request(request: Request, route: str, user_id: str) -> None:
+    """Attribute Chrome extension traffic for the pilot (plan decision 9).
+
+    Coarse by design: route, user and extension ID only — never the meeting,
+    question or card content. Extension requests carry their own Origin, so no
+    header or schema change is needed.
+    """
+    # Unit tests call route functions directly with request=None.
+    origin = request.headers.get("origin") if request is not None else None
+    match = _EXTENSION_ORIGIN.fullmatch(origin or "")
+    if match:
+        logger.info(
+            "extension_request route=%s user_id=%s extension=%s",
+            route, user_id, match.group(1),
+        )
 
 
 async def _require_capture_enabled(user_id: str) -> None:
@@ -268,6 +292,7 @@ async def list_active_assist_meetings(
     is not enabled for this account.
     """
     user_id = current_user["id"]
+    _log_extension_request(request, "active-assist", user_id)
     if not await _assist_enabled(user_id):
         raise HTTPException(status_code=404, detail="Not found")
     rows = await db.query(
@@ -392,6 +417,7 @@ async def get_live_assist_view(
     laptop that started it.
     """
     user_id = current_user["id"]
+    _log_extension_request(request, "live-view", user_id)
     if not await _assist_enabled(user_id):
         raise HTTPException(status_code=404, detail="Not found")
     meeting = await db.query_one(
@@ -447,6 +473,7 @@ async def ask_assist(
     transcript, not the socket.
     """
     user_id = current_user["id"]
+    _log_extension_request(request, "ask", user_id)
     if not await _assist_enabled(user_id):
         raise HTTPException(status_code=404, detail="Not found")
     meeting = await db.query_one(
@@ -494,6 +521,7 @@ async def dismiss_assist_item(
 ):
     """Mark an assist card dismissed (also the first engagement signal we log)."""
     user_id = current_user["id"]
+    _log_extension_request(request, "dismiss", user_id)
     if not await _assist_enabled(user_id):
         raise HTTPException(status_code=404, detail="Not found")
     row = await db.query_one(

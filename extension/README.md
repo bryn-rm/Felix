@@ -15,7 +15,7 @@ For a distribution build, run `npm run build` with the target environment’s pu
 
 ## Verification
 
-Run `npm run typecheck` and `npm test`. With a desktop Chromium binary available, run `CHROME_BIN=/path/to/chrome npm run test:browser`. Add `-- --slow-consent` to hold the consent window open for over five minutes. The smoke test creates a temporary build and browser profile and exercises the packaged panel against a loopback PKCE and meeting fixture. It checks the verifier, worker restart, a bearer-authenticated read after token rotation, and logout across two panel documents.
+Run `npm run typecheck` and `npm test`. After `npm run build`, run `npm run audit:bundle` with the same settings: it checks the manifest's permissions, origins and CSP, and fails if any script is remote or bundles a capture or dynamic-code API. With a desktop Chromium binary available, run `CHROME_BIN=/path/to/chrome npm run test:browser`. Add `-- --slow-consent` to hold the consent window open for over five minutes. The smoke test creates a temporary build and browser profile and exercises the packaged panel against a loopback PKCE and meeting fixture. It checks the verifier, worker restart, a bearer-authenticated read after token rotation, and logout across two panel documents.
 
 For the deployed account check, use the toolbar workflow above with an authorized test account. Open a second window, sign out of the extension in one panel, and verify both clear their cards while the Felix website retains its session. Try another account’s viewer link and confirm the panel reports that the meeting is unavailable. Record Chrome version, origins, and pass/fail without recording tokens or meeting content.
 

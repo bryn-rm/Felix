@@ -1,6 +1,4 @@
-# CI — runs the existing test suites on every push/PR. The repo had 230+
-# tests but nothing running them automatically, so a red test could sit
-# unnoticed while real regressions drowned in the noise.
+# CI — runs the existing test suites on every push/PR. 
 name: CI
 
 on:
@@ -77,3 +75,4 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run audit:bundle
