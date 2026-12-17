@@ -55,8 +55,8 @@ interface PromptVersionRow {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-slate-700/50 bg-slate-800/40 p-5">
-      <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-slate-500">
+    <div className="rounded-xl border border-line/60 bg-surface-raised p-5">
+      <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-fg-subtle">
         {title}
       </h2>
       {children}
@@ -87,7 +87,7 @@ function errorMessage(err: unknown): string {
 
 function Th({ children }: { children: React.ReactNode }) {
   return (
-    <th className="pb-2 pr-4 text-left text-xs font-medium text-slate-500">
+    <th className="pb-2 pr-4 text-left text-xs font-medium text-fg-subtle">
       {children}
     </th>
   );
@@ -95,7 +95,7 @@ function Th({ children }: { children: React.ReactNode }) {
 
 function Td({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <td className={`py-2 pr-4 text-sm text-slate-300 ${className}`}>
+    <td className={`py-2 pr-4 text-sm text-fg-muted ${className}`}>
       {children}
     </td>
   );
@@ -104,7 +104,7 @@ function Td({ children, className = "" }: { children: React.ReactNode; className
 function EmptyRow({ cols, label }: { cols: number; label: string }) {
   return (
     <tr>
-      <td colSpan={cols} className="py-5 text-center text-sm text-slate-600">
+      <td colSpan={cols} className="py-5 text-center text-sm text-fg-subtle">
         {label}
       </td>
     </tr>
@@ -242,7 +242,7 @@ export default function AdminPage() {
       />
 
       {loading ? (
-        <div className="flex h-48 items-center justify-center text-sm text-slate-600">
+        <div className="flex h-48 items-center justify-center text-sm text-fg-subtle">
           Loading…
         </div>
       ) : (
@@ -266,7 +266,7 @@ export default function AdminPage() {
                     <Th>User Rating</Th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-700/40">
+                <tbody className="divide-y divide-line/60">
                   {summary.length === 0 ? (
                     <EmptyRow cols={6} label="No data yet" />
                   ) : (
@@ -280,7 +280,7 @@ export default function AdminPage() {
                         <Td>
                           <SuccessBadge pct={row.success_pct} />
                         </Td>
-                        <Td className="text-slate-400">
+                        <Td className="text-fg-muted">
                           {row.parse_error_pct.toFixed(1)}%
                         </Td>
                         <Td>
@@ -313,7 +313,7 @@ export default function AdminPage() {
                     <Th>Time</Th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-700/40">
+                <tbody className="divide-y divide-line/60">
                   {parseErrors.length === 0 ? (
                     <EmptyRow cols={4} label="No parse errors" />
                   ) : (
@@ -322,13 +322,13 @@ export default function AdminPage() {
                         <Td className="capitalize">
                           {err.feature.replace(/_/g, " ")}
                         </Td>
-                        <Td className="font-mono text-xs text-slate-400">
+                        <Td className="font-mono text-xs text-fg-muted">
                           {err.prompt_version ?? "—"}
                         </Td>
                         <Td className="max-w-xs truncate text-xs text-red-400">
                           {err.error_message ?? "—"}
                         </Td>
-                        <Td className="whitespace-nowrap text-xs text-slate-500">
+                        <Td className="whitespace-nowrap text-xs text-fg-subtle">
                           {new Date(err.created_at).toLocaleString()}
                         </Td>
                       </tr>
@@ -357,7 +357,7 @@ export default function AdminPage() {
                     <Th>Success %</Th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-700/40">
+                <tbody className="divide-y divide-line/60">
                   {promptVersions.length === 0 ? (
                     <EmptyRow cols={5} label="No data yet" />
                   ) : (
@@ -401,7 +401,7 @@ export default function AdminPage() {
                     <Th>Wrong %</Th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-700/40">
+                <tbody className="divide-y divide-line/60">
                   {feedbackRows.length === 0 ? (
                     <EmptyRow cols={5} label="No user feedback yet" />
                   ) : (

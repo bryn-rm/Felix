@@ -21,6 +21,11 @@ const ICON_SIZES = { sm: "h-8 w-8", md: "h-10 w-10" } as const;
 export type ButtonVariant = keyof typeof VARIANTS;
 export type ButtonSize = keyof typeof SIZES;
 
+/** The Button recipe as a class string, for elements that must stay native (e.g. Link, form submit). */
+export function buttonClasses(variant: ButtonVariant = "primary", size: ButtonSize = "md"): string {
+  return cn(BASE, VARIANTS[variant], SIZES[size]);
+}
+
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;

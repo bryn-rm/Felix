@@ -130,21 +130,21 @@ function ShellInner({ userEmail, displayName, children }: AppShellProps) {
   const avatarText = initials(displayName, userEmail);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-felix-deep text-slate-100">
+    <div className="flex h-screen overflow-hidden bg-felix-deep text-fg">
       {/* Desktop collapsible sidebar */}
       <Sidebar userEmail={userEmail} displayName={displayName} />
 
       {/* Main area */}
       <div className="flex flex-1 flex-col overflow-hidden">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.04] bg-felix-deep px-4">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-line/60 bg-felix-deep px-4">
           <div className="flex items-center gap-3">
-            <p className="text-base font-semibold text-slate-100">{title}</p>
+            <p className="text-base font-semibold text-fg">{title}</p>
           </div>
 
           <div className="flex items-center gap-3">
             <button
               aria-label="Notifications"
-              className="rounded p-1.5 text-slate-400 transition-colors hover:bg-slate-700 hover:text-slate-100"
+              className="rounded p-1.5 text-fg-muted transition-colors hover:bg-line hover:text-fg"
             >
               <Bell className="h-5 w-5" />
             </button>
@@ -176,7 +176,7 @@ function ShellInner({ userEmail, displayName, children }: AppShellProps) {
 
       {/* Mobile bottom nav bar — icons only, scrolls horizontally if cramped */}
       <nav
-        className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around overflow-x-auto border-t border-white/[0.04] bg-felix-panel py-2 md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around overflow-x-auto border-t border-line/60 bg-felix-panel py-2 md:hidden"
         aria-label="Mobile navigation"
       >
         {mobileNav.map(({ href, icon: Icon, label }) => {
@@ -187,7 +187,7 @@ function ShellInner({ userEmail, displayName, children }: AppShellProps) {
               href={href}
               className={[
                 "flex shrink-0 flex-col items-center justify-center px-3 py-1 transition-colors",
-                active ? "text-felix-accent-light" : "text-slate-500",
+                active ? "text-felix-accent-light" : "text-fg-subtle",
               ].join(" ")}
               aria-label={label}
             >

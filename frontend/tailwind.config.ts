@@ -24,7 +24,8 @@ const config: Config = {
         // Role colours: the only colours new app code should use.
         surface: {
           DEFAULT: role("surface"),
-          raised: role("surface-raised"),
+          raised: role("surface-raised"), // cards and panels
+          overlay: role("surface-overlay"), // modals, menus, popovers
         },
         line: {
           DEFAULT: role("line"),
@@ -33,6 +34,7 @@ const config: Config = {
         fg: {
           DEFAULT: role("fg"),
           muted: role("fg-muted"),
+          subtle: role("fg-subtle"), // timestamps, hints, placeholders
         },
         accent: {
           DEFAULT: role("indigo"),
@@ -45,6 +47,15 @@ const config: Config = {
       maxWidth: {
         reading: "720px", // AppShell content widths
         list: "1040px",
+        bubble: "80%", // chat and transcript bubbles
+      },
+      maxHeight: {
+        dialog: "90vh",
+      },
+      gridTemplateColumns: {
+        // Live meeting: transcript + notes, and transcript + notes + Assist.
+        live: "minmax(0,1fr) minmax(20rem,0.8fr)",
+        "live-split": "minmax(0,1fr) minmax(0,1fr) 20rem",
       },
       borderRadius: {
         element: "8px", // controls
@@ -60,6 +71,9 @@ const config: Config = {
       transitionDuration: {
         state: "175ms",
         enter: "410ms",
+      },
+      transitionProperty: {
+        width: "width",
       },
       transitionTimingFunction: {
         standard: "cubic-bezier(0.16, 1, 0.3, 1)",

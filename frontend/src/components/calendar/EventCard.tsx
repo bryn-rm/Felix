@@ -28,7 +28,7 @@ export function EventCard({ event, hasConflict, compact, onOpenDetail }: EventCa
 
   const baseBg = event.is_focus_block
     ? "bg-indigo-900/80 border-indigo-700/60"
-    : "bg-slate-700/80 border-slate-600/60";
+    : "bg-line/80 border-line-strong/60";
 
   const conflictBorder = hasConflict ? "border-l-2 border-l-amber-400" : "";
 
@@ -45,11 +45,11 @@ export function EventCard({ event, hasConflict, compact, onOpenDetail }: EventCa
     >
       {/* Title row */}
       <div className="flex items-start justify-between gap-1">
-        <p className="font-medium text-slate-100 truncate leading-tight">
+        <p className="font-medium text-fg truncate leading-tight">
           {event.is_focus_block ? "Focus time" : event.title}
         </p>
         {!compact && (
-          <span className="shrink-0 text-slate-400 mt-0.5">
+          <span className="shrink-0 text-fg-muted mt-0.5">
             {expanded ? (
               <ChevronUp className="h-3 w-3" />
             ) : (
@@ -61,14 +61,14 @@ export function EventCard({ event, hasConflict, compact, onOpenDetail }: EventCa
 
       {/* Time row */}
       {!compact && (
-        <p className="text-slate-400 mt-0.5 truncate">
+        <p className="text-fg-muted mt-0.5 truncate">
           {startTime}–{endTime}
         </p>
       )}
 
       {/* Attendee count badge (always shown if space) */}
       {!compact && event.attendees.length > 0 && !expanded && (
-        <p className="mt-0.5 text-slate-500">
+        <p className="mt-0.5 text-fg-subtle">
           <Users className="inline h-2.5 w-2.5 mr-0.5" />
           {event.attendees.length}
         </p>
@@ -76,20 +76,20 @@ export function EventCard({ event, hasConflict, compact, onOpenDetail }: EventCa
 
       {/* Expanded detail panel */}
       {expanded && (
-        <div className="mt-1.5 space-y-1 border-t border-slate-600/60 pt-1.5">
-          <p className="text-slate-400">
+        <div className="mt-1.5 space-y-1 border-t border-line-strong/60 pt-1.5">
+          <p className="text-fg-muted">
             {startTime} – {endTime}
           </p>
 
           {event.location && (
-            <div className="flex items-center gap-1 text-slate-300">
+            <div className="flex items-center gap-1 text-fg-muted">
               <MapPin className="h-3 w-3 shrink-0" />
               <span className="truncate">{event.location}</span>
             </div>
           )}
 
           {event.attendees.length > 0 && (
-            <div className="flex items-center gap-1 text-slate-300">
+            <div className="flex items-center gap-1 text-fg-muted">
               <Users className="h-3 w-3 shrink-0" />
               <span>
                 {event.attendees.length} attendee
@@ -101,7 +101,7 @@ export function EventCard({ event, hasConflict, compact, onOpenDetail }: EventCa
           {event.description && (
             <div className="flex items-start gap-1 text-indigo-400">
               <FileText className="h-3 w-3 shrink-0 mt-0.5" />
-              <span className="text-slate-400 line-clamp-3">
+              <span className="text-fg-muted line-clamp-3">
                 {event.description}
               </span>
             </div>

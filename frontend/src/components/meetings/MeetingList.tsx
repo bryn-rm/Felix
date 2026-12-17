@@ -6,6 +6,7 @@ import { Trash2 } from "lucide-react";
 
 import { isMeetingCaptureSupported } from "@/lib/capture-support";
 import type { Meeting } from "@/lib/types";
+import { Badge, IconButton } from "@/components/ui";
 import {
   liveAssistViewerPath,
   STATUS_META,
@@ -63,7 +64,7 @@ export function MeetingList({
 }) {
   const canCapture = useCanCapture();
   return (
-    <div className="space-y-3 pb-6">
+    <div className="divide-y divide-line/60 overflow-hidden rounded-container border border-line/60 bg-surface-raised">
       {meetings.map((m) => (
         <MeetingRow key={m.id} m={m} onDelete={onDelete} canCapture={canCapture} />
       ))}
@@ -101,32 +102,30 @@ function MeetingRow({
   return (
     <Link
       href={hrefFor(m, canCapture)}
-      className="flex items-center justify-between gap-3 rounded-lg border border-slate-700/50 bg-slate-800/40 p-4 transition-colors hover:border-slate-600"
+      className="flex items-center justify-between gap-3 p-4 transition-colors duration-state hover:bg-line/30"
     >
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <p className="truncate text-sm font-medium text-slate-100">
+          <p className="truncate text-sm font-medium text-fg">
             {m.title || "Untitled meeting"}
           </p>
-          <span
-            className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${meta.className}`}
-          >
+          <Badge tone={meta.tone} className="shrink-0">
             {manualSession && m.status === "recording" ? "Open" : meta.label}
-          </span>
+          </Badge>
         </div>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-fg-subtle">
           {manualSession ? "Manual assistant" : templateLabel(m.template)}
           {whenLabel(m) && <> · {whenLabel(m)}</>}
         </p>
       </div>
-      <button
+      <IconButton
+        size="sm"
         onClick={handleDelete}
         disabled={deleting}
-        aria-label="Delete meeting"
-        className="shrink-0 rounded p-1.5 text-slate-500 transition-colors hover:bg-slate-700/50 hover:text-red-400 disabled:opacity-50"
-      >
-        <Trash2 className="h-4 w-4" />
-      </button>
+        label="Delete meeting"
+        icon={<Trash2 className="h-4 w-4" />}
+        className="hover:text-danger"
+      />
     </Link>
   );
 }

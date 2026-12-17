@@ -44,15 +44,15 @@ export function JobBoard({
               void handleDrop(key);
             }}
             className={[
-              "flex w-64 shrink-0 flex-col rounded-lg border bg-slate-900/40",
-              isOver ? "border-indigo-500 bg-indigo-600/5" : "border-slate-700/50",
+              "flex w-64 shrink-0 flex-col rounded-lg border bg-surface/40",
+              isOver ? "border-indigo-500 bg-indigo-600/5" : "border-line/60",
             ].join(" ")}
           >
-            <div className="flex items-center justify-between border-b border-slate-700/50 px-3 py-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <div className="flex items-center justify-between border-b border-line/60 px-3 py-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                 {label}
               </span>
-              <span className="rounded-full bg-slate-700/60 px-1.5 text-[10px] font-semibold text-slate-300">
+              <span className="rounded-full bg-line/60 px-1.5 text-supporting font-semibold text-fg-muted">
                 {cards.length}
               </span>
             </div>
@@ -70,7 +70,7 @@ export function JobBoard({
                 />
               ))}
               {cards.length === 0 && (
-                <p className="px-1 py-4 text-center text-xs text-slate-600">
+                <p className="px-1 py-4 text-center text-xs text-fg-subtle">
                   {droppable ? "Drop here" : "—"}
                 </p>
               )}

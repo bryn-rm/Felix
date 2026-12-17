@@ -54,7 +54,7 @@ const SKEL_W: Record<string, string> = {
 function SkeletonLine({ w = "full" }: { w?: string }) {
   return (
     <div
-      className={`h-3 animate-pulse rounded bg-slate-700 ${SKEL_W[w] ?? "w-full"}`}
+      className={`h-3 animate-pulse rounded bg-line ${SKEL_W[w] ?? "w-full"}`}
     />
   );
 }
@@ -63,7 +63,7 @@ const URGENCY_CLASSES: Record<string, string> = {
   critical: "bg-red-500/20 text-red-400 ring-1 ring-red-500/30",
   high: "bg-orange-500/20 text-orange-400 ring-1 ring-orange-500/30",
   medium: "bg-yellow-500/20 text-yellow-400 ring-1 ring-yellow-500/30",
-  low: "bg-slate-500/20 text-slate-400 ring-1 ring-slate-500/30",
+  low: "bg-fg-subtle/20 text-fg-muted ring-1 ring-line-strong/30",
 };
 
 // ---------------------------------------------------------------------------
@@ -83,11 +83,11 @@ function Widget({
 }) {
   return (
     <div
-      className={`flex flex-col gap-3 rounded-xl border border-slate-700/50 bg-slate-800/50 p-5 ${className}`}
+      className={`flex flex-col gap-3 rounded-xl border border-line/60 bg-surface-raised p-5 ${className}`}
     >
       <div className="flex items-center gap-2">
         <Icon className="h-4 w-4 text-indigo-400" />
-        <h2 className="text-sm font-semibold text-slate-200">{title}</h2>
+        <h2 className="text-sm font-semibold text-fg">{title}</h2>
       </div>
       {children}
     </div>
@@ -109,7 +109,7 @@ function MorningBriefingCard() {
 
   if (isLoading) {
     return (
-      <div className="rounded-xl border border-slate-700/50 bg-slate-800/50 p-5 space-y-2">
+      <div className="rounded-xl border border-line/60 bg-surface-raised p-5 space-y-2">
         <SkeletonLine w="1/4" />
         <SkeletonLine w="3/4" />
         <SkeletonLine w="1/2" />
@@ -139,10 +139,10 @@ function MorningBriefingCard() {
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-2">
           <BookOpen className="h-4 w-4 text-indigo-400" />
-          <h2 className="text-sm font-semibold text-slate-200">
+          <h2 className="text-sm font-semibold text-fg">
             Morning Briefing
           </h2>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-fg-subtle">
             {formatTime(briefing.generated_at)}
           </span>
         </div>
@@ -167,7 +167,7 @@ function MorningBriefingCard() {
           </Link>
         </div>
       </div>
-      <p className="text-sm leading-relaxed text-slate-300">{preview}</p>
+      <p className="text-sm leading-relaxed text-fg-muted">{preview}</p>
     </div>
   );
 }
@@ -197,11 +197,11 @@ function PriorityInboxWidget() {
       )}
 
       {error && (
-        <p className="text-xs text-slate-500">Could not load emails.</p>
+        <p className="text-xs text-fg-subtle">Could not load emails.</p>
       )}
 
       {!isLoading && !error && emails.length === 0 && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-fg-subtle">
           All clear — no action required.
         </p>
       )}
@@ -212,13 +212,13 @@ function PriorityInboxWidget() {
             <button
               key={email.id}
               onClick={() => router.push(`/inbox/${email.id}`)}
-              className="flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-slate-700/50"
+              className="flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-line/50"
             >
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-slate-200">
+                <p className="truncate text-xs font-semibold text-fg">
                   {email.from_name ?? email.from_email}
                 </p>
-                <p className="truncate text-xs text-slate-400">
+                <p className="truncate text-xs text-fg-muted">
                   {email.subject ?? "(no subject)"}
                 </p>
               </div>
@@ -232,7 +232,7 @@ function PriorityInboxWidget() {
                     {email.urgency}
                   </span>
                 )}
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-fg-subtle">
                   {formatTime(email.received_at)}
                 </span>
               </div>
@@ -281,11 +281,11 @@ function TodaysScheduleWidget() {
       )}
 
       {error && (
-        <p className="text-xs text-slate-500">Could not load calendar.</p>
+        <p className="text-xs text-fg-subtle">Could not load calendar.</p>
       )}
 
       {!isLoading && !error && upcoming.length === 0 && (
-        <p className="text-xs text-slate-500">No more meetings today.</p>
+        <p className="text-xs text-fg-subtle">No more meetings today.</p>
       )}
 
       {!isLoading && !error && upcoming.length > 0 && (
@@ -299,16 +299,16 @@ function TodaysScheduleWidget() {
                 <p className="text-xs font-medium text-indigo-400">
                   {formatEventTime(event.start)}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-fg-subtle">
                   {formatEventTime(event.end)}
                 </p>
               </div>
               <div className="min-w-0">
-                <p className="truncate text-xs font-semibold text-slate-200">
+                <p className="truncate text-xs font-semibold text-fg">
                   {event.title}
                 </p>
                 {event.location && (
-                  <p className="truncate text-xs text-slate-500">
+                  <p className="truncate text-xs text-fg-subtle">
                     {event.location}
                   </p>
                 )}
@@ -349,20 +349,20 @@ function WaitingOnWidget() {
       )}
 
       {error && (
-        <p className="text-xs text-slate-500">Could not load.</p>
+        <p className="text-xs text-fg-subtle">Could not load.</p>
       )}
 
       {!isLoading && !error && total === 0 && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-fg-subtle">
           No emails waiting on a reply.
         </p>
       )}
 
       {!isLoading && !error && total > 0 && (
         <>
-          <p className="text-2xl font-bold text-slate-100">
+          <p className="text-2xl font-bold text-fg">
             {total}
-            <span className="ml-1.5 text-sm font-normal text-slate-400">
+            <span className="ml-1.5 text-sm font-normal text-fg-muted">
               thread{total !== 1 ? "s" : ""}
             </span>
           </p>
@@ -373,10 +373,10 @@ function WaitingOnWidget() {
                 onClick={() =>
                   router.push(`/inbox/${email.id}`)
                 }
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left transition-colors hover:bg-slate-700/50"
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left transition-colors hover:bg-line/50"
               >
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />
-                <span className="truncate text-xs text-slate-300">
+                <span className="truncate text-xs text-fg-muted">
                   {email.from_name ?? email.from_email}
                   {email.subject && ` — ${email.subject}`}
                 </span>
@@ -427,11 +427,11 @@ function FollowUpAlertsWidget() {
       )}
 
       {error && (
-        <p className="text-xs text-slate-500">Could not load follow-ups.</p>
+        <p className="text-xs text-fg-subtle">Could not load follow-ups.</p>
       )}
 
       {!isLoading && !error && overdueCount === 0 && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-fg-subtle">
           No overdue follow-ups — great work!
         </p>
       )}
@@ -440,7 +440,7 @@ function FollowUpAlertsWidget() {
         <>
           <p className="text-2xl font-bold text-orange-400">
             {overdueCount}
-            <span className="ml-1.5 text-sm font-normal text-slate-400">
+            <span className="ml-1.5 text-sm font-normal text-fg-muted">
               overdue
             </span>
           </p>

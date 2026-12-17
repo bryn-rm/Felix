@@ -28,10 +28,10 @@ export function RecordingIndicator({ status }: { status: CaptureStatus }) {
       ? "bg-amber-400"
       : status === "error"
         ? "bg-red-500"
-        : "bg-slate-500";
+        : "bg-fg-subtle";
 
   return (
-    <span className="inline-flex items-center gap-2 text-sm text-slate-300">
+    <span className="inline-flex items-center gap-2 text-sm text-fg-muted">
       <span className="relative flex h-2.5 w-2.5">
         {live && (
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />

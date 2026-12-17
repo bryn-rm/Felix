@@ -30,14 +30,14 @@ export default function EmailDetailPage({ params }: PageProps) {
   if (isLoading) {
     return (
       <div className="flex h-full items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-slate-500" />
+        <Loader2 className="h-6 w-6 animate-spin text-fg-subtle" />
       </div>
     );
   }
 
   if (error || !email) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-slate-500">
+      <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-fg-subtle">
         <p>Could not load this email.</p>
         <button
           onClick={() => window.location.reload()}
@@ -71,7 +71,7 @@ export default function EmailDetailPage({ params }: PageProps) {
       <div
         role="tablist"
         aria-label="Email view"
-        className="flex shrink-0 border-b border-white/[0.04] bg-[#080f1e] md:hidden"
+        className="flex shrink-0 border-b border-line/60 bg-surface md:hidden"
       >
         {tabs.map((t) => {
           const active = mobileTab === t.id;
@@ -82,10 +82,10 @@ export default function EmailDetailPage({ params }: PageProps) {
               aria-selected={active}
               onClick={() => selectTab(t.id)}
               className={[
-                "relative flex flex-1 items-center justify-center gap-1.5 py-3 text-sm font-medium transition-colors min-h-[44px]",
+                "relative flex flex-1 items-center justify-center gap-1.5 py-3 text-sm font-medium transition-colors min-h-11",
                 active
                   ? "text-indigo-400"
-                  : "text-slate-500 hover:text-slate-300",
+                  : "text-fg-subtle hover:text-fg-muted",
               ].join(" ")}
             >
               {t.label}
@@ -109,7 +109,7 @@ export default function EmailDetailPage({ params }: PageProps) {
       {/* EmailDetail — left column on desktop, "Email" tab on mobile */}
       <div
         className={[
-          "min-w-0 flex-1 overflow-hidden md:flex-[3]",
+          "min-w-0 flex-1 overflow-hidden md:flex-1",
           mobileTab === "email" ? "" : "hidden md:block",
         ].join(" ")}
       >
@@ -119,7 +119,7 @@ export default function EmailDetailPage({ params }: PageProps) {
       {/* Right-column wrapper. On mobile it's `display: contents` so its two
           children flow as siblings of EmailDetail in the outer flex; on md+
           it becomes a real 38%-wide flex column that stacks them. */}
-      <div className="contents md:flex md:w-[38%] md:shrink-0 md:flex-col md:gap-4 md:overflow-y-auto">
+      <div className="contents md:flex md:w-2/5 md:shrink-0 md:flex-col md:gap-4 md:overflow-y-auto">
         <div
           className={[
             "min-w-0 flex-1 overflow-y-auto md:flex-none md:overflow-visible",

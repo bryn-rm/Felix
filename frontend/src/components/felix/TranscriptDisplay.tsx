@@ -68,7 +68,7 @@ export function TranscriptDisplay({ messages }: TranscriptDisplayProps) {
 
           <div
             className={[
-              "max-w-[75%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
+              "max-w-bubble rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
               msg.role === "user"
                 ? "bg-indigo-600 text-white rounded-br-sm"
                 : "bg-zinc-800 text-zinc-100 rounded-bl-sm",

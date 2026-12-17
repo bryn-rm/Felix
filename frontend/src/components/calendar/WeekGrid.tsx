@@ -163,21 +163,21 @@ export function WeekGrid({ events, weekStart, onEventClick }: WeekGridProps) {
     now.getHours() >= START_HOUR && now.getHours() < END_HOUR;
 
   return (
-    <div className="flex overflow-hidden rounded-lg border border-slate-700 bg-slate-900">
+    <div className="flex overflow-hidden rounded-lg border border-line/60 bg-surface">
       {/* ---- Time label column ---- */}
-      <div className="flex w-12 shrink-0 flex-col border-r border-slate-700">
+      <div className="flex w-12 shrink-0 flex-col border-r border-line/60">
         {/* Header spacer */}
-        <div className="h-10 shrink-0 border-b border-slate-700" />
+        <div className="h-10 shrink-0 border-b border-line/60" />
         {/* Labels */}
         <div className="relative shrink-0" style={{ height: TOTAL_HEIGHT }}>
           {HOURS.map((h) => (
             <div
               key={h}
-              className="absolute right-1 text-[10px] leading-none text-slate-500"
+              className="absolute right-1 text-supporting leading-none text-fg-subtle"
               style={{ top: (h - START_HOUR) * HOUR_HEIGHT - 6 }}
             >
               {h % 12 === 0 ? "12" : h % 12}
-              <span className="text-[9px]">{h < 12 ? "a" : "p"}</span>
+              <span className="text-supporting">{h < 12 ? "a" : "p"}</span>
             </div>
           ))}
         </div>
@@ -197,17 +197,17 @@ export function WeekGrid({ events, weekStart, onEventClick }: WeekGridProps) {
           return (
             <div
               key={dateKey}
-              className={`flex min-w-[72px] flex-1 flex-col border-r border-slate-700 last:border-r-0 ${
-                isToday ? "bg-slate-800/50" : ""
+              className={`flex min-w-16 flex-1 flex-col border-r border-line/60 last:border-r-0 ${
+                isToday ? "bg-surface-raised" : ""
               }`}
             >
               {/* Day header */}
               <div
-                className={`flex h-10 shrink-0 flex-col items-center justify-center border-b border-slate-700 ${
-                  isToday ? "text-indigo-400" : "text-slate-500"
+                className={`flex h-10 shrink-0 flex-col items-center justify-center border-b border-line/60 ${
+                  isToday ? "text-indigo-400" : "text-fg-subtle"
                 }`}
               >
-                <span className="text-[10px] font-medium uppercase tracking-wide">
+                <span className="text-supporting font-medium uppercase tracking-wide">
                   {DAYS[dayIdx]}
                 </span>
                 <span
@@ -230,7 +230,7 @@ export function WeekGrid({ events, weekStart, onEventClick }: WeekGridProps) {
                 {HOURS.map((h) => (
                   <div
                     key={h}
-                    className="pointer-events-none absolute inset-x-0 border-t border-slate-700/40"
+                    className="pointer-events-none absolute inset-x-0 border-t border-line/60"
                     style={{ top: (h - START_HOUR) * HOUR_HEIGHT }}
                   />
                 ))}
@@ -288,7 +288,7 @@ export function WeekGrid({ events, weekStart, onEventClick }: WeekGridProps) {
                   return (
                     <div
                       key={`overflow-${hour}`}
-                      className="absolute right-1 z-10 rounded bg-slate-700/80 px-1.5 py-0.5 text-[10px] text-slate-400"
+                      className="absolute right-1 z-10 rounded bg-line/80 px-1.5 py-0.5 text-supporting text-fg-muted"
                       style={{ top }}
                     >
                       +{count} more

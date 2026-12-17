@@ -23,7 +23,7 @@ const CATEGORY_COLOR: Record<string, string> = {
   reply: "bg-blue-500/20 text-blue-300 ring-1 ring-blue-500/30",
   outreach: "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/30",
   follow_up: "bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/30",
-  other: "bg-slate-500/20 text-slate-300 ring-1 ring-slate-500/30",
+  other: "bg-fg-subtle/20 text-fg-muted ring-1 ring-line-strong/30",
 };
 
 // ---------------------------------------------------------------------------
@@ -43,12 +43,12 @@ function DeleteDialog({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-xl border border-slate-700 bg-slate-800 p-6 shadow-2xl">
-        <h2 className="text-base font-semibold text-slate-100">
+      <div className="w-full max-w-sm rounded-xl border border-line/60 bg-surface-overlay p-6 shadow-2xl">
+        <h2 className="text-base font-semibold text-fg">
           Delete template?
         </h2>
-        <p className="mt-2 text-sm text-slate-400">
-          <span className="font-medium text-slate-200">
+        <p className="mt-2 text-sm text-fg-muted">
+          <span className="font-medium text-fg">
             &ldquo;{template.name}&rdquo;
           </span>{" "}
           will be permanently deleted. This cannot be undone.
@@ -56,7 +56,7 @@ function DeleteDialog({
         <div className="mt-5 flex justify-end gap-3">
           <button
             onClick={onCancel}
-            className="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-300 transition-colors hover:bg-slate-700"
+            className="rounded-lg border border-line-strong px-4 py-2 text-sm text-fg-muted transition-colors hover:bg-line"
           >
             Cancel
           </button>
@@ -134,7 +134,7 @@ export default function TemplatesPage() {
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-24 animate-pulse rounded-lg border border-slate-700/50 bg-slate-800/40"
+              className="h-24 animate-pulse rounded-lg border border-line/60 bg-surface-raised"
               style={{ animationDelay: `${i * 60}ms` }}
             />
           ))}
@@ -151,11 +151,11 @@ export default function TemplatesPage() {
       {/* Empty state */}
       {!isLoading && !error && (!data?.templates || data.templates.length === 0) && (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-          <FileText className="h-12 w-12 text-slate-700" />
-          <p className="text-base font-medium text-slate-300">
+          <FileText className="h-12 w-12 text-fg-subtle" />
+          <p className="text-base font-medium text-fg-muted">
             No templates yet
           </p>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-fg-subtle">
             Create one to speed up common replies
           </p>
           <button
@@ -181,11 +181,11 @@ export default function TemplatesPage() {
             return (
               <div
                 key={tpl.id}
-                className="flex items-start gap-3 rounded-lg border border-slate-700/50 bg-slate-800/40 p-4 transition-colors hover:bg-slate-800/60"
+                className="flex items-start gap-3 rounded-lg border border-line/60 bg-surface-raised p-4 transition-colors hover:bg-surface-raised"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <p className="font-semibold text-slate-100">{tpl.name}</p>
+                    <p className="font-semibold text-fg">{tpl.name}</p>
                     {tpl.category && (
                       <span
                         className={`rounded px-1.5 py-0.5 text-xs font-medium ${catColor}`}
@@ -195,25 +195,25 @@ export default function TemplatesPage() {
                     )}
                   </div>
                   {tpl.subject_template && (
-                    <p className="mt-0.5 text-xs text-slate-400">
+                    <p className="mt-0.5 text-xs text-fg-muted">
                       Subject: {tpl.subject_template}
                     </p>
                   )}
-                  <p className="mt-1 text-xs text-slate-500">{bodyPreview}</p>
+                  <p className="mt-1 text-xs text-fg-subtle">{bodyPreview}</p>
                 </div>
 
                 <div className="flex shrink-0 gap-1">
                   <button
                     onClick={() => setEditorState(tpl)}
                     aria-label={`Edit ${tpl.name}`}
-                    className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-700 hover:text-slate-100"
+                    className="rounded-md p-1.5 text-fg-muted transition-colors hover:bg-line hover:text-fg"
                   >
                     <Edit2 className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => setDeleteTarget(tpl)}
                     aria-label={`Delete ${tpl.name}`}
-                    className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-red-500/10 hover:text-red-400"
+                    className="rounded-md p-1.5 text-fg-muted transition-colors hover:bg-red-500/10 hover:text-red-400"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

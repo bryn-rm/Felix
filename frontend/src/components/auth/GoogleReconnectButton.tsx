@@ -31,7 +31,7 @@ export function GoogleReconnectButton() {
         type="button"
         onClick={reconnect}
         disabled={loading}
-        className="rounded bg-amber-400 px-3 py-1 text-xs font-semibold text-slate-900 transition-colors hover:bg-amber-300 disabled:cursor-wait disabled:opacity-60"
+        className="rounded bg-amber-400 px-3 py-1 text-xs font-semibold text-surface transition-colors hover:bg-amber-300 disabled:cursor-wait disabled:opacity-60"
       >
         {loading ? "Redirecting to Google…" : "Reconnect Google"}
       </button>

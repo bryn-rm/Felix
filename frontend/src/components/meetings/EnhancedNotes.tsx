@@ -10,7 +10,7 @@ import type { EnhancedNote } from "@/lib/types";
 export function EnhancedNotes({ notes }: { notes: EnhancedNote[] }) {
   if (!notes || notes.length === 0) {
     return (
-      <p className="text-sm text-slate-500">No enhanced notes for this meeting.</p>
+      <p className="text-sm text-fg-subtle">No enhanced notes for this meeting.</p>
     );
   }
 
@@ -21,14 +21,14 @@ export function EnhancedNotes({ notes }: { notes: EnhancedNote[] }) {
           key={i}
           className={
             note.origin === "user"
-              ? "whitespace-pre-wrap text-sm font-medium text-slate-100"
-              : "whitespace-pre-wrap text-sm text-slate-400"
+              ? "whitespace-pre-wrap text-sm font-medium text-fg"
+              : "whitespace-pre-wrap text-sm text-fg-muted"
           }
         >
           {note.text}
         </p>
       ))}
-      <p className="pt-2 text-[11px] text-slate-600">
+      <p className="pt-2 text-supporting text-fg-subtle">
         Bright lines are your notes, verbatim. Grey lines are context Felix added.
       </p>
     </div>

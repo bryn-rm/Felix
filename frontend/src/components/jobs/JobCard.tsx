@@ -44,18 +44,18 @@ export function JobCard({
         if (e.key === "Enter") router.push(`/jobs/${job.id}`);
       }}
       className={[
-        "cursor-pointer rounded-lg border border-slate-700/50 bg-slate-800/40 p-3",
-        "transition-colors hover:border-slate-600 hover:bg-slate-800/70",
+        "cursor-pointer rounded-lg border border-line/60 bg-surface-raised p-3",
+        "transition-colors hover:border-line-strong hover:bg-surface-overlay",
         dragging ? "opacity-40" : "",
       ].join(" ")}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-100">
+        <p className="min-w-0 flex-1 truncate text-sm font-medium text-fg">
           {job.role_title}
         </p>
         {due && (
           <span
-            className="flex shrink-0 items-center gap-1 rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300"
+            className="flex shrink-0 items-center gap-1 rounded-full bg-amber-500/20 px-1.5 py-0.5 text-supporting font-semibold text-amber-300"
             title={due}
           >
             <Bell className="h-3 w-3" />
@@ -63,13 +63,13 @@ export function JobCard({
           </span>
         )}
       </div>
-      <p className="mt-1 flex items-center gap-1 truncate text-xs text-slate-400">
+      <p className="mt-1 flex items-center gap-1 truncate text-xs text-fg-muted">
         <Building2 className="h-3 w-3 shrink-0" />
         {job.company}
         {job.location ? ` · ${job.location}` : ""}
       </p>
       {(job.contact_name || job.contact_email) && (
-        <p className="mt-1 flex items-center gap-1 truncate text-xs text-slate-500">
+        <p className="mt-1 flex items-center gap-1 truncate text-xs text-fg-subtle">
           <User className="h-3 w-3 shrink-0" />
           {job.contact_name || job.contact_email}
         </p>

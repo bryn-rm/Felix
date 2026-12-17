@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ThumbsDown } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Email } from "@/lib/types";
+import { Badge, StatusDot, type Tone } from "@/components/ui";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -54,20 +55,20 @@ function senderInitials(name: string | null, email: string): string {
 // Badge + dot configs
 // ---------------------------------------------------------------------------
 
-const URGENCY_CLASSES: Record<string, string> = {
-  critical: "bg-red-500/20 text-red-400 ring-red-500/30",
-  high: "bg-orange-500/20 text-orange-400 ring-orange-500/30",
-  medium: "bg-yellow-500/20 text-yellow-400 ring-yellow-500/30",
-  low: "bg-slate-500/20 text-slate-400 ring-slate-500/30",
+const URGENCY_TONE: Record<string, Tone> = {
+  critical: "danger",
+  high: "warn",
+  medium: "accent",
+  low: "neutral",
 };
 
-const CATEGORY_BADGE: Record<string, { classes: string; label: string }> = {
-  action_required: { classes: "bg-red-500/20 text-red-400 ring-red-500/30", label: "Action Required" },
-  fyi:             { classes: "bg-slate-500/20 text-slate-400 ring-slate-500/30", label: "FYI" },
-  waiting_on:      { classes: "bg-blue-500/20 text-blue-400 ring-blue-500/30", label: "Waiting On" },
-  newsletter:      { classes: "bg-purple-500/20 text-purple-400 ring-purple-500/30", label: "Newsletter" },
-  automated:       { classes: "bg-slate-600/20 text-slate-500 ring-slate-600/30", label: "Automated" },
-  vip:             { classes: "bg-amber-500/20 text-amber-400 ring-amber-500/30", label: "VIP" },
+const CATEGORY_BADGE: Record<string, { tone: Tone; label: string }> = {
+  action_required: { tone: "danger", label: "Action Required" },
+  fyi:             { tone: "neutral", label: "FYI" },
+  waiting_on:      { tone: "accent", label: "Waiting On" },
+  newsletter:      { tone: "neutral", label: "Newsletter" },
+  automated:       { tone: "neutral", label: "Automated" },
+  vip:             { tone: "warn", label: "VIP" },
 };
 
 // ---------------------------------------------------------------------------
@@ -123,9 +124,9 @@ function CorrectionPopover({
   return (
     <div
       ref={ref}
-      className="absolute right-0 top-6 z-50 w-44 rounded-lg border border-slate-600 bg-slate-800 py-1 shadow-xl"
+      className="absolute right-0 top-6 z-50 w-44 rounded-lg border border-line-strong bg-surface-overlay py-1 shadow-xl"
     >
-      <p className="px-3 py-1.5 text-xs font-medium text-slate-400">
+      <p className="px-3 py-1.5 text-xs font-medium text-fg-muted">
         Correct category
       </p>
       {CATEGORIES.map((cat) => (
@@ -133,11 +134,11 @@ function CorrectionPopover({
           key={cat}
           disabled={submitting === cat}
           onClick={() => handleSelect(cat)}
-          className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-slate-200 transition-colors hover:bg-slate-700 disabled:opacity-50"
+          className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-fg transition-colors hover:bg-line disabled:opacity-50"
         >
           <span
             className={`h-2 w-2 shrink-0 rounded-full ${
-              ({ action_required: "bg-red-400", fyi: "bg-slate-400", waiting_on: "bg-blue-400", newsletter: "bg-purple-400", automated: "bg-slate-500" } as Record<string, string>)[cat] ?? "bg-slate-400"
+              ({ action_required: "bg-red-400", fyi: "bg-fg-subtle", waiting_on: "bg-blue-400", newsletter: "bg-purple-400", automated: "bg-fg-subtle" } as Record<string, string>)[cat] ?? "bg-fg-subtle"
             }`}
           />
           {cat.replace(/_/g, " ")}
@@ -162,13 +163,13 @@ export function EmailCard({ email }: EmailCardProps) {
 
   const bgColor = avatarColor(email.from_email);
   const initials = senderInitials(email.from_name, email.from_email);
-  const urgencyClass =
-    email.urgency ? (URGENCY_CLASSES[email.urgency] ?? URGENCY_CLASSES.low) : null;
+  const urgencyTone =
+    email.urgency ? (URGENCY_TONE[email.urgency] ?? URGENCY_TONE.low) : null;
   const categoryBadge = email.category ? CATEGORY_BADGE[email.category] ?? null : null;
 
   return (
     <div
-      className="group relative flex cursor-pointer items-start gap-3 rounded-lg border border-slate-700/50 bg-slate-800/40 px-4 py-3 transition-colors hover:bg-slate-800/80"
+      className="group relative flex cursor-pointer items-start gap-3 px-4 py-3 transition-colors duration-state hover:bg-line/30"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => { setHovered(false); }}
       onClick={() => router.push(`/inbox/${email.id}`)}
@@ -183,45 +184,35 @@ export function EmailCard({ email }: EmailCardProps) {
       {/* Main content */}
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
-          <span className="truncate text-sm font-semibold text-slate-100">
+          <span className="truncate text-sm font-semibold text-fg">
             {email.from_name ?? email.from_email}
           </span>
           {email.from_name && (
-            <span className="hidden truncate text-xs text-slate-500 sm:block">
+            <span className="hidden truncate text-xs text-fg-subtle sm:block">
               {email.from_email}
             </span>
           )}
         </div>
-        <p className="truncate text-sm text-slate-300">
+        <p className="truncate text-sm text-fg-muted">
           {email.subject ?? "(no subject)"}
         </p>
         {email.snippet && (
-          <p className="mt-0.5 truncate text-xs text-slate-500">{email.snippet}</p>
+          <p className="mt-0.5 truncate text-xs text-fg-subtle">{email.snippet}</p>
         )}
       </div>
 
       {/* Right metadata */}
       <div className="flex shrink-0 flex-col items-end gap-1.5">
         <div className="flex items-center gap-1.5">
-          {urgencyClass && (
-            <span
-              className={`rounded px-1.5 py-0.5 text-xs font-medium ring-1 ${urgencyClass}`}
-            >
-              {email.urgency}
-            </span>
+          {urgencyTone && (
+            <StatusDot tone={urgencyTone} label={`${email.urgency} urgency`} />
           )}
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-fg-subtle">
             {formatTime(email.received_at)}
           </span>
         </div>
         <div className="flex items-center gap-1.5">
-          {categoryBadge && (
-            <span
-              className={`rounded px-1.5 py-0.5 text-[10px] font-medium leading-none ring-1 ${categoryBadge.classes}`}
-            >
-              {categoryBadge.label}
-            </span>
-          )}
+          {categoryBadge && <Badge tone={categoryBadge.tone}>{categoryBadge.label}</Badge>}
           {/* Thumbs-down feedback trigger — visible on hover */}
           <div className="relative">
             <button
@@ -230,7 +221,7 @@ export function EmailCard({ email }: EmailCardProps) {
                 setShowCorrection((v) => !v);
               }}
               aria-label="Correct category"
-              className={`rounded p-0.5 text-slate-500 transition-all hover:text-slate-300 ${
+              className={`rounded p-0.5 text-fg-subtle transition-all hover:text-fg-muted ${
                 hovered || showCorrection ? "opacity-100" : "opacity-0"
               }`}
             >

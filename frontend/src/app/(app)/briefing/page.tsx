@@ -133,7 +133,7 @@ function AudioPlayer({
   const remaining = duration > 0 ? duration - currentTime : 0;
 
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-slate-600/50 bg-slate-900/50 px-3 py-2.5">
+    <div className="flex items-center gap-3 rounded-lg border border-line-strong/50 bg-surface/50 px-3 py-2.5">
       <audio ref={audioRef} src={src} preload="metadata" />
 
       {/* Play/pause */}
@@ -151,7 +151,7 @@ function AudioPlayer({
 
       {/* Progress bar */}
       <div
-        className="relative h-2 flex-1 cursor-pointer rounded-full bg-slate-700"
+        className="relative h-2 flex-1 cursor-pointer rounded-full bg-line"
         onClick={seek}
         role="slider"
         aria-valuemin={0}
@@ -170,7 +170,7 @@ function AudioPlayer({
       </div>
 
       {/* Time remaining */}
-      <span className="w-10 shrink-0 text-right text-xs tabular-nums text-slate-400">
+      <span className="w-10 shrink-0 text-right text-xs tabular-nums text-fg-muted">
         -{formatDuration(remaining)}
       </span>
     </div>
@@ -186,20 +186,20 @@ function HistoryItem({ briefing }: { briefing: Briefing }) {
   const preview = firstSentence(briefing.text);
 
   return (
-    <div className="rounded-lg border border-slate-700/50 bg-slate-800/40">
+    <div className="rounded-lg border border-line/60 bg-surface-raised">
       <button
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
       >
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-slate-200">
+          <p className="text-sm font-medium text-fg">
             {formatHistoryDate(briefing.date)}
           </p>
           {!open && (
-            <p className="mt-0.5 truncate text-xs text-slate-500">{preview}</p>
+            <p className="mt-0.5 truncate text-xs text-fg-subtle">{preview}</p>
           )}
         </div>
-        <span className="shrink-0 text-slate-500">
+        <span className="shrink-0 text-fg-subtle">
           {open ? (
             <ChevronUp className="h-4 w-4" />
           ) : (
@@ -209,8 +209,8 @@ function HistoryItem({ briefing }: { briefing: Briefing }) {
       </button>
 
       {open && (
-        <div className="border-t border-slate-700/50 px-4 py-3">
-          <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-300">
+        <div className="border-t border-line/60 px-4 py-3">
+          <p className="whitespace-pre-wrap text-sm leading-relaxed text-fg-muted">
             {briefing.text}
           </p>
           {briefing.audio_url && (
@@ -302,11 +302,11 @@ export default function BriefingPage() {
 
       {/* ---- Today's briefing card ---- */}
       {loadingToday && (
-        <div className="space-y-3 rounded-xl border border-slate-700/50 bg-slate-800/40 p-5">
+        <div className="space-y-3 rounded-xl border border-line/60 bg-surface-raised p-5">
           {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className={`h-3 animate-pulse rounded bg-slate-700 ${
+              className={`h-3 animate-pulse rounded bg-line ${
                 i === 1 ? "w-1/4" : i === 4 ? "w-1/2" : "w-full"
               }`}
             />
@@ -316,13 +316,13 @@ export default function BriefingPage() {
 
       {!loadingToday && !todayBriefing && (
         /* Empty state */
-        <div className="flex flex-col items-center gap-4 rounded-xl border border-slate-700/50 bg-slate-800/40 p-8 text-center">
-          <BookOpen className="h-10 w-10 text-slate-600" />
+        <div className="flex flex-col items-center gap-4 rounded-xl border border-line/60 bg-surface-raised p-8 text-center">
+          <BookOpen className="h-10 w-10 text-fg-subtle" />
           <div>
-            <p className="text-base font-medium text-slate-300">
+            <p className="text-base font-medium text-fg-muted">
               No briefing yet today
             </p>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-fg-subtle">
               Your briefing will be ready at {briefingTime}.
             </p>
           </div>
@@ -353,13 +353,13 @@ export default function BriefingPage() {
         <div className="rounded-xl border border-indigo-500/30 bg-indigo-600/5 p-5 space-y-4">
           {/* Meta row */}
           <div className="flex items-center justify-between gap-3">
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-fg-subtle">
               {formatGeneratedAt(todayBriefing.generated_at)}
             </p>
             <button
               onClick={handleGenerate}
               disabled={generating}
-              className="flex items-center gap-1.5 rounded-md border border-slate-600 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-700 disabled:opacity-60"
+              className="flex items-center gap-1.5 rounded-md border border-line-strong bg-surface-overlay px-2.5 py-1.5 text-xs font-medium text-fg-muted transition-colors hover:bg-line disabled:opacity-60"
             >
               {generating ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -371,7 +371,7 @@ export default function BriefingPage() {
           </div>
 
           {/* Briefing text */}
-          <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-300">
+          <p className="whitespace-pre-wrap text-sm leading-relaxed text-fg-muted">
             {todayBriefing.text}
           </p>
 
@@ -392,7 +392,7 @@ export default function BriefingPage() {
       {/* ---- Briefing history ---- */}
       {(loadingHistory || (historyData?.briefings && historyData.briefings.length > 0)) && (
         <div className="space-y-3">
-          <h2 className="text-sm font-semibold text-slate-400">
+          <h2 className="text-sm font-semibold text-fg-muted">
             Previous briefings
           </h2>
 
@@ -401,7 +401,7 @@ export default function BriefingPage() {
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="h-14 animate-pulse rounded-lg border border-slate-700/50 bg-slate-800/40"
+                  className="h-14 animate-pulse rounded-lg border border-line/60 bg-surface-raised"
                 />
               ))}
             </div>

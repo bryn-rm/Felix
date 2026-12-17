@@ -39,9 +39,9 @@ function ChartTooltip({
   if (!active || !payload?.length) return null;
   const { week, score } = payload[0].payload;
   return (
-    <div className="rounded border border-slate-600 bg-slate-800 px-2.5 py-1.5 text-xs shadow-lg">
-      <p className="text-slate-400">{week}</p>
-      <p className="font-semibold text-slate-100">{score.toFixed(2)}</p>
+    <div className="rounded border border-line-strong bg-surface-overlay px-2.5 py-1.5 text-xs shadow-lg">
+      <p className="text-fg-muted">{week}</p>
+      <p className="font-semibold text-fg">{score.toFixed(2)}</p>
     </div>
   );
 }

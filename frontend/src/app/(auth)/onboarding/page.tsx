@@ -64,7 +64,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-[#0f172a] px-6 py-12">
+    <main className="min-h-screen flex items-center justify-center bg-surface px-6 py-12">
       <div className="relative z-10 w-full max-w-md">
         {/* Header */}
         <div className="flex items-center gap-3 mb-8">
@@ -75,12 +75,12 @@ export default function OnboardingPage() {
             height={36}
             className="rounded-xl flex-shrink-0"
           />
-          <span className="text-lg font-bold text-[#f1f5f9] tracking-tight">
+          <span className="text-lg font-bold text-fg tracking-tight">
             Felix
           </span>
         </div>
 
-        <div className="rounded-2xl bg-[#1e293b] border border-white/[0.06] shadow-2xl px-8 py-10">
+        <div className="rounded-2xl bg-surface-overlay border border-line/60 shadow-2xl px-8 py-10">
           {/* Step icon */}
           <div className="mb-6 w-12 h-12 rounded-xl bg-indigo-600/15 border border-indigo-500/25 flex items-center justify-center">
             <svg
@@ -99,10 +99,10 @@ export default function OnboardingPage() {
             </svg>
           </div>
 
-          <h1 className="text-xl font-bold text-[#f1f5f9] mb-1">
+          <h1 className="text-xl font-bold text-fg mb-1">
             Set up your preferences
           </h1>
-          <p className="text-sm text-[#94a3b8] mb-8 leading-relaxed">
+          <p className="text-sm text-fg-muted mb-8 leading-relaxed">
             Felix uses these to personalise your briefings.
           </p>
 
@@ -111,7 +111,7 @@ export default function OnboardingPage() {
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="display_name"
-                className="text-sm font-medium text-[#e2e8f0]"
+                className="text-sm font-medium text-fg"
               >
                 Your name
               </label>
@@ -121,7 +121,7 @@ export default function OnboardingPage() {
                 placeholder="e.g. Alex"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                className="rounded-lg bg-[#0f172a] border border-white/[0.08] hover:border-white/[0.14] px-3 py-2.5 text-sm text-[#f1f5f9] placeholder:text-[#475569] focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500/60 transition-colors"
+                className="rounded-lg bg-surface border border-line/60 hover:border-line-strong px-3 py-2.5 text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500/60 transition-colors"
               />
             </div>
 
@@ -129,7 +129,7 @@ export default function OnboardingPage() {
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="tz_search"
-                className="text-sm font-medium text-[#e2e8f0]"
+                className="text-sm font-medium text-fg"
               >
                 Timezone
               </label>
@@ -139,29 +139,29 @@ export default function OnboardingPage() {
                 placeholder="Search timezone…"
                 value={tzSearch}
                 onChange={(e) => setTzSearch(e.target.value)}
-                className="rounded-lg bg-[#0f172a] border border-white/[0.08] hover:border-white/[0.14] px-3 py-2.5 text-sm text-[#f1f5f9] placeholder:text-[#475569] focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500/60 transition-colors"
+                className="rounded-lg bg-surface border border-line/60 hover:border-line-strong px-3 py-2.5 text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500/60 transition-colors"
               />
               <select
                 id="timezone"
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}
                 size={5}
-                className="rounded-lg bg-[#0f172a] border border-white/[0.08] px-3 py-1.5 text-sm text-[#f1f5f9] focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500/60 transition-colors"
+                className="rounded-lg bg-surface border border-line/60 px-3 py-1.5 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500/60 transition-colors"
               >
                 {filteredTz.map((tz) => (
-                  <option key={tz} value={tz} className="bg-[#0f172a]">
+                  <option key={tz} value={tz} className="bg-surface">
                     {tz}
                   </option>
                 ))}
               </select>
-              <p className="text-xs text-[#475569]">Selected: {timezone}</p>
+              <p className="text-xs text-fg-subtle">Selected: {timezone}</p>
             </div>
 
             {/* Briefing time */}
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="briefing_time"
-                className="text-sm font-medium text-[#e2e8f0]"
+                className="text-sm font-medium text-fg"
               >
                 Daily briefing time
               </label>
@@ -170,9 +170,9 @@ export default function OnboardingPage() {
                 type="time"
                 value={briefingTime}
                 onChange={(e) => setBriefingTime(e.target.value)}
-                className="rounded-lg bg-[#0f172a] border border-white/[0.08] hover:border-white/[0.14] px-3 py-2.5 text-sm text-[#f1f5f9] focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500/60 transition-colors w-36"
+                className="rounded-lg bg-surface border border-line/60 hover:border-line-strong px-3 py-2.5 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500/60 transition-colors w-36"
               />
-              <p className="text-xs text-[#475569]">
+              <p className="text-xs text-fg-subtle">
                 Felix will generate your morning briefing at this time.
               </p>
             </div>
@@ -194,7 +194,7 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={handleSkip}
-                className="w-full rounded-xl border border-white/[0.08] hover:border-white/[0.16] px-5 py-2.5 text-sm text-[#64748b] hover:text-[#94a3b8] transition-colors"
+                className="w-full rounded-xl border border-line/60 hover:border-line-strong px-5 py-2.5 text-sm text-fg-subtle hover:text-fg-muted transition-colors"
               >
                 Skip for now
               </button>

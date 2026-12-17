@@ -7,7 +7,7 @@ import { Check, Clock, X } from "lucide-react";
 import { useCommitments, type CommitmentDirection, type CommitmentStatus } from "@/hooks/useCommitments";
 import type { Commitment } from "@/lib/types";
 import { AddToProject } from "@/components/projects/AddToProject";
-import { PageHeader } from "@/components/ui";
+import { Badge, Button, EmptyState, PageHeader, Skeleton } from "@/components/ui";
 
 const TABS: { label: string; value: CommitmentDirection }[] = [
   { label: "I owe", value: "owed_by_user" },
@@ -46,7 +46,7 @@ function CommitmentCard({
       ? "text-red-400"
       : dl.tone === "soon"
         ? "text-amber-400"
-        : "text-slate-400";
+        : "text-fg-muted";
 
   async function handle(status: "done" | "dropped") {
     setBusy(status);
@@ -58,15 +58,15 @@ function CommitmentCard({
   }
 
   return (
-    <div id={`commitment-${c.id}`} className="rounded-lg border border-slate-700/50 bg-slate-800/40 p-4">
+    <div id={`commitment-${c.id}`} className="p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-xs uppercase tracking-wider text-slate-500">
-            {verb} <span className="text-slate-300">{counterpartyLabel(c)}</span>
+          <p className="text-supporting text-fg-subtle">
+            {verb} <span className="text-fg-muted">{counterpartyLabel(c)}</span>
           </p>
-          <p className="mt-1 text-sm text-slate-100">{c.text}</p>
+          <p className="mt-1 text-sm text-fg">{c.text}</p>
           {c.source_quote && (
-            <p className="mt-2 line-clamp-2 text-xs italic text-slate-500">
+            <p className="mt-2 line-clamp-2 text-xs italic text-fg-subtle">
               “{c.source_quote}”
             </p>
           )}
@@ -75,32 +75,34 @@ function CommitmentCard({
               <Clock className="h-3 w-3" />
               {dl.label}
             </span>
-            <span className="text-xs text-slate-600">
+            <span className="text-xs text-fg-subtle">
               confidence {Math.round((c.confidence ?? 0) * 100)}%
             </span>
           </div>
         </div>
         <div className="flex shrink-0 flex-col gap-2">
           <AddToProject kind="commitment" sourceId={c.id} />
-          {c.status === "open" && <button
+          {c.status === "open" && <Button
+            size="sm"
+            variant="secondary"
             onClick={() => handle("done")}
             disabled={busy !== null}
-            className="flex items-center gap-1 rounded-md bg-emerald-600/80 px-2 py-1 text-xs text-white transition-colors hover:bg-emerald-600 disabled:opacity-50"
             aria-label="Mark done"
           >
-            <Check className="h-3 w-3" />
+            <Check className="h-3.5 w-3.5" />
             Done
-          </button>}
-          {c.status === "open" && <button
+          </Button>}
+          {c.status === "open" && <Button
+            size="sm"
+            variant="ghost"
             onClick={() => handle("dropped")}
             disabled={busy !== null}
-            className="flex items-center gap-1 rounded-md bg-slate-700 px-2 py-1 text-xs text-slate-300 transition-colors hover:bg-slate-600 disabled:opacity-50"
             aria-label="Drop"
           >
-            <X className="h-3 w-3" />
+            <X className="h-3.5 w-3.5" />
             Drop
-          </button>}
-          {c.status !== "open" && <span className="text-xs capitalize text-slate-400">{c.status}</span>}
+          </Button>}
+          {c.status !== "open" && <Badge className="capitalize">{c.status}</Badge>}
         </div>
       </div>
     </div>
@@ -135,12 +137,12 @@ function CommitmentsContent() {
         description="Promises captured from your email — both directions. Felix surfaces these in your morning briefing as deadlines approach."
       />
 
-      <label className="text-sm text-slate-400">Status
-        <select value={status} onChange={(e) => setStatus(e.target.value as CommitmentStatus)} className="ml-2 rounded border border-slate-600 bg-slate-800 px-2 py-1 text-slate-200">
+      <label className="text-sm text-fg-muted">Status
+        <select value={status} onChange={(e) => setStatus(e.target.value as CommitmentStatus)} className="ml-2 rounded border border-line-strong bg-surface-overlay px-2 py-1 text-fg">
           <option value="open">Open</option><option value="done">Done</option><option value="dropped">Dropped</option><option value="rescued">Rescued</option>
         </select>
       </label>
-      <div className="flex w-fit gap-1 rounded-lg border border-slate-700 bg-slate-800/40 p-1">
+      <div className="flex w-fit gap-1 rounded-lg border border-line/60 bg-surface-raised p-1">
         {TABS.map(({ label, value }) => {
           const active = tab === value;
           return (
@@ -150,8 +152,8 @@ function CommitmentsContent() {
               className={[
                 "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
                 active
-                  ? "bg-slate-700 text-slate-100"
-                  : "text-slate-400 hover:text-slate-200",
+                  ? "bg-line text-fg"
+                  : "text-fg-muted hover:text-fg",
               ].join(" ")}
             >
               {label}
@@ -163,11 +165,7 @@ function CommitmentsContent() {
       {isLoading && (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="h-20 animate-pulse rounded-lg border border-slate-700/50 bg-slate-800/40"
-              style={{ animationDelay: `${i * 80}ms` }}
-            />
+            <Skeleton key={i} className="h-20 rounded-container" />
           ))}
         </div>
       )}
@@ -179,20 +177,19 @@ function CommitmentsContent() {
       )}
 
       {!isLoading && !error && commitments.length === 0 && (
-        <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
-          <p className="text-base font-medium text-slate-300">All clear</p>
-          <p className="text-sm text-slate-500">
-            {status !== "open" ? "No commitments with this status." : tab === "owed_by_user"
-              ? "Nothing you've promised is outstanding."
-              : tab === "owed_to_user"
-                ? "Nobody owes you anything that Felix can see."
-                : "No open commitments tracked right now."}
-          </p>
-        </div>
+        <EmptyState
+          className="flex-1 justify-center"
+          title="All clear"
+          description={status !== "open" ? "No commitments with this status." : tab === "owed_by_user"
+            ? "Nothing you've promised is outstanding."
+            : tab === "owed_to_user"
+              ? "Nobody owes you anything that Felix can see."
+              : "No open commitments tracked right now."}
+        />
       )}
 
       {!isLoading && !error && commitments.length > 0 && (
-        <div className="space-y-3 pb-6">
+        <div className="divide-y divide-line/60 rounded-container border border-line/60 bg-surface-raised">
           {commitments.map((c) => (
             <CommitmentCard key={c.id} c={c} onResolve={resolve} />
           ))}
@@ -203,5 +200,5 @@ function CommitmentsContent() {
 }
 
 export default function CommitmentsPage() {
-  return <Suspense fallback={<p className="text-slate-400">Loading commitments…</p>}><CommitmentsContent /></Suspense>;
+  return <Suspense fallback={<p className="text-fg-muted">Loading commitments…</p>}><CommitmentsContent /></Suspense>;
 }

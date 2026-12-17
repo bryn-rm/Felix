@@ -108,10 +108,10 @@ export const NotesEditor = forwardRef<NotesEditorHandle, NotesEditorProps>(
     return (
       <div className="flex h-full flex-col gap-2">
         <div className="flex items-center justify-between">
-          <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
             Your notes
           </label>
-          <span className="text-[11px] text-slate-500">
+          <span className="text-supporting text-fg-subtle">
             {saved ? "Saved" : "Saving…"}
           </span>
         </div>
@@ -119,7 +119,7 @@ export const NotesEditor = forwardRef<NotesEditorHandle, NotesEditorProps>(
           value={value}
           onChange={(e) => handleChange(e.target.value)}
           placeholder="Jot down what matters — Felix keeps your words verbatim and adds context around them."
-          className="flex-1 resize-none rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+          className="flex-1 resize-none rounded-lg border border-line/60 bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:border-indigo-500 focus:outline-none"
         />
       </div>
     );

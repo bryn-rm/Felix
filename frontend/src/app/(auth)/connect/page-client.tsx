@@ -47,7 +47,7 @@ export function ConnectPageClient({
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-[#0f172a] px-6 py-12">
+    <main className="min-h-screen flex items-center justify-center bg-surface px-6 py-12">
       <div className="relative z-10 w-full max-w-md">
         <div className="flex items-center gap-3 mb-8">
           <img
@@ -57,12 +57,12 @@ export function ConnectPageClient({
             height={36}
             className="rounded-xl flex-shrink-0"
           />
-          <span className="text-lg font-bold text-[#f1f5f9] tracking-tight">
+          <span className="text-lg font-bold text-fg tracking-tight">
             Felix
           </span>
         </div>
 
-        <div className="rounded-2xl bg-[#1e293b] border border-white/[0.06] shadow-2xl px-8 py-10">
+        <div className="rounded-2xl bg-surface-overlay border border-line/60 shadow-2xl px-8 py-10">
           <div className="mb-6 w-12 h-12 rounded-xl bg-indigo-600/15 border border-indigo-500/25 flex items-center justify-center">
             <svg
               viewBox="0 0 24 24"
@@ -80,10 +80,10 @@ export function ConnectPageClient({
             </svg>
           </div>
 
-          <h1 className="text-xl font-bold text-[#f1f5f9] mb-2">
+          <h1 className="text-xl font-bold text-fg mb-2">
             Connect Gmail &amp; Calendar
           </h1>
-          <p className="text-sm text-[#94a3b8] leading-relaxed mb-8">
+          <p className="text-sm text-fg-muted leading-relaxed mb-8">
             Felix needs access to your Gmail and Google Calendar to work as your
             chief of staff.
           </p>
@@ -107,8 +107,8 @@ export function ConnectPageClient({
                   </svg>
                 </span>
                 <span className="text-sm leading-snug">
-                  <span className="font-medium text-[#e2e8f0]">{title}</span>
-                  <span className="text-[#64748b]"> — {desc}</span>
+                  <span className="font-medium text-fg">{title}</span>
+                  <span className="text-fg-subtle"> — {desc}</span>
                 </span>
               </li>
             ))}
@@ -146,8 +146,8 @@ export function ConnectPageClient({
             )}
           </button>
 
-          <div className="mt-6 pt-6 border-t border-white/[0.06]">
-            <p className="text-xs text-[#475569] text-center leading-relaxed">
+          <div className="mt-6 pt-6 border-t border-line/60">
+            <p className="text-xs text-fg-subtle text-center leading-relaxed">
               You can revoke access at any time from your Google account
               settings.
             </p>

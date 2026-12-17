@@ -21,7 +21,6 @@ import {
   Play,
   Pause,
   Volume2,
-  Loader2,
   Clock,
   RefreshCw,
   ChevronDown,
@@ -33,7 +32,7 @@ import { api, ApiError } from "@/lib/api";
 import type { Briefing, MeetingPrep, Settings } from "@/lib/types";
 import { useVoiceContext } from "@/components/felix/VoiceContext";
 import { useNextMeetingPrep } from "@/hooks/useMeetingPrep";
-import { Card, PageHeader, Skeleton } from "@/components/ui";
+import { Button, Card, IconButton, PageHeader, SectionLabel, Skeleton, Spinner } from "@/components/ui";
 
 // ---------------------------------------------------------------------------
 // Types & helpers
@@ -235,30 +234,15 @@ function BriefingCard({
   if (!briefing) {
     return (
       <Card className="p-5">
-        <div className="flex items-center gap-2 text-indigo-300">
-          <span className="text-xs font-semibold uppercase tracking-wider">
-            Today&apos;s Briefing
-          </span>
-        </div>
-        <p className="mt-2 text-sm text-slate-400">
+        <SectionLabel as="p">Today&apos;s briefing</SectionLabel>
+        <p className="mt-2 text-sm text-fg-muted">
           You don&apos;t have a briefing for today yet.
         </p>
-        <button
-          onClick={handleGenerate}
-          disabled={generating}
-          className="mt-4 flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-60"
-        >
-          {generating ? (
-            <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Generating your briefing…
-            </>
-          ) : (
-            "Generate briefing"
-          )}
-        </button>
+        <Button size="sm" className="mt-4" onClick={handleGenerate} loading={generating}>
+          {generating ? "Generating your briefing…" : "Generate briefing"}
+        </Button>
         {pollMessage && (
-          <p className="mt-2 text-xs text-slate-500">{pollMessage}</p>
+          <p className="mt-2 text-xs text-fg-subtle">{pollMessage}</p>
         )}
         {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
       </Card>
@@ -291,18 +275,15 @@ function BriefingCard({
             )}
           </button>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 text-indigo-300">
-              <Volume2 className="h-3.5 w-3.5" />
-              <span className="text-[11px] font-semibold uppercase tracking-wider">
-                Today&apos;s Briefing
-              </span>
+            <div className="flex items-center gap-1.5">
+              <SectionLabel as="p">Today&apos;s briefing</SectionLabel>
               {duration > 0 && (
-                <span className="text-[11px] text-slate-500">
+                <span className="text-supporting text-fg-subtle">
                   · {formatDur(duration)}
                 </span>
               )}
             </div>
-            <p className="mt-1 truncate text-sm text-slate-300">
+            <p className="mt-1 truncate text-sm text-fg-muted">
               {firstSentence(briefing.text, 80)}
             </p>
           </div>
@@ -322,32 +303,25 @@ function BriefingCard({
   // ── State 2 — briefing exists but no audio yet ──
   return (
     <Card className="p-5">
-      <div className="flex items-center gap-2 text-indigo-300">
-        <span className="text-xs font-semibold uppercase tracking-wider">
-          Today&apos;s Briefing
-        </span>
-      </div>
-      <p className="mt-2 line-clamp-3 text-sm text-slate-300">
+      <SectionLabel as="p">Today&apos;s briefing</SectionLabel>
+      <p className="mt-2 line-clamp-3 text-sm text-fg-muted">
         {briefing.text}
       </p>
       <div className="mt-4 flex items-center gap-3">
-        <button
+        <Button
+          size="sm"
           onClick={handleGenerateAudio}
-          disabled={generating || pollTimerRef.current !== null}
-          className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-60"
+          loading={generating || pollTimerRef.current !== null}
         >
           {generating || pollTimerRef.current !== null ? (
-            <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              {pollMessage ?? "Generating audio…"}
-            </>
+            pollMessage ?? "Generating audio…"
           ) : (
             <>
               <Volume2 className="h-3.5 w-3.5" />
               Generate audio
             </>
           )}
-        </button>
+        </Button>
         <Link
           href="/briefing"
           className="text-xs text-indigo-400 hover:text-indigo-300"
@@ -356,7 +330,7 @@ function BriefingCard({
         </Link>
       </div>
       {pollMessage && pollTimerRef.current === null && (
-        <p className="mt-2 text-xs text-slate-500">{pollMessage}</p>
+        <p className="mt-2 text-xs text-fg-subtle">{pollMessage}</p>
       )}
       {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
     </Card>
@@ -419,7 +393,7 @@ function SafePrepBody({ html, fallbackText }: { html: string; fallbackText: stri
   return (
     <div
       ref={ref}
-      className="prose prose-invert prose-sm mt-3 max-w-none text-slate-300 [&_h3]:mt-3 [&_h3]:text-xs [&_h3]:font-semibold [&_h3]:uppercase [&_h3]:tracking-wider [&_h3]:text-amber-300/80 [&_p]:my-1.5 [&_ul]:my-1.5 [&_ul]:pl-5 [&_li]:my-0.5"
+      className="prose prose-invert prose-sm mt-3 max-w-none text-fg-muted [&_h3]:mt-3 [&_h3]:text-xs [&_h3]:font-semibold [&_h3]:uppercase [&_h3]:tracking-wider [&_h3]:text-amber-300/80 [&_p]:my-1.5 [&_ul]:my-1.5 [&_ul]:pl-5 [&_li]:my-0.5"
     />
   );
 }
@@ -498,11 +472,9 @@ function NextUpCard({
     <Card className="border-l-2 border-l-warn p-5">
       <div className="flex items-center gap-2 text-amber-300">
         <Clock className="h-4 w-4" />
-        <span className="text-[11px] font-semibold uppercase tracking-wider">
-          Next up
-        </span>
+        <span className="text-supporting font-semibold">Next up</span>
         {when && (
-          <span className="text-[11px] text-slate-500">· {when}</span>
+          <span className="text-supporting text-fg-subtle">· {when}</span>
         )}
         <div className="ml-auto flex items-center gap-1">
           <button
@@ -510,7 +482,7 @@ function NextUpCard({
             onClick={onToggleMinimize}
             aria-label={minimized ? "Expand prep card" : "Minimize prep card"}
             aria-expanded={!minimized}
-            className="rounded p-1 text-slate-500 transition hover:bg-amber-500/10 hover:text-amber-300"
+            className="rounded p-1 text-fg-subtle transition hover:bg-amber-500/10 hover:text-amber-300"
           >
             {minimized ? (
               <ChevronDown className="h-3.5 w-3.5" />
@@ -522,18 +494,18 @@ function NextUpCard({
             type="button"
             onClick={onDismiss}
             aria-label="Dismiss prep card"
-            className="rounded p-1 text-slate-500 transition hover:bg-amber-500/10 hover:text-amber-300"
+            className="rounded p-1 text-fg-subtle transition hover:bg-amber-500/10 hover:text-amber-300"
           >
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
-      <p className="mt-2 text-sm font-medium text-slate-100">{title}</p>
+      <p className="mt-2 text-sm font-medium text-fg">{title}</p>
 
       {!minimized && (hasContent ? (
         <SafePrepBody html={prep.html} fallbackText={prep.text} />
       ) : (
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-xs text-fg-subtle">
           Felix will assemble a prep card when the meeting gets closer.
         </p>
       ))}
@@ -818,14 +790,16 @@ export default function HomePage() {
         {showChips && (
           <div className="mb-3 flex flex-wrap gap-2">
             {SUGGESTED_PROMPTS.map((p) => (
-              <button
+              <Button
                 key={p}
+                size="sm"
+                variant="secondary"
+                className="rounded-full font-normal text-fg-muted hover:text-fg"
                 onClick={() => submitMessage(p)}
                 disabled={sending}
-                className="rounded-full border border-white/[0.06] bg-[#0d1526] px-3 py-1.5 text-xs text-slate-300 transition-colors hover:border-indigo-500/40 hover:text-slate-100 disabled:opacity-50"
               >
                 {p}
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -833,41 +807,29 @@ export default function HomePage() {
         {/* Input bar */}
         <form
           onSubmit={handleSubmit}
-          className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-[#0d1526] p-2"
+          className="flex items-center gap-2 rounded-xl border border-line/60 bg-surface-raised p-2"
         >
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask Felix anything…"
-            className="flex-1 bg-transparent px-3 py-2 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none"
+            className="flex-1 bg-transparent px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:outline-none"
             disabled={sending}
           />
-          <button
-            type="button"
+          <IconButton
+            variant={micListening ? "primary" : "ghost"}
             onClick={handleMicClick}
-            className={[
-              "flex h-9 w-9 items-center justify-center rounded-lg transition-colors",
-              micListening
-                ? "bg-indigo-600 text-white"
-                : "text-slate-400 hover:bg-slate-800 hover:text-slate-100",
-            ].join(" ")}
-            aria-label={micListening ? "Stop dictation" : "Start dictation"}
-          >
-            <Mic className="h-4 w-4" />
-          </button>
-          <button
+            label={micListening ? "Stop dictation" : "Start dictation"}
+            icon={<Mic className="h-4 w-4" />}
+          />
+          <IconButton
             type="submit"
+            variant="primary"
             disabled={sending || input.trim().length === 0}
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white transition-colors hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
-            aria-label="Send"
-          >
-            {sending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Send className="h-4 w-4" />
-            )}
-          </button>
+            label="Send"
+            icon={sending ? <Spinner className="h-4 w-4" /> : <Send className="h-4 w-4" />}
+          />
         </form>
       </div>
     </div>
@@ -881,10 +843,10 @@ export default function HomePage() {
 function FelixBubble({ text }: { text: string }) {
   return (
     <div className="flex items-start gap-2">
-      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-indigo-600/30 text-[10px] font-bold text-indigo-300">
+      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-indigo-600/30 text-supporting font-bold text-indigo-300">
         F
       </div>
-      <div className="max-w-[80%] rounded-2xl rounded-tl-sm border border-white/[0.04] bg-[#0d1526] px-4 py-2.5 text-sm leading-relaxed text-slate-200">
+      <div className="max-w-bubble rounded-2xl rounded-tl-sm border border-line/60 bg-surface-raised px-4 py-2.5 text-sm leading-relaxed text-fg">
         {text}
       </div>
     </div>
@@ -894,10 +856,10 @@ function FelixBubble({ text }: { text: string }) {
 function UserBubble({ text }: { text: string }) {
   return (
     <div className="flex items-start justify-end gap-2">
-      <div className="max-w-[80%] rounded-2xl rounded-tr-sm bg-indigo-600 px-4 py-2.5 text-sm leading-relaxed text-white">
+      <div className="max-w-bubble rounded-2xl rounded-tr-sm bg-indigo-600 px-4 py-2.5 text-sm leading-relaxed text-white">
         {text}
       </div>
-      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white">
+      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-supporting font-bold text-white">
         Y
       </div>
     </div>
@@ -907,14 +869,14 @@ function UserBubble({ text }: { text: string }) {
 function TypingIndicator() {
   return (
     <div className="flex items-start gap-2">
-      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-indigo-600/30 text-[10px] font-bold text-indigo-300">
+      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-indigo-600/30 text-supporting font-bold text-indigo-300">
         F
       </div>
-      <div className="rounded-2xl rounded-tl-sm border border-white/[0.04] bg-[#0d1526] px-4 py-3">
+      <div className="rounded-2xl rounded-tl-sm border border-line/60 bg-surface-raised px-4 py-3">
         <div className="flex items-center gap-1">
-          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-500 [animation-delay:-0.3s]" />
-          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-500 [animation-delay:-0.15s]" />
-          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-500" />
+          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-fg-subtle [animation-delay:-0.3s]" />
+          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-fg-subtle [animation-delay:-0.15s]" />
+          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-fg-subtle" />
         </div>
       </div>
     </div>

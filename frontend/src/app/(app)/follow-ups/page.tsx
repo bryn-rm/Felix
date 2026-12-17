@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useFollowUps, type FollowUpFilter } from "@/hooks/useFollowUps";
 import { FollowUpCard } from "@/components/follow-ups/FollowUpCard";
-import { PageHeader } from "@/components/ui";
+import { EmptyState, PageHeader, Skeleton } from "@/components/ui";
 
 const TABS: { label: string; value: FollowUpFilter }[] = [
   { label: "All", value: "all" },
@@ -21,7 +21,7 @@ export default function FollowUpsPage() {
       <PageHeader title="Follow-ups" />
 
       {/* Filter tabs */}
-      <div className="flex w-fit gap-1 rounded-lg border border-slate-700 bg-slate-800/40 p-1">
+      <div className="flex w-fit gap-1 rounded-lg border border-line/60 bg-surface-raised p-1">
         {TABS.map(({ label, value }) => {
           const count = counts[value];
           const active = filter === value;
@@ -32,8 +32,8 @@ export default function FollowUpsPage() {
               className={[
                 "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
                 active
-                  ? "bg-slate-700 text-slate-100"
-                  : "text-slate-400 hover:text-slate-200",
+                  ? "bg-line text-fg"
+                  : "text-fg-muted hover:text-fg",
               ].join(" ")}
             >
               {label}
@@ -43,7 +43,7 @@ export default function FollowUpsPage() {
                     "rounded-full px-1.5 py-0.5 text-xs font-semibold leading-none",
                     value === "overdue"
                       ? "bg-red-500 text-white"
-                      : "bg-slate-600 text-slate-300",
+                      : "bg-line-strong text-fg-muted",
                   ].join(" ")}
                 >
                   {count}
@@ -58,11 +58,7 @@ export default function FollowUpsPage() {
       {isLoading && (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="h-28 animate-pulse rounded-lg border border-slate-700/50 bg-slate-800/40"
-              style={{ animationDelay: `${i * 80}ms` }}
-            />
+            <Skeleton key={i} className="h-28 rounded-container" />
           ))}
         </div>
       )}
@@ -76,21 +72,16 @@ export default function FollowUpsPage() {
 
       {/* Empty state */}
       {!isLoading && !error && followUps.length === 0 && (
-        <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
-          <p className="text-base font-medium text-slate-300">
-            No follow-ups — you&apos;re on top of it
-          </p>
-          <p className="text-sm text-slate-500">
-            {filter !== "all"
-              ? `No ${filter} follow-ups right now.`
-              : "Nothing pending."}
-          </p>
-        </div>
+        <EmptyState
+          className="flex-1 justify-center"
+          title="No follow-ups — you’re on top of it"
+          description={filter !== "all" ? `No ${filter} follow-ups right now.` : "Nothing pending."}
+        />
       )}
 
       {/* List */}
       {!isLoading && !error && followUps.length > 0 && (
-        <div className="space-y-3 pb-6">
+        <div className="divide-y divide-line/60 rounded-container border border-line/60 bg-surface-raised">
           {followUps.map((fu) => (
             <FollowUpCard key={fu.id} followUp={fu} onUpdate={mutate} />
           ))}

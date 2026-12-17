@@ -16,7 +16,7 @@ function ProjectPicker({ kind, sourceId, onClose }: { kind: SourceKind; sourceId
     {isLoading && <p role="status">Loading projects…</p>}
     {(error || failure) && <p role="alert" className="text-sm text-red-400">{failure || "Could not load projects."}</p>}
     {!isLoading && !error && data?.projects.length === 0 && <p className="text-sm">No active projects. <Link className="text-indigo-400" href="/projects">Create a project</Link> to organize this source.</p>}
-    <ul className="space-y-2">{data?.projects.map((project) => <li key={project.id} className="flex items-center justify-between gap-3 rounded-lg border border-slate-700 p-3">
+    <ul className="space-y-2">{data?.projects.map((project) => <li key={project.id} className="flex items-center justify-between gap-3 rounded-lg border border-line/60 p-3">
       <span className="break-words text-sm">{project.name}</span>
       <button className={projectButton} disabled={busy !== null || added.includes(project.id)} onClick={async () => {
         setBusy(project.id); setFailure("");
@@ -35,7 +35,7 @@ function ProjectPicker({ kind, sourceId, onClose }: { kind: SourceKind; sourceId
 export function AddToProject({ kind, sourceId }: { kind: SourceKind; sourceId: string }) {
   const [open, setOpen] = useState(false);
   return <>
-    <button type="button" onClick={() => setOpen(true)} className="rounded-md border border-slate-600 px-3 py-1.5 text-xs text-slate-300 hover:border-indigo-400">Add to project</button>
+    <button type="button" onClick={() => setOpen(true)} className="rounded-md border border-line-strong px-3 py-1.5 text-xs text-fg-muted hover:border-indigo-400">Add to project</button>
     {open && <ProjectPicker kind={kind} sourceId={sourceId} onClose={() => setOpen(false)} />}
   </>;
 }

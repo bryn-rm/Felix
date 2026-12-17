@@ -37,14 +37,14 @@ export default function JobDetailPage({ params }: PageProps) {
   if (isLoading) {
     return (
       <div className="flex flex-1 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-slate-500" />
+        <Loader2 className="h-6 w-6 animate-spin text-fg-subtle" />
       </div>
     );
   }
 
   if (error || !job) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-2 text-sm text-slate-500">
+      <div className="flex flex-1 flex-col items-center justify-center gap-2 text-sm text-fg-subtle">
         <p>Job not found.</p>
         <Link href="/jobs" className="text-indigo-400 hover:underline">
           Back to board
@@ -103,7 +103,7 @@ export default function JobDetailPage({ params }: PageProps) {
   }
 
   const input =
-    "rounded-md border border-slate-600 bg-slate-800/60 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none";
+    "rounded-md border border-line-strong bg-surface-raised px-3 py-2 text-sm text-fg placeholder-fg-subtle focus:border-indigo-500 focus:outline-none";
 
   return (
     <div className="flex flex-col gap-5">
@@ -119,9 +119,9 @@ export default function JobDetailPage({ params }: PageProps) {
         }
       />
 
-      <div className="rounded-lg border border-slate-700/50 bg-slate-800/40 p-4">
+      <div className="rounded-lg border border-line/60 bg-surface-raised p-4">
         <div className="flex flex-wrap items-center gap-3">
-          <label className="text-xs text-slate-500">Stage</label>
+          <label className="text-xs text-fg-subtle">Stage</label>
           <select
             className={input}
             value={job.status}
@@ -148,7 +148,7 @@ export default function JobDetailPage({ params }: PageProps) {
         </div>
 
         {(job.contact_name || job.contact_email) && (
-          <p className="mt-3 flex items-center gap-1.5 text-sm text-slate-400">
+          <p className="mt-3 flex items-center gap-1.5 text-sm text-fg-muted">
             <Mail className="h-4 w-4" />
             {job.contact_name}
             {job.contact_email ? ` · ${job.contact_email}` : ""}
@@ -174,22 +174,22 @@ export default function JobDetailPage({ params }: PageProps) {
           </button>
         </div>
 
-        {draftNote && <p className="mt-2 text-sm text-slate-400">{draftNote}</p>}
+        {draftNote && <p className="mt-2 text-sm text-fg-muted">{draftNote}</p>}
 
         {draft !== null && (
-          <div className="mt-3 rounded-md border border-slate-700 bg-slate-900/60 p-3">
-            <p className="mb-2 text-xs uppercase tracking-wider text-slate-500">
+          <div className="mt-3 rounded-md border border-line/60 bg-surface/60 p-3">
+            <p className="mb-2 text-xs uppercase tracking-wider text-fg-subtle">
               Review &amp; send
             </p>
             <textarea
-              className={`${input} min-h-[160px] w-full`}
+              className={`${input} min-h-40 w-full`}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
             />
             <div className="mt-2 flex justify-end gap-2">
               <button
                 onClick={() => setDraft(null)}
-                className="rounded-md bg-slate-700 px-3 py-1.5 text-sm text-slate-300 hover:bg-slate-600"
+                className="rounded-md bg-line px-3 py-1.5 text-sm text-fg-muted hover:bg-line-strong"
               >
                 Discard
               </button>
@@ -207,15 +207,15 @@ export default function JobDetailPage({ params }: PageProps) {
 
       {/* Notes */}
       {job.notes && (
-        <div className="rounded-lg border border-slate-700/50 bg-slate-800/40 p-4">
-          <p className="mb-1 text-xs uppercase tracking-wider text-slate-500">Notes</p>
-          <p className="whitespace-pre-wrap text-sm text-slate-300">{job.notes}</p>
+        <div className="rounded-lg border border-line/60 bg-surface-raised p-4">
+          <p className="mb-1 text-xs uppercase tracking-wider text-fg-subtle">Notes</p>
+          <p className="whitespace-pre-wrap text-sm text-fg-muted">{job.notes}</p>
         </div>
       )}
 
       {/* Timeline */}
-      <div className="rounded-lg border border-slate-700/50 bg-slate-800/40 p-4">
-        <p className="mb-3 text-xs uppercase tracking-wider text-slate-500">Timeline</p>
+      <div className="rounded-lg border border-line/60 bg-surface-raised p-4">
+        <p className="mb-3 text-xs uppercase tracking-wider text-fg-subtle">Timeline</p>
         <JobTimeline events={events} />
 
         <div className="mt-4 flex gap-2">
@@ -231,7 +231,7 @@ export default function JobDetailPage({ params }: PageProps) {
           <button
             onClick={handleAddNote}
             disabled={savingNote || !note.trim()}
-            className="rounded-md bg-slate-700 px-3 py-2 text-sm text-slate-200 hover:bg-slate-600 disabled:opacity-50"
+            className="rounded-md bg-line px-3 py-2 text-sm text-fg hover:bg-line-strong disabled:opacity-50"
           >
             Add
           </button>

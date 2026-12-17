@@ -54,15 +54,15 @@ export function AssistSidebar({
   }, [items.length]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col rounded-lg border border-white/[0.04] bg-[#0d1526]/60">
-      <div className="flex items-center justify-between border-b border-white/[0.04] p-3">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+    <div className="flex h-full min-h-0 flex-col rounded-lg border border-line/60 bg-surface-raised">
+      <div className="flex items-center justify-between border-b border-line/60 p-3">
+        <p className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
           Live assist
         </p>
         <button
           onClick={onClose}
           aria-label="Close live assist"
-          className="rounded p-1 text-slate-500 hover:bg-slate-700/50 hover:text-slate-200"
+          className="rounded p-1 text-fg-subtle hover:bg-line/50 hover:text-fg"
         >
           <X className="h-4 w-4" />
         </button>
@@ -70,7 +70,7 @@ export function AssistSidebar({
 
       <div ref={listRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
         {items.length === 0 ? (
-          <p className="pt-6 text-center text-xs leading-relaxed text-slate-600">
+          <p className="pt-6 text-center text-xs leading-relaxed text-fg-subtle">
             {standaloneMode
               ? "Ask about previous meetings, something happening now, or any other question."
               : "Felix is listening quietly. When something relevant comes up — context, a fact, an open commitment — it appears here."}

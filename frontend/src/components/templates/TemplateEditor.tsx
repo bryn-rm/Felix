@@ -134,15 +134,15 @@ export function TemplateEditor({ template, onClose, onSave }: TemplateEditorProp
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-xl border border-slate-700 bg-slate-800 shadow-2xl">
+      <div className="flex max-h-dialog w-full max-w-2xl flex-col rounded-xl border border-line/60 bg-surface-overlay shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-700 px-6 py-4">
-          <h2 className="text-base font-semibold text-slate-100">
+        <div className="flex items-center justify-between border-b border-line/60 px-6 py-4">
+          <h2 className="text-base font-semibold text-fg">
             {isEdit ? "Edit template" : "New template"}
           </h2>
           <button
             onClick={onClose}
-            className="rounded-md p-1 text-slate-400 transition-colors hover:text-slate-100"
+            className="rounded-md p-1 text-fg-muted transition-colors hover:text-fg"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -153,7 +153,7 @@ export function TemplateEditor({ template, onClose, onSave }: TemplateEditorProp
         <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
           {/* Name */}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-400">
+            <label className="mb-1.5 block text-xs font-medium text-fg-muted">
               Name <span className="text-red-400">*</span>
             </label>
             <input
@@ -163,7 +163,7 @@ export function TemplateEditor({ template, onClose, onSave }: TemplateEditorProp
                 if (errors.name) setErrors((p) => ({ ...p, name: undefined }));
               }}
               placeholder="e.g. Meeting follow-up"
-              className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-200 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:border-indigo-500 focus:outline-none"
             />
             {errors.name && (
               <p className="mt-1 text-xs text-red-400">{errors.name}</p>
@@ -172,13 +172,13 @@ export function TemplateEditor({ template, onClose, onSave }: TemplateEditorProp
 
           {/* Category */}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-400">
+            <label className="mb-1.5 block text-xs font-medium text-fg-muted">
               Category
             </label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as TemplateCategory)}
-              className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-200 focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg focus:border-indigo-500 focus:outline-none"
             >
               {CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>
@@ -190,9 +190,9 @@ export function TemplateEditor({ template, onClose, onSave }: TemplateEditorProp
 
           {/* Subject template */}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-400">
+            <label className="mb-1.5 block text-xs font-medium text-fg-muted">
               Subject template{" "}
-              <span className="font-normal text-slate-600">(optional)</span>
+              <span className="font-normal text-fg-subtle">(optional)</span>
             </label>
             <input
               ref={subjectRef}
@@ -202,13 +202,13 @@ export function TemplateEditor({ template, onClose, onSave }: TemplateEditorProp
                 activeField.current = "subject";
               }}
               placeholder="e.g. Following up on {{topic}}"
-              className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-200 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:border-indigo-500 focus:outline-none"
             />
           </div>
 
           {/* Placeholder helper */}
           <div>
-            <p className="mb-2 text-xs text-slate-500">
+            <p className="mb-2 text-xs text-fg-subtle">
               Click to insert placeholder at cursor:
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -218,7 +218,7 @@ export function TemplateEditor({ template, onClose, onSave }: TemplateEditorProp
                   type="button"
                   title={desc}
                   onClick={() => insertPlaceholder(key)}
-                  className="rounded border border-slate-600 bg-slate-700/50 px-2 py-1 font-mono text-xs text-indigo-300 transition-colors hover:bg-slate-700 hover:text-indigo-200"
+                  className="rounded border border-line-strong bg-line/50 px-2 py-1 font-mono text-xs text-indigo-300 transition-colors hover:bg-line hover:text-indigo-200"
                 >
                   {key}
                 </button>
@@ -228,7 +228,7 @@ export function TemplateEditor({ template, onClose, onSave }: TemplateEditorProp
 
           {/* Body */}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-400">
+            <label className="mb-1.5 block text-xs font-medium text-fg-muted">
               Body <span className="text-red-400">*</span>
             </label>
             <textarea
@@ -243,7 +243,7 @@ export function TemplateEditor({ template, onClose, onSave }: TemplateEditorProp
               }}
               rows={10}
               placeholder={`Hi {{name}},\n\nI wanted to follow up on {{topic}}...`}
-              className="w-full resize-none rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 font-mono text-sm text-slate-200 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="w-full resize-none rounded-lg border border-line-strong bg-surface px-3 py-2 font-mono text-sm text-fg placeholder:text-fg-subtle focus:border-indigo-500 focus:outline-none"
             />
             {errors.body && (
               <p className="mt-1 text-xs text-red-400">{errors.body}</p>
@@ -259,10 +259,10 @@ export function TemplateEditor({ template, onClose, onSave }: TemplateEditorProp
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 border-t border-slate-700 px-6 py-4">
+        <div className="flex items-center justify-end gap-3 border-t border-line/60 px-6 py-4">
           <button
             onClick={onClose}
-            className="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-300 transition-colors hover:bg-slate-700"
+            className="rounded-lg border border-line-strong px-4 py-2 text-sm text-fg-muted transition-colors hover:bg-line"
           >
             Cancel
           </button>

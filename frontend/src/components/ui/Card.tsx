@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("rounded-container border border-line/50 bg-surface-raised p-4", className)}
+      className={cn("rounded-container border border-line/60 bg-surface-raised p-4", className)}
       {...rest}
     />
   );

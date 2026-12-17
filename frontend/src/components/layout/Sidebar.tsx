@@ -148,8 +148,8 @@ export function Sidebar({ userEmail, displayName }: SidebarProps) {
       onMouseLeave={handleMouseLeave}
       style={{ width: expanded ? 240 : 56 }}
       className={[
-        "hidden md:flex md:flex-col h-full shrink-0 bg-felix-panel border-r border-white/[0.04]",
-        "transition-[width] duration-200 ease-out overflow-hidden",
+        "hidden md:flex md:flex-col h-full shrink-0 bg-felix-panel border-r border-line/60",
+        "transition-width duration-200 ease-out overflow-hidden",
       ].join(" ")}
       aria-label="Primary navigation"
     >
@@ -164,7 +164,7 @@ export function Sidebar({ userEmail, displayName }: SidebarProps) {
             className="h-8 w-8 shrink-0 rounded-md"
           />
           {expanded && (
-            <span className="truncate text-sm font-semibold tracking-tight text-slate-100">
+            <span className="truncate text-sm font-semibold tracking-tight text-fg">
               Felix
             </span>
           )}
@@ -172,7 +172,7 @@ export function Sidebar({ userEmail, displayName }: SidebarProps) {
         {expanded && (
           <button
             onClick={() => setPinned((v) => !v)}
-            className="rounded p-1 text-slate-500 hover:bg-slate-700/50 hover:text-slate-200 transition-colors"
+            className="rounded p-1 text-fg-subtle hover:bg-line/50 hover:text-fg transition-colors"
             aria-label={pinned ? "Unpin sidebar" : "Pin sidebar"}
             title={pinned ? "Unpin" : "Pin open"}
           >
@@ -199,19 +199,19 @@ export function Sidebar({ userEmail, displayName }: SidebarProps) {
                 "group relative flex items-center h-10 rounded-md text-sm font-medium",
                 "transition-colors",
                 active
-                  ? "bg-felix-accent/20 text-slate-100"
-                  : "text-slate-400 hover:bg-slate-700/40 hover:text-slate-100",
+                  ? "bg-felix-accent/20 text-fg"
+                  : "text-fg-muted hover:bg-line/40 hover:text-fg",
               ].join(" ")}
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center">
-                <Icon className="h-[18px] w-[18px]" />
+                <Icon className="h-5 w-5" />
               </span>
               {expanded && (
                 <span className="flex-1 truncate pr-2">{label}</span>
               )}
               {badge !== undefined &&
                 (expanded ? (
-                  <span className="mr-2 rounded-full bg-felix-accent px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+                  <span className="mr-2 rounded-full bg-felix-accent px-1.5 py-0.5 text-supporting font-semibold leading-none text-white">
                     {badge > 99 ? "99+" : badge}
                   </span>
                 ) : (
@@ -229,16 +229,16 @@ export function Sidebar({ userEmail, displayName }: SidebarProps) {
       </nav>
 
       {/* Bottom — user + sign out */}
-      <div className="shrink-0 border-t border-white/[0.04] p-2">
+      <div className="shrink-0 border-t border-line/60 p-2">
         <div className="flex items-center h-10 gap-2">
           <div
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-felix-accent text-[11px] font-bold text-white"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-felix-accent text-supporting font-bold text-white"
             title={displayName ?? userEmail}
           >
             {initials}
           </div>
           {expanded && (
-            <span className="flex-1 truncate text-xs text-slate-400">
+            <span className="flex-1 truncate text-xs text-fg-muted">
               {userEmail}
             </span>
           )}
@@ -246,7 +246,7 @@ export function Sidebar({ userEmail, displayName }: SidebarProps) {
             <button
               onClick={handleSignOut}
               title="Sign out"
-              className="shrink-0 rounded p-1.5 text-slate-500 transition-colors hover:bg-slate-700/50 hover:text-slate-100"
+              className="shrink-0 rounded p-1.5 text-fg-subtle transition-colors hover:bg-line/50 hover:text-fg"
               aria-label="Sign out"
             >
               <LogOut className="h-4 w-4" />

@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import { buttonClasses } from "@/components/ui";
 
-export const projectInput = "w-full rounded-md border border-slate-600 bg-slate-800 px-3 py-2 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none";
-export const projectButton = "rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50";
+export const projectInput = "w-full rounded-md border border-line-strong bg-surface-overlay px-3 py-2 text-sm text-fg focus:border-indigo-500 focus:outline-none";
+export const projectButton = buttonClasses("primary", "sm");
 
 export function ProjectDialog({ title, onClose, children }: {
   title: string; onClose: () => void; children: React.ReactNode;
@@ -42,11 +43,11 @@ export function ProjectDialog({ title, onClose, children }: {
         backdropPress.current = false;
       }}>
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id}
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 p-5 text-slate-200"
+        className="max-h-dialog w-full max-w-2xl overflow-y-auto rounded-xl border border-line/60 bg-surface p-5 text-fg"
         onClick={(event) => event.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 id={id} className="text-lg font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded px-2 py-1 text-sm text-slate-400">Close</button>
+          <button type="button" onClick={onClose} className="rounded px-2 py-1 text-sm text-fg-muted">Close</button>
         </div>
         {children}
       </div>

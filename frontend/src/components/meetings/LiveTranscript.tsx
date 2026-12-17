@@ -31,7 +31,7 @@ export function LiveTranscript({
   return (
     <div className="flex h-full flex-col gap-2 overflow-y-auto pr-1">
       {empty && (
-        <p className="m-auto max-w-sm text-center text-sm text-slate-500">
+        <p className="m-auto max-w-sm text-center text-sm text-fg-subtle">
           Transcript will appear here as people speak. Keep the shared tab
           playing audio and your mic unmuted.
         </p>
@@ -63,14 +63,14 @@ function Bubble({
     <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
       <div
         className={[
-          "max-w-[80%] rounded-lg px-3 py-2 text-sm",
+          "max-w-bubble rounded-lg px-3 py-2 text-sm",
           mine
-            ? "bg-indigo-600/20 text-slate-100"
-            : "bg-slate-800/60 text-slate-200",
+            ? "bg-indigo-600/20 text-fg"
+            : "bg-surface-raised text-fg",
           faded ? "opacity-50" : "",
         ].join(" ")}
       >
-        <p className="mb-0.5 text-[10px] uppercase tracking-wider text-slate-500">
+        <p className="mb-0.5 text-supporting uppercase tracking-wider text-fg-subtle">
           {speakerLabel(speaker)}
         </p>
         {text}

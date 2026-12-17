@@ -6,7 +6,7 @@ import useSWR from "swr";
 import { Search, Star } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Contact } from "@/lib/types";
-import { PageHeader } from "@/components/ui";
+import { EmptyState, PageHeader, Skeleton } from "@/components/ui";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -58,10 +58,10 @@ function strengthColor(score: number): string {
 }
 
 // ---------------------------------------------------------------------------
-// Contact card
+// Contact row
 // ---------------------------------------------------------------------------
 
-function ContactCard({ contact }: { contact: Contact }) {
+function ContactRow({ contact }: { contact: Contact }) {
   const bg = avatarColor(contact.email);
   const init = initials(contact.name, contact.email);
   const pct = Math.round(contact.relationship_strength * 100);
@@ -70,42 +70,31 @@ function ContactCard({ contact }: { contact: Contact }) {
   return (
     <Link
       href={`/contacts/${encodeURIComponent(contact.email)}`}
-      className="group flex flex-col gap-3 rounded-lg border border-slate-700/50 bg-slate-800/40 p-4 transition-colors hover:bg-slate-800/80"
+      className="flex items-center gap-3 px-4 py-3 transition-colors duration-state hover:bg-line/30"
     >
-      {/* Avatar + VIP star */}
-      <div className="flex items-start justify-between">
-        <div
-          className={`flex h-12 w-12 items-center justify-center rounded-full text-sm font-bold text-white ${bg}`}
-        >
-          {init}
-        </div>
-        {contact.vip && (
-          <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-        )}
+      <div
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${bg}`}
+      >
+        {init}
       </div>
 
       {/* Name / email / company */}
-      <div className="min-w-0">
-        <p className="truncate font-semibold text-slate-100">
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-fg">
           {contact.name ?? contact.email}
+          {contact.vip && (
+            <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400" aria-label="VIP" />
+          )}
         </p>
-        {contact.name && (
-          <p className="truncate text-xs text-slate-500">{contact.email}</p>
-        )}
-        {contact.company && (
-          <p className="truncate text-xs text-slate-400 mt-0.5">
-            {contact.company}
-          </p>
-        )}
+        <p className="truncate text-xs text-fg-subtle">
+          {[contact.name && contact.email, contact.company].filter(Boolean).join(" · ")}
+        </p>
       </div>
 
-      {/* Relationship strength bar */}
-      <div className="space-y-1">
-        <div className="flex items-center justify-between text-xs">
-          <span className="text-slate-500">Relationship</span>
-          <span className="font-medium text-slate-300">{pct}%</span>
-        </div>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-700">
+      {/* Relationship strength */}
+      <div className="hidden w-28 shrink-0 space-y-1 sm:block" title="Relationship strength">
+        <div className="text-right text-xs font-medium text-fg-muted">{pct}%</div>
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-line">
           <div
             className={`h-full rounded-full transition-all ${bar}`}
             style={{ width: `${pct}%` }}
@@ -114,8 +103,8 @@ function ContactCard({ contact }: { contact: Contact }) {
       </div>
 
       {/* Last contacted */}
-      <p className="text-xs text-slate-500">
-        Last: {formatDate(contact.last_contacted)}
+      <p className="w-24 shrink-0 text-right text-xs text-fg-subtle">
+        {formatDate(contact.last_contacted)}
       </p>
     </Link>
   );
@@ -171,19 +160,19 @@ export default function ContactsPage() {
       {/* Search + sort toolbar */}
       <div className="flex gap-3">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name or email…"
-            className="w-full rounded-lg border border-slate-600 bg-slate-800 py-2 pl-9 pr-3 text-sm text-slate-200 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-lg border border-line-strong bg-surface-overlay py-2 pl-9 pr-3 text-sm text-fg placeholder:text-fg-subtle focus:border-indigo-500 focus:outline-none"
           />
         </div>
 
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value as SortKey)}
-          className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-sm text-slate-300 focus:border-indigo-500 focus:outline-none"
+          className="rounded-lg border border-line-strong bg-surface-overlay px-3 py-2 text-sm text-fg-muted focus:border-indigo-500 focus:outline-none"
         >
           <option value="strength">Relationship Strength</option>
           <option value="last_contacted">Last Contacted</option>
@@ -193,13 +182,9 @@ export default function ContactsPage() {
 
       {/* Loading skeletons */}
       {isLoading && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-44 animate-pulse rounded-lg border border-slate-700/50 bg-slate-800/40"
-              style={{ animationDelay: `${i * 50}ms` }}
-            />
+        <div className="space-y-2">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-14" />
           ))}
         </div>
       )}
@@ -213,16 +198,17 @@ export default function ContactsPage() {
 
       {/* Empty */}
       {!isLoading && !error && contacts.length === 0 && (
-        <div className="flex flex-1 items-center justify-center text-sm text-slate-500">
-          {search ? "No contacts match your search." : "No contacts yet."}
-        </div>
+        <EmptyState
+          className="flex-1 justify-center"
+          title={search ? "No contacts match your search." : "No contacts yet."}
+        />
       )}
 
       {/* Grid */}
       {!isLoading && !error && contacts.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 pb-6 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="divide-y divide-line/60 overflow-hidden rounded-container border border-line/60 bg-surface-raised">
           {contacts.map((c) => (
-            <ContactCard key={c.email} contact={c} />
+            <ContactRow key={c.email} contact={c} />
           ))}
         </div>
       )}

@@ -15,7 +15,7 @@ import { EnhancedNotes } from "@/components/meetings/EnhancedNotes";
 import { STATUS_META, templateLabel } from "@/components/meetings/constants";
 import type { ActionItem, Meeting } from "@/lib/types";
 import { AddToProject } from "@/components/projects/AddToProject";
-import { PageHeader } from "@/components/ui";
+import { Badge, PageHeader } from "@/components/ui";
 
 interface PageProps {
   params: { id: string };
@@ -42,8 +42,8 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-lg border border-slate-700/50 bg-slate-800/40 p-4">
-      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+    <section className="rounded-lg border border-line/60 bg-surface-raised p-4">
+      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-fg-muted">
         {title}
       </h2>
       {children}
@@ -63,14 +63,14 @@ export default function MeetingDetailPage({ params }: PageProps) {
   if (isLoading) {
     return (
       <div className="flex flex-1 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-slate-500" />
+        <Loader2 className="h-6 w-6 animate-spin text-fg-subtle" />
       </div>
     );
   }
 
   if (error || !meeting) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-2 text-sm text-slate-500">
+      <div className="flex flex-1 flex-col items-center justify-center gap-2 text-sm text-fg-subtle">
         <p>Meeting not found.</p>
         <Link href="/meetings" className="text-indigo-400 hover:underline">
           Back to meetings
@@ -110,11 +110,7 @@ export default function MeetingDetailPage({ params }: PageProps) {
         title={meeting.title || "Untitled meeting"}
         description={
           <span className="flex flex-wrap items-center gap-2">
-            <span
-              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${meta.className}`}
-            >
-              {meta.label}
-            </span>
+            <Badge tone={meta.tone}>{meta.label}</Badge>
             <span>
               {templateLabel(meeting.template)}
               {whenLabel(meeting) && <> · {whenLabel(meeting)}</>}
@@ -128,7 +124,7 @@ export default function MeetingDetailPage({ params }: PageProps) {
               onClick={handleDelete}
               disabled={deleting}
               aria-label="Delete meeting"
-              className="shrink-0 rounded p-1.5 text-slate-500 transition-colors hover:bg-slate-700/50 hover:text-red-400 disabled:opacity-50"
+              className="shrink-0 rounded p-1.5 text-fg-subtle transition-colors hover:bg-line/50 hover:text-red-400 disabled:opacity-50"
             >
               <Trash2 className="h-4 w-4" />
             </button>
@@ -163,7 +159,7 @@ export default function MeetingDetailPage({ params }: PageProps) {
         <>
           {summary.tldr && (
             <Card title="TL;DR">
-              <p className="text-sm text-slate-200">{summary.tldr}</p>
+              <p className="text-sm text-fg">{summary.tldr}</p>
             </Card>
           )}
 
@@ -177,8 +173,8 @@ export default function MeetingDetailPage({ params }: PageProps) {
             <Card title="Decisions">
               <ul className="space-y-1.5">
                 {summary.decisions.map((d, i) => (
-                  <li key={i} className="flex gap-2 text-sm text-slate-200">
-                    <span className="text-slate-500">•</span>
+                  <li key={i} className="flex gap-2 text-sm text-fg">
+                    <span className="text-fg-subtle">•</span>
                     {d.text}
                   </li>
                 ))}
@@ -200,8 +196,8 @@ export default function MeetingDetailPage({ params }: PageProps) {
 
       {/* Transcript (collapsible) */}
       {segments.length > 0 && (
-        <details className="rounded-lg border border-slate-700/50 bg-slate-800/40 p-4">
-          <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <details className="rounded-lg border border-line/60 bg-surface-raised p-4">
+          <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wider text-fg-muted">
             Full transcript ({segments.length} segments)
           </summary>
           <div className="mt-3 space-y-2">
@@ -211,12 +207,12 @@ export default function MeetingDetailPage({ params }: PageProps) {
                   className={
                     s.speaker === "me"
                       ? "font-medium text-indigo-300"
-                      : "font-medium text-slate-300"
+                      : "font-medium text-fg-muted"
                   }
                 >
                   {s.speaker === "me" ? "You" : "Them"}:
                 </span>{" "}
-                <span className="text-slate-300">{s.text}</span>
+                <span className="text-fg-muted">{s.text}</span>
               </p>
             ))}
           </div>
@@ -224,7 +220,7 @@ export default function MeetingDetailPage({ params }: PageProps) {
       )}
 
       {!summary && meeting.status === "done" && (
-        <p className="text-sm text-slate-500">No summary was produced for this meeting.</p>
+        <p className="text-sm text-fg-subtle">No summary was produced for this meeting.</p>
       )}
     </div>
   );
@@ -235,11 +231,11 @@ function ActionItemRow({ item }: { item: ActionItem }) {
   const mine = (item.owner || "").trim().toLowerCase() === "me";
   return (
     <li className="flex items-start justify-between gap-3">
-      <div className="flex min-w-0 gap-2 text-sm text-slate-200">
-        <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+      <div className="flex min-w-0 gap-2 text-sm text-fg">
+        <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-fg-subtle" />
         <span className="min-w-0">
           {item.text}
-          <span className="ml-2 text-xs text-slate-500">
+          <span className="ml-2 text-xs text-fg-subtle">
             {mine ? "you" : item.owner}
             {item.due_hint ? ` · ${item.due_hint}` : ""}
           </span>

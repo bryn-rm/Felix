@@ -21,9 +21,9 @@ describe("EnhancedNotes", () => {
     const aiBlock = screen.getByText("Refers to the duplicate-charge bug.");
 
     // User text is preserved verbatim and styled bright; AI text is grey.
-    expect(userBlock).toHaveClass("text-slate-100");
+    expect(userBlock).toHaveClass("text-fg");
     expect(userBlock).toHaveClass("font-medium");
-    expect(aiBlock).toHaveClass("text-slate-400");
+    expect(aiBlock).toHaveClass("text-fg-muted");
   });
 
   it("shows an empty state when there are no notes", () => {

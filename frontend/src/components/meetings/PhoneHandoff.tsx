@@ -70,7 +70,7 @@ export function PhoneHandoff({
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition-colors hover:border-slate-500"
+        className="flex items-center gap-2 rounded-lg border border-line/60 px-3 py-2 text-sm font-medium text-fg-muted transition-colors hover:border-line-strong"
       >
         <Smartphone className="h-4 w-4" />
         View on phone
@@ -86,14 +86,14 @@ export function PhoneHandoff({
             aria-modal="true"
             aria-label="View Live Assist on phone"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-xl border border-white/[0.06] bg-[#0d1526] p-5 shadow-2xl"
+            className="w-full max-w-sm rounded-xl border border-line/60 bg-surface-raised p-5 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-sm font-semibold text-slate-100">
+                <h2 className="text-sm font-semibold text-fg">
                   View Live Assist on phone
                 </h2>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-fg-muted">
                   {manualNotes
                     ? "Scan with your phone camera. This manual-notes meeting isn’t being recorded."
                     : "Scan with your phone camera. Recording stays on this device."}
@@ -103,7 +103,7 @@ export function PhoneHandoff({
                 ref={closeRef}
                 onClick={() => setOpen(false)}
                 aria-label="Close"
-                className="rounded p-1.5 text-slate-500 hover:bg-slate-700/50 hover:text-slate-200"
+                className="rounded p-1.5 text-fg-subtle hover:bg-line/50 hover:text-fg"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -127,7 +127,7 @@ export function PhoneHandoff({
 
             <label
               htmlFor="phone-handoff-url"
-              className="mt-4 block text-[11px] font-semibold uppercase tracking-wider text-slate-500"
+              className="mt-4 block text-supporting font-semibold uppercase tracking-wider text-fg-subtle"
             >
               Or open this link
             </label>
@@ -137,7 +137,7 @@ export function PhoneHandoff({
                 readOnly
                 value={url}
                 onFocus={(e) => e.currentTarget.select()}
-                className="min-w-0 flex-1 rounded-lg border border-slate-700/60 bg-slate-800/40 px-3 py-2 text-xs text-slate-300"
+                className="min-w-0 flex-1 rounded-lg border border-line/60 bg-surface-raised px-3 py-2 text-xs text-fg-muted"
               />
               <button
                 onClick={copy}
@@ -153,7 +153,7 @@ export function PhoneHandoff({
               </button>
             </div>
 
-            <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+            <p className="mt-3 text-supporting leading-relaxed text-fg-subtle">
               You&rsquo;ll be asked to sign in to Felix on the phone if you
               aren&rsquo;t already. The link only works for your own account.
             </p>

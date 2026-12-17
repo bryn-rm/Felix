@@ -22,6 +22,8 @@
   --felix-line-strong-rgb: 71 85 105;
   --felix-fg-rgb: 240 244 255;
   --felix-fg-muted-rgb: 163 177 204;
+  --felix-fg-subtle-rgb: 130 144 168;
+  --felix-surface-overlay-rgb: 30 41 59;
   --felix-danger-rgb: 248 113 113;
   --felix-success-rgb: 52 211 153;
   --felix-bg-deep: rgb(var(--felix-surface-rgb));

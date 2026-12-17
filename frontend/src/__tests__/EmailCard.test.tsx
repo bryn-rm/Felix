@@ -68,18 +68,14 @@ describe("EmailCard", () => {
     expect(screen.getByText("Test Subject")).toBeInTheDocument();
   });
 
-  it("renders correct urgency badge colour for critical", () => {
+  it("renders a danger urgency dot for critical", () => {
     render(<EmailCard email={makeEmail({ urgency: "critical" })} />);
-    const badge = screen.getByText("critical");
-    expect(badge).toHaveClass("bg-red-500/20");
-    expect(badge).toHaveClass("text-red-400");
+    expect(screen.getByRole("img", { name: "critical urgency" })).toHaveClass("bg-danger");
   });
 
-  it("renders correct urgency badge colour for low", () => {
+  it("renders a neutral urgency dot for low", () => {
     render(<EmailCard email={makeEmail({ urgency: "low" })} />);
-    const badge = screen.getByText("low");
-    expect(badge).toHaveClass("bg-slate-500/20");
-    expect(badge).toHaveClass("text-slate-400");
+    expect(screen.getByRole("img", { name: "low urgency" })).toHaveClass("bg-fg-muted");
   });
 
   it("thumbs down click opens category popover", () => {

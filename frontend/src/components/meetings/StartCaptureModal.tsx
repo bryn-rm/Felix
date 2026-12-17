@@ -36,11 +36,11 @@ function OptionGrid<T extends string>({
             className={`rounded-lg border p-2.5 text-left transition-colors ${
               active
                 ? "border-indigo-500 bg-indigo-600/20 text-indigo-200"
-                : "border-slate-600 bg-slate-800/40 text-slate-300 hover:border-slate-500"
+                : "border-line-strong bg-surface-raised text-fg-muted hover:border-line-strong"
             }`}
           >
             <p className="text-sm font-medium">{option.label}</p>
-            <p className="text-[11px] text-slate-500">{option.hint}</p>
+            <p className="text-supporting text-fg-subtle">{option.hint}</p>
           </button>
         );
       })}
@@ -127,13 +127,13 @@ export function StartCaptureModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="w-full max-w-lg rounded-xl border border-slate-700 bg-[#0d1526] p-6 shadow-xl">
+      <div className="w-full max-w-lg rounded-xl border border-line/60 bg-surface-raised p-6 shadow-xl">
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-slate-100">
+            <h2 className="text-lg font-semibold text-fg">
               {mode === "manual" ? "Open meeting assistant" : "Start capture"}
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-fg-subtle">
               {mode === "manual"
                 ? "Take manual notes and ask Felix questions without recording audio."
                 : "Felix transcribes both sides of an in-browser meeting and writes you an enhanced summary."}
@@ -143,7 +143,7 @@ export function StartCaptureModal({
             onClick={onClose}
             disabled={starting}
             aria-label="Close"
-            className="rounded p-1 text-slate-500 hover:bg-slate-700/50 hover:text-slate-200 disabled:pointer-events-none disabled:opacity-40"
+            className="rounded p-1 text-fg-subtle hover:bg-line/50 hover:text-fg disabled:pointer-events-none disabled:opacity-40"
           >
             <X className="h-5 w-5" />
           </button>
@@ -151,7 +151,7 @@ export function StartCaptureModal({
 
         <div className="mt-5 space-y-4">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
               Meeting type
             </label>
             <OptionGrid
@@ -170,7 +170,7 @@ export function StartCaptureModal({
 
           {meetingType === "interview" && (
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                 Your role
               </label>
               <OptionGrid
@@ -183,7 +183,7 @@ export function StartCaptureModal({
 
           {meetingType === "general" && (
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                 Summary style
               </label>
               <OptionGrid
@@ -198,21 +198,21 @@ export function StartCaptureModal({
           <div>
             <label
               htmlFor="meeting-title"
-              className="text-xs font-semibold uppercase tracking-wider text-slate-400"
+              className="text-xs font-semibold uppercase tracking-wider text-fg-muted"
             >
-              Title <span className="text-slate-600">(optional)</span>
+              Title <span className="text-fg-subtle">(optional)</span>
             </label>
             <input
               id="meeting-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Acme onboarding call"
-              className="mt-2 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-200 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="mt-2 w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:border-indigo-500 focus:outline-none"
             />
           </div>
 
           {mode === "capture" && (
-            <label className="flex items-start gap-2 rounded-lg border border-slate-700/50 bg-slate-800/40 p-3 text-xs text-slate-400">
+            <label className="flex items-start gap-2 rounded-lg border border-line/60 bg-surface-raised p-3 text-xs text-fg-muted">
               <input
                 type="checkbox"
                 checked={consent}
@@ -238,7 +238,7 @@ export function StartCaptureModal({
           <button
             onClick={onClose}
             disabled={starting}
-            className="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-300 transition-colors hover:border-slate-500 disabled:pointer-events-none disabled:opacity-40"
+            className="rounded-lg border border-line-strong px-4 py-2 text-sm text-fg-muted transition-colors hover:border-line-strong disabled:pointer-events-none disabled:opacity-40"
           >
             Cancel
           </button>

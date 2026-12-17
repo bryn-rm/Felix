@@ -37,7 +37,7 @@ export default function JobsPage() {
           {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className="h-64 w-64 shrink-0 animate-pulse rounded-lg border border-slate-700/50 bg-slate-800/40"
+              className="h-64 w-64 shrink-0 animate-pulse rounded-lg border border-line/60 bg-surface-raised"
               style={{ animationDelay: `${i * 80}ms` }}
             />
           ))}
@@ -50,8 +50,8 @@ export default function JobsPage() {
 
       {!isLoading && !error && board && board.total === 0 && (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
-          <p className="text-base font-medium text-slate-300">No jobs tracked yet</p>
-          <p className="text-sm text-slate-500">
+          <p className="text-base font-medium text-fg-muted">No jobs tracked yet</p>
+          <p className="text-sm text-fg-subtle">
             Add one manually, or let Felix detect applications from your inbox.
           </p>
         </div>

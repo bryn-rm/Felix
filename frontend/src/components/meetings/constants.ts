@@ -1,3 +1,4 @@
+import type { Tone } from "@/components/ui";
 import type {
   Meeting,
   MeetingStatus,
@@ -96,13 +97,10 @@ export function assistModeLabel(
   }
 }
 
-export const STATUS_META: Record<
-  MeetingStatus,
-  { label: string; className: string }
-> = {
-  idle: { label: "Idle", className: "bg-slate-700 text-slate-300" },
-  recording: { label: "Recording", className: "bg-red-600/20 text-red-300" },
-  processing: { label: "Processing", className: "bg-amber-600/20 text-amber-300" },
-  done: { label: "Ready", className: "bg-emerald-600/20 text-emerald-300" },
-  error: { label: "Error", className: "bg-red-600/20 text-red-300" },
+export const STATUS_META: Record<MeetingStatus, { label: string; tone: Tone }> = {
+  idle: { label: "Idle", tone: "neutral" },
+  recording: { label: "Recording", tone: "danger" },
+  processing: { label: "Processing", tone: "warn" },
+  done: { label: "Ready", tone: "success" },
+  error: { label: "Error", tone: "danger" },
 };

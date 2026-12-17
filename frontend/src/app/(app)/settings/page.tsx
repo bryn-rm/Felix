@@ -7,7 +7,6 @@ import {
   Save,
   Plus,
   X,
-  Loader2,
   CheckCircle,
   AlertCircle,
   RefreshCw,
@@ -22,7 +21,7 @@ import { supabase } from "@/lib/supabase";
 import { clearAllSWR } from "@/components/auth/AuthSync";
 import { GoogleReconnectButton } from "@/components/auth/GoogleReconnectButton";
 import { useGoogleDisconnected } from "@/lib/google-connection-status";
-import { PageHeader } from "@/components/ui";
+import { Button, PageHeader } from "@/components/ui";
 import type {
   Settings,
   MeetingPrepMode,
@@ -105,8 +104,8 @@ function Toast({
     <div
       className={`flex items-center gap-2 rounded-lg border px-4 py-3 shadow-xl text-sm ${
         toast.type === "success"
-          ? "border-emerald-500/30 bg-slate-800 text-emerald-400"
-          : "border-red-500/30 bg-slate-800 text-red-400"
+          ? "border-emerald-500/30 bg-surface-overlay text-emerald-400"
+          : "border-red-500/30 bg-surface-overlay text-red-400"
       }`}
     >
       {toast.type === "success" ? (
@@ -117,7 +116,7 @@ function Toast({
       <span>{toast.message}</span>
       <button
         onClick={onDismiss}
-        className="ml-1 text-slate-500 hover:text-slate-300"
+        className="ml-1 text-fg-subtle hover:text-fg-muted"
       >
         <X className="h-3.5 w-3.5" />
       </button>
@@ -173,12 +172,12 @@ function TimezoneSelect({
           setSearch("");
         }}
         placeholder="Search timezone…"
-        className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-200 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+        className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:border-indigo-500 focus:outline-none"
       />
       {open && (
-        <div className="absolute z-20 mt-1 max-h-52 w-full overflow-y-auto rounded-lg border border-slate-600 bg-slate-800 shadow-xl">
+        <div className="absolute z-20 mt-1 max-h-52 w-full overflow-y-auto rounded-lg border border-line-strong bg-surface-overlay shadow-xl">
           {filtered.length === 0 && (
-            <p className="px-3 py-2 text-xs text-slate-500">
+            <p className="px-3 py-2 text-xs text-fg-subtle">
               No matching timezones.
             </p>
           )}
@@ -191,8 +190,8 @@ function TimezoneSelect({
                 setOpen(false);
                 setSearch("");
               }}
-              className={`w-full px-3 py-2 text-left text-sm transition-colors hover:bg-slate-700 ${
-                value === tz ? "text-indigo-400" : "text-slate-200"
+              className={`w-full px-3 py-2 text-left text-sm transition-colors hover:bg-line ${
+                value === tz ? "text-indigo-400" : "text-fg"
               }`}
             >
               {tz}
@@ -240,13 +239,13 @@ function VoiceSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-3 rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-left text-sm text-slate-200 transition-colors hover:border-slate-500 hover:bg-slate-800 focus:border-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex w-full items-center justify-between gap-3 rounded-lg border border-line-strong bg-surface px-3 py-2 text-left text-sm text-fg transition-colors hover:border-line-strong hover:bg-surface-overlay focus:border-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
       >
         <span className="truncate">
           {disabled ? "Loading voices..." : selected?.label ?? "System default"}
         </span>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${
+          className={`h-4 w-4 shrink-0 text-fg-subtle transition-transform ${
             open ? "rotate-180" : ""
           }`}
         />
@@ -255,7 +254,7 @@ function VoiceSelect({
       {open && !disabled && (
         <div
           role="listbox"
-          className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-slate-600 bg-slate-800 py-1 shadow-xl"
+          className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-line-strong bg-surface-overlay py-1 shadow-xl"
         >
           {options.map((option) => {
             const active = option.id === value;
@@ -269,8 +268,8 @@ function VoiceSelect({
                   onChange(option.id);
                   setOpen(false);
                 }}
-                className={`w-full px-3 py-2 text-left text-sm transition-colors hover:bg-slate-700 ${
-                  active ? "bg-indigo-600/15 text-indigo-300" : "text-slate-200"
+                className={`w-full px-3 py-2 text-left text-sm transition-colors hover:bg-line ${
+                  active ? "bg-indigo-600/15 text-indigo-300" : "text-fg"
                 }`}
               >
                 {option.label}
@@ -296,16 +295,14 @@ function Section({
 }) {
   return (
     <div className="space-y-4">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-        {title}
-      </h2>
+      <h2 className="text-section text-fg">{title}</h2>
       {children}
     </div>
   );
 }
 
 function Divider() {
-  return <div className="border-t border-slate-700/50" />;
+  return <div className="border-t border-line/60" />;
 }
 
 function Field({
@@ -320,8 +317,8 @@ function Field({
   return (
     <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-6">
       <div className="w-full shrink-0 sm:w-44">
-        <p className="text-sm font-medium text-slate-300">{label}</p>
-        {hint && <p className="text-xs text-slate-500">{hint}</p>}
+        <p className="text-sm font-medium text-fg-muted">{label}</p>
+        {hint && <p className="text-xs text-fg-subtle">{hint}</p>}
       </div>
       <div className="flex-1">{children}</div>
     </div>
@@ -718,7 +715,7 @@ export default function SettingsPage() {
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="h-32 animate-pulse rounded-xl border border-slate-700/50 bg-slate-800/40"
+            className="h-32 animate-pulse rounded-xl border border-line/60 bg-surface-raised"
           />
         ))}
       </div>
@@ -746,7 +743,7 @@ export default function SettingsPage() {
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="Your name"
-              className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-200 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:border-indigo-500 focus:outline-none"
             />
           </Field>
 
@@ -754,23 +751,15 @@ export default function SettingsPage() {
             <input
               value={userEmail ?? "—"}
               readOnly
-              className="w-full rounded-lg border border-slate-700 bg-slate-900/50 px-3 py-2 text-sm text-slate-400 cursor-default select-all"
+              className="w-full rounded-lg border border-line/60 bg-surface/50 px-3 py-2 text-sm text-fg-muted cursor-default select-all"
             />
           </Field>
 
           <div className="flex justify-end">
-            <button
-              onClick={saveProfile}
-              disabled={savingProfile}
-              className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50"
-            >
-              {savingProfile ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Save className="h-3.5 w-3.5" />
-              )}
+            <Button onClick={saveProfile} disabled={savingProfile} loading={savingProfile}>
+              {!savingProfile && <Save className="h-3.5 w-3.5" />}
               {savingProfile ? "Saving…" : "Save profile"}
-            </button>
+            </Button>
           </div>
         </Section>
 
@@ -793,7 +782,7 @@ export default function SettingsPage() {
               step={900}
               value={briefingTime}
               onChange={(e) => setBriefingTime(e.target.value)}
-              className="rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-200 focus:border-indigo-500 focus:outline-none"
+              className="rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg focus:border-indigo-500 focus:outline-none"
             />
           </Field>
 
@@ -806,7 +795,7 @@ export default function SettingsPage() {
               aria-checked={digestMode}
               onClick={() => setDigestMode((v) => !v)}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                digestMode ? "bg-indigo-600" : "bg-slate-700"
+                digestMode ? "bg-indigo-600" : "bg-line"
               }`}
             >
               <span
@@ -832,7 +821,7 @@ export default function SettingsPage() {
                       className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
                         active
                           ? "border-indigo-500 bg-indigo-600/20 text-indigo-300"
-                          : "border-slate-600 text-slate-400 hover:border-slate-500 hover:text-slate-200"
+                          : "border-line-strong text-fg-muted hover:border-line-strong hover:text-fg"
                       }`}
                     >
                       {t}
@@ -844,18 +833,10 @@ export default function SettingsPage() {
           )}
 
           <div className="flex justify-end">
-            <button
-              onClick={saveSchedule}
-              disabled={savingSchedule}
-              className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50"
-            >
-              {savingSchedule ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Save className="h-3.5 w-3.5" />
-              )}
+            <Button onClick={saveSchedule} disabled={savingSchedule} loading={savingSchedule}>
+              {!savingSchedule && <Save className="h-3.5 w-3.5" />}
               {savingSchedule ? "Saving…" : "Save schedule"}
-            </button>
+            </Button>
           </div>
         </Section>
 
@@ -865,7 +846,7 @@ export default function SettingsPage() {
             Meeting Prep
         ================================================================ */}
         <Section title="Meeting Prep">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-fg-subtle">
             Where Felix delivers pre-meeting prep cards.
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -879,11 +860,11 @@ export default function SettingsPage() {
                   className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors disabled:opacity-50 ${
                     active
                       ? "border-indigo-500 bg-indigo-600/20 text-indigo-200"
-                      : "border-slate-600 bg-slate-800/40 text-slate-300 hover:border-slate-500"
+                      : "border-line-strong bg-surface-raised text-fg-muted hover:border-line-strong"
                   }`}
                 >
                   <p className="font-medium">{opt.label}</p>
-                  <p className="text-xs text-slate-500">{opt.hint}</p>
+                  <p className="text-xs text-fg-subtle">{opt.hint}</p>
                 </button>
               );
             })}
@@ -897,7 +878,7 @@ export default function SettingsPage() {
         ================================================================ */}
         <Section title="Job Search Mode">
           <div className="flex items-start justify-between gap-4">
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-fg-subtle">
               Track job applications on a board, auto-populated from your inbox.
               Adds a Jobs page; off by default.
             </p>
@@ -907,7 +888,7 @@ export default function SettingsPage() {
               disabled={savingJobSearch}
               onClick={() => saveJobSearchMode(!jobSearchMode)}
               className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${
-                jobSearchMode ? "bg-indigo-600" : "bg-slate-600"
+                jobSearchMode ? "bg-indigo-600" : "bg-line-strong"
               }`}
             >
               <span
@@ -926,11 +907,11 @@ export default function SettingsPage() {
         ================================================================ */}
         <Section title="Meeting Capture">
           <div className="flex items-start justify-between gap-4">
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-fg-subtle">
               Transcribe in-browser meetings (Chrome only) and get an enhanced
               summary with decisions and action items. Adds a Meetings page; off
               by default. Audio is transcribed live and{" "}
-              <strong className="text-slate-400">never stored</strong> — only the
+              <strong className="text-fg-muted">never stored</strong> — only the
               transcript text is kept. Always let participants know they’re being
               recorded.
             </p>
@@ -940,7 +921,7 @@ export default function SettingsPage() {
               disabled={savingMeetingCapture}
               onClick={() => saveMeetingCaptureMode(!meetingCaptureMode)}
               className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${
-                meetingCaptureMode ? "bg-indigo-600" : "bg-slate-600"
+                meetingCaptureMode ? "bg-indigo-600" : "bg-line-strong"
               }`}
             >
               <span
@@ -951,15 +932,15 @@ export default function SettingsPage() {
             </button>
           </div>
 
-          <div className="mt-4 flex items-start justify-between gap-4 border-t border-white/[0.04] pt-4">
-            <p className="text-xs text-slate-500">
-              <span className="font-medium text-slate-400">Live assist</span> —
+          <div className="mt-4 flex items-start justify-between gap-4 border-t border-line/60 pt-4">
+            <p className="text-xs text-fg-subtle">
+              <span className="font-medium text-fg-muted">Live assist</span> —
               during a captured meeting, Felix quietly surfaces relevant context
               (people, commitments, facts) in a sidebar and answers quick
               questions. Uses your AI allowance while a meeting is live; off by
               default.
               {!meetingCaptureMode && (
-                <span className="block text-slate-600">
+                <span className="block text-fg-subtle">
                   Requires Meeting Capture to be on.
                 </span>
               )}
@@ -972,7 +953,7 @@ export default function SettingsPage() {
               className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${
                 liveAssistMode && meetingCaptureMode
                   ? "bg-indigo-600"
-                  : "bg-slate-600"
+                  : "bg-line-strong"
               }`}
             >
               <span
@@ -992,9 +973,9 @@ export default function SettingsPage() {
             Energy Profile
         ================================================================ */}
         <Section title="Energy Profile">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-fg-subtle">
             Tells Felix when to protect focus time and when to suggest
-            meetings. Use <code className="text-slate-400">HH:MM-HH:MM</code>,
+            meetings. Use <code className="text-fg-muted">HH:MM-HH:MM</code>,
             comma-separated.
           </p>
 
@@ -1009,7 +990,7 @@ export default function SettingsPage() {
                 setEnergyError(null);
               }}
               placeholder="09:00-12:00, 14:00-15:30"
-              className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-200 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:border-indigo-500 focus:outline-none"
             />
           </Field>
 
@@ -1024,7 +1005,7 @@ export default function SettingsPage() {
                 setEnergyError(null);
               }}
               placeholder="13:00-17:00"
-              className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-200 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:border-indigo-500 focus:outline-none"
             />
           </Field>
 
@@ -1033,18 +1014,10 @@ export default function SettingsPage() {
           )}
 
           <div className="flex justify-end">
-            <button
-              onClick={saveEnergyProfile}
-              disabled={savingEnergy}
-              className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50"
-            >
-              {savingEnergy ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Save className="h-3.5 w-3.5" />
-              )}
+            <Button onClick={saveEnergyProfile} disabled={savingEnergy} loading={savingEnergy}>
+              {!savingEnergy && <Save className="h-3.5 w-3.5" />}
               {savingEnergy ? "Saving…" : "Save energy profile"}
-            </button>
+            </Button>
           </div>
         </Section>
 
@@ -1058,37 +1031,29 @@ export default function SettingsPage() {
             <div className="flex items-center justify-between gap-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3">
               <div>
                 <p className="text-sm font-medium text-amber-100">Google access expired — reconnect required</p>
-                {googleStatus.google_email && <p className="text-xs text-slate-400">{googleStatus.google_email}</p>}
+                {googleStatus.google_email && <p className="text-xs text-fg-muted">{googleStatus.google_email}</p>}
               </div>
               <GoogleReconnectButton />
             </div>
           ) : googleStatus?.connected ? (
-            <div className="flex items-center justify-between gap-4 rounded-lg border border-slate-700/50 bg-slate-800/40 px-4 py-3">
+            <div className="flex items-center justify-between gap-4 rounded-lg border border-line/60 bg-surface-raised px-4 py-3">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
                 <div>
-                  <p className="text-sm font-medium text-slate-200">
+                  <p className="text-sm font-medium text-fg">
                     Connected
                   </p>
                   {googleStatus.google_email && (
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-fg-subtle">
                       {googleStatus.google_email}
                     </p>
                   )}
                 </div>
               </div>
-              <button
-                onClick={handleDisconnect}
-                disabled={disconnecting}
-                className="flex items-center gap-1.5 rounded-lg border border-slate-600 px-3 py-1.5 text-sm text-slate-300 transition-colors hover:border-red-500/50 hover:text-red-400 disabled:opacity-50"
-              >
-                {disconnecting ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Unlink className="h-3.5 w-3.5" />
-                )}
+              <Button variant="danger" size="sm" onClick={handleDisconnect} disabled={disconnecting} loading={disconnecting}>
+                {!disconnecting && <Unlink className="h-3.5 w-3.5" />}
                 {disconnecting ? "Disconnecting…" : "Disconnect"}
-              </button>
+              </Button>
             </div>
           ) : (
             <div className="flex items-center justify-between gap-4 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3">
@@ -1096,13 +1061,10 @@ export default function SettingsPage() {
                 <span className="h-2 w-2 rounded-full bg-amber-500" />
                 <p className="text-sm text-amber-300">Not connected</p>
               </div>
-              <button
-                onClick={() => router.push("/connect")}
-                className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
-              >
+              <Button size="sm" onClick={() => router.push("/connect")}>
                 <Link2 className="h-3.5 w-3.5" />
                 Connect Google
-              </button>
+              </Button>
             </div>
           )}
         </Section>
@@ -1113,7 +1075,7 @@ export default function SettingsPage() {
             Section 4 — VIP Contacts
         ================================================================ */}
         <Section title="VIP Contacts">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-fg-subtle">
             VIP contacts get priority treatment — their emails always show in
             your inbox, never batched.
           </p>
@@ -1142,7 +1104,7 @@ export default function SettingsPage() {
           )}
 
           {vipContacts.length === 0 && (
-            <p className="text-xs text-slate-500">No VIP contacts added yet.</p>
+            <p className="text-xs text-fg-subtle">No VIP contacts added yet.</p>
           )}
 
           {/* Add VIP */}
@@ -1158,24 +1120,16 @@ export default function SettingsPage() {
                   if (e.key === "Enter") addVip();
                 }}
                 placeholder="email@example.com"
-                className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-200 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:border-indigo-500 focus:outline-none"
               />
               {vipError && (
                 <p className="mt-1 text-xs text-red-400">{vipError}</p>
               )}
             </div>
-            <button
-              onClick={addVip}
-              disabled={savingVip || !vipInput.trim()}
-              className="flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-sm text-slate-300 transition-colors hover:bg-slate-700 disabled:opacity-50"
-            >
-              {savingVip ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Plus className="h-4 w-4" />
-              )}
+            <Button variant="secondary" onClick={addVip} disabled={savingVip || !vipInput.trim()} loading={savingVip}>
+              {!savingVip && <Plus className="h-4 w-4" />}
               Add VIP
-            </button>
+            </Button>
           </div>
         </Section>
 
@@ -1185,16 +1139,16 @@ export default function SettingsPage() {
             Section 5 — Writing Style
         ================================================================ */}
         <Section title="Writing Style">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-fg-subtle">
             Felix analyses your sent emails to match your tone when drafting
             replies.
           </p>
 
           {/* Last analysed + profile summary */}
           {styleProfile ? (
-            <div className="rounded-lg border border-slate-700/50 bg-slate-800/40 p-4 space-y-3">
+            <div className="rounded-lg border border-line/60 bg-surface-raised p-4 space-y-3">
               {styleProfile.last_analyzed && (
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-fg-subtle">
                   Last analysed:{" "}
                   {new Date(styleProfile.last_analyzed).toLocaleDateString(
                     "en",
@@ -1206,11 +1160,11 @@ export default function SettingsPage() {
               <div className="grid grid-cols-2 gap-3">
                 {styleProfile.formality_score !== undefined && (
                   <div>
-                    <p className="text-xs text-slate-500 mb-1">
+                    <p className="text-xs text-fg-subtle mb-1">
                       Formality score
                     </p>
                     <div className="flex items-center gap-2">
-                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-700">
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
                         <div
                           className="h-full rounded-full bg-indigo-500"
                           style={{
@@ -1218,7 +1172,7 @@ export default function SettingsPage() {
                           }}
                         />
                       </div>
-                      <span className="text-xs font-semibold text-slate-200">
+                      <span className="text-xs font-semibold text-fg">
                         {styleProfile.formality_score.toFixed(1)}
                       </span>
                     </div>
@@ -1227,8 +1181,8 @@ export default function SettingsPage() {
 
                 {styleProfile.avg_word_count !== undefined && (
                   <div>
-                    <p className="text-xs text-slate-500">Avg email length</p>
-                    <p className="text-sm font-semibold text-slate-200">
+                    <p className="text-xs text-fg-subtle">Avg email length</p>
+                    <p className="text-sm font-semibold text-fg">
                       {styleProfile.avg_word_count} words
                     </p>
                   </div>
@@ -1238,14 +1192,14 @@ export default function SettingsPage() {
               {styleProfile.common_greetings &&
                 styleProfile.common_greetings.length > 0 && (
                   <div>
-                    <p className="mb-1.5 text-xs text-slate-500">
+                    <p className="mb-1.5 text-xs text-fg-subtle">
                       Common greetings
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {styleProfile.common_greetings.map((g) => (
                         <span
                           key={g}
-                          className="rounded-full bg-slate-700/60 px-2.5 py-0.5 text-xs text-slate-300"
+                          className="rounded-full bg-line/60 px-2.5 py-0.5 text-xs text-fg-muted"
                         >
                           {g}
                         </span>
@@ -1257,14 +1211,14 @@ export default function SettingsPage() {
               {styleProfile.common_sign_offs &&
                 styleProfile.common_sign_offs.length > 0 && (
                   <div>
-                    <p className="mb-1.5 text-xs text-slate-500">
+                    <p className="mb-1.5 text-xs text-fg-subtle">
                       Common sign-offs
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {styleProfile.common_sign_offs.map((s) => (
                         <span
                           key={s}
-                          className="rounded-full bg-slate-700/60 px-2.5 py-0.5 text-xs text-slate-300"
+                          className="rounded-full bg-line/60 px-2.5 py-0.5 text-xs text-fg-muted"
                         >
                           {s}
                         </span>
@@ -1274,23 +1228,15 @@ export default function SettingsPage() {
                 )}
             </div>
           ) : (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-fg-subtle">
               No style profile yet — run an analysis to get started.
             </p>
           )}
 
-          <button
-            onClick={handleAnalyseStyle}
-            disabled={analysing}
-            className="flex items-center gap-2 rounded-lg border border-slate-600 bg-slate-800 px-4 py-2 text-sm text-slate-300 transition-colors hover:bg-slate-700 disabled:opacity-60"
-          >
-            {analysing ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <RefreshCw className="h-3.5 w-3.5" />
-            )}
+          <Button variant="secondary" onClick={handleAnalyseStyle} disabled={analysing} loading={analysing}>
+            {!analysing && <RefreshCw className="h-3.5 w-3.5" />}
             {analysing ? analyseMessage : "Re-analyse my writing style"}
-          </button>
+          </Button>
         </Section>
 
         <Divider />
@@ -1299,7 +1245,7 @@ export default function SettingsPage() {
             Voice
         ================================================================ */}
         <Section title="Voice">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-fg-subtle">
             Override the ElevenLabs voice used for briefings and the voice
             assistant.
           </p>
@@ -1315,18 +1261,10 @@ export default function SettingsPage() {
             />
           </Field>
           <div className="flex justify-end">
-            <button
-              onClick={saveFelixVoiceId}
-              disabled={savingVoice}
-              className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50"
-            >
-              {savingVoice ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Save className="h-3.5 w-3.5" />
-              )}
+            <Button onClick={saveFelixVoiceId} disabled={savingVoice} loading={savingVoice}>
+              {!savingVoice && <Save className="h-3.5 w-3.5" />}
               {savingVoice ? "Saving…" : "Save voice"}
-            </button>
+            </Button>
           </div>
         </Section>
 
@@ -1339,43 +1277,32 @@ export default function SettingsPage() {
           <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-4 space-y-3">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-medium text-slate-200">Sign out</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-sm font-medium text-fg">Sign out</p>
+                <p className="text-xs text-fg-subtle">
                   Sign out of your Felix account on this device.
                 </p>
               </div>
-              <button
-                onClick={handleSignOut}
-                className="flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 text-sm text-slate-300 transition-colors hover:bg-slate-700"
-              >
+              <Button variant="secondary" size="sm" onClick={handleSignOut}>
                 <LogOut className="h-3.5 w-3.5" />
                 Sign out
-              </button>
+              </Button>
             </div>
 
             <div className="border-t border-red-500/10" />
 
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-medium text-slate-200">
+                <p className="text-sm font-medium text-fg">
                   Disconnect Google account
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-fg-subtle">
                   Removes Gmail and Calendar access. Data is not deleted.
                 </p>
               </div>
-              <button
-                onClick={handleDisconnect}
-                disabled={disconnecting || (!googleStatus?.connected && !googleStatus?.needs_reconnect)}
-                className="flex shrink-0 items-center gap-1.5 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-sm text-red-400 transition-colors hover:bg-red-500/20 disabled:opacity-40"
-              >
-                {disconnecting ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Unlink className="h-3.5 w-3.5" />
-                )}
+              <Button variant="danger" size="sm" onClick={handleDisconnect} disabled={disconnecting || (!googleStatus?.connected && !googleStatus?.needs_reconnect)} loading={disconnecting}>
+                {!disconnecting && <Unlink className="h-3.5 w-3.5" />}
                 Disconnect
-              </button>
+              </Button>
             </div>
           </div>
         </Section>

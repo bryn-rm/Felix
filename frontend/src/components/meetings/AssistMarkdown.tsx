@@ -7,13 +7,13 @@ function inline(text: string): ReactNode[] {
     .map((part, index) => {
       if (part.startsWith("`") && part.endsWith("`")) {
         return (
-          <code key={index} className="rounded bg-slate-800 px-1 py-0.5 font-mono text-xs text-indigo-200">
+          <code key={index} className="rounded bg-surface-overlay px-1 py-0.5 font-mono text-xs text-indigo-200">
             {part.slice(1, -1)}
           </code>
         );
       }
       if (part.startsWith("**") && part.endsWith("**")) {
-        return <strong key={index} className="font-semibold text-slate-200">{part.slice(2, -2)}</strong>;
+        return <strong key={index} className="font-semibold text-fg">{part.slice(2, -2)}</strong>;
       }
       return <Fragment key={index}>{part}</Fragment>;
     });
@@ -26,7 +26,7 @@ export function AssistMarkdown({ body }: { body: string }) {
   // which trims each line and destroys the indentation of the code.
   const blocks = body.split(/(```[\s\S]*?```|```[\s\S]*$)/g).filter(Boolean);
   return (
-    <div className="mt-1 space-y-1.5 text-sm leading-snug text-slate-400">
+    <div className="mt-1 space-y-1.5 text-sm leading-snug text-fg-muted">
       {blocks.map((block, blockIndex) => {
         if (block.startsWith("```")) {
           const closed = block.length > 3 && block.endsWith("```");
@@ -40,9 +40,9 @@ export function AssistMarkdown({ body }: { body: string }) {
             .replace(/\s+$/, "");
           if (!code) return null;
           return (
-            <div key={blockIndex} className="overflow-hidden rounded-md border border-slate-700/60 bg-slate-950/70">
-              {language && <div className="border-b border-slate-800 px-2 py-1 text-[10px] uppercase text-slate-500">{language}</div>}
-              <pre className="max-h-72 overflow-auto p-2 text-xs leading-relaxed text-slate-300">
+            <div key={blockIndex} className="overflow-hidden rounded-md border border-line/60 bg-surface/70">
+              {language && <div className="border-b border-line/60 px-2 py-1 text-supporting uppercase text-fg-subtle">{language}</div>}
+              <pre className="max-h-72 overflow-auto p-2 text-xs leading-relaxed text-fg-muted">
                 <code>{code}</code>
               </pre>
             </div>
@@ -53,14 +53,14 @@ export function AssistMarkdown({ body }: { body: string }) {
           if (!trimmed) return null;
           const heading = /^(#{1,3})\s+(.+)$/.exec(trimmed);
           if (heading) {
-            return <p key={`${blockIndex}-${lineIndex}`} className="pt-1 font-semibold text-slate-200">{inline(heading[2])}</p>;
+            return <p key={`${blockIndex}-${lineIndex}`} className="pt-1 font-semibold text-fg">{inline(heading[2])}</p>;
           }
           const bullet = /^[-*]\s+(.+)$/.exec(trimmed);
           const ordered = /^\d+\.\s+(.+)$/.exec(trimmed);
           if (bullet || ordered) {
             return (
               <div key={`${blockIndex}-${lineIndex}`} className="flex gap-2 pl-1">
-                <span className="text-slate-600">{ordered ? `${trimmed.split(".")[0]}.` : "•"}</span>
+                <span className="text-fg-subtle">{ordered ? `${trimmed.split(".")[0]}.` : "•"}</span>
                 <span>{inline((bullet ?? ordered)![1])}</span>
               </div>
             );

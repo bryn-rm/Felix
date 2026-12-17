@@ -46,30 +46,30 @@ export function AssistCard({
   const kind = KIND_STYLE[item.kind] ?? KIND_STYLE.context;
   const ts = formatTs(item.transcript_ts);
   return (
-    <div className="rounded-lg border border-white/[0.04] bg-[#0d1526] p-3">
+    <div className="rounded-lg border border-line/60 bg-surface-raised p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           <span
-            className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${kind.className}`}
+            className={`rounded px-1.5 py-0.5 text-supporting font-semibold uppercase tracking-wider ${kind.className}`}
           >
             {kind.label}
           </span>
-          {ts && <span className="text-[10px] text-slate-500">{ts}</span>}
+          {ts && <span className="text-supporting text-fg-subtle">{ts}</span>}
         </div>
         {onDismiss && (
           <button
             onClick={() => onDismiss(item.id)}
             aria-label="Dismiss suggestion"
-            className="rounded p-0.5 text-slate-500 hover:bg-slate-700/50 hover:text-slate-300"
+            className="rounded p-0.5 text-fg-subtle hover:bg-line/50 hover:text-fg-muted"
           >
             <X className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
       {item.question && (
-        <p className="mt-2 text-xs italic text-slate-500">“{item.question}”</p>
+        <p className="mt-2 text-xs italic text-fg-subtle">“{item.question}”</p>
       )}
-      <p className="mt-1.5 text-sm font-medium text-slate-200">{item.title}</p>
+      <p className="mt-1.5 text-sm font-medium text-fg">{item.title}</p>
       <AssistMarkdown body={item.body} />
       {!!item.expansion_options?.length && onExpand && (
         <div className="mt-3 flex flex-wrap gap-1.5">
@@ -83,7 +83,7 @@ export function AssistCard({
                 parentItemId: item.id,
                 focus,
               })}
-              className="rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-1 text-[11px] font-medium text-indigo-300 hover:bg-indigo-500/20 disabled:opacity-40"
+              className="rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-1 text-supporting font-medium text-indigo-300 hover:bg-indigo-500/20 disabled:opacity-40"
             >
               {EXPANSION_LABEL[focus] ?? focus.replace("_", " ")}
             </button>

@@ -9,7 +9,7 @@ import { api } from "@/lib/api";
 import { useMeetings } from "@/hooks/useMeetings";
 import { MeetingList } from "@/components/meetings/MeetingList";
 import { StartCaptureModal } from "@/components/meetings/StartCaptureModal";
-import { PageHeader } from "@/components/ui";
+import { Button, EmptyState, PageHeader, Skeleton } from "@/components/ui";
 import type { Settings as UserSettings, StartMeetingInput } from "@/lib/types";
 
 export default function MeetingsPage() {
@@ -44,20 +44,14 @@ export default function MeetingsPage() {
         actions={
           <>
             {assistEnabled && (
-              <button
-                onClick={() => setStartMode("manual")}
-                className="flex items-center gap-2 rounded-lg border border-slate-600 px-4 py-2 text-sm font-medium text-slate-200 transition-colors hover:border-indigo-500 hover:text-indigo-200"
-              >
+              <Button variant="secondary" onClick={() => setStartMode("manual")}>
                 Open assistant
-              </button>
+              </Button>
             )}
-            <button
-              onClick={() => setStartMode("capture")}
-              className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
-            >
+            <Button onClick={() => setStartMode("capture")}>
               <Radio className="h-4 w-4" />
               Start capture
-            </button>
+            </Button>
           </>
         }
       />
@@ -65,11 +59,7 @@ export default function MeetingsPage() {
       {isLoading && (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="h-16 animate-pulse rounded-lg border border-slate-700/50 bg-slate-800/40"
-              style={{ animationDelay: `${i * 80}ms` }}
-            />
+            <Skeleton key={i} className="h-16 rounded-container" />
           ))}
         </div>
       )}
@@ -81,14 +71,15 @@ export default function MeetingsPage() {
       )}
 
       {!isLoading && !error && meetings.length === 0 && (
-        <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
-          <p className="text-base font-medium text-slate-300">No meetings yet</p>
-          <p className="max-w-sm text-sm text-slate-500">
-            {assistEnabled
+        <EmptyState
+          className="flex-1 justify-center"
+          title="No meetings yet"
+          description={
+            assistEnabled
               ? "Start a capture for an online call, or open the assistant for an in-person meeting and take notes yourself."
-              : "Start a capture for an online call and Felix takes it from there."}
-          </p>
-        </div>
+              : "Start a capture for an online call and Felix takes it from there."
+          }
+        />
       )}
 
       {!isLoading && !error && meetings.length > 0 && (

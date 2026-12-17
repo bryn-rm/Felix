@@ -46,16 +46,16 @@ function SuggestionRow({
   }
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-md bg-slate-800/50 px-3 py-2">
+    <div className="flex items-center justify-between gap-3 rounded-md bg-surface-raised px-3 py-2">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm text-slate-100">
+        <p className="truncate text-sm text-fg">
           {s.role_title || "Unknown role"}
           {s.company ? ` · ${s.company}` : ""}
         </p>
         {s.summary && (
-          <p className="truncate text-xs text-slate-500">{s.summary}</p>
+          <p className="truncate text-xs text-fg-subtle">{s.summary}</p>
         )}
-        <p className="text-[10px] text-slate-600">
+        <p className="text-supporting text-fg-subtle">
           {s.proposed_status ? `${s.proposed_status} · ` : ""}
           {Math.round((s.confidence ?? 0) * 100)}% confident
         </p>
@@ -72,7 +72,7 @@ function SuggestionRow({
         <button
           onClick={() => handle(false)}
           disabled={busy}
-          className="flex items-center gap-1 rounded-md bg-slate-700 px-2 py-1 text-xs text-slate-300 transition-colors hover:bg-slate-600 disabled:opacity-50"
+          className="flex items-center gap-1 rounded-md bg-line px-2 py-1 text-xs text-fg-muted transition-colors hover:bg-line-strong disabled:opacity-50"
         >
           <X className="h-3 w-3" />
           Dismiss

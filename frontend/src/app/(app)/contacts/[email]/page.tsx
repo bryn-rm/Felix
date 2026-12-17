@@ -115,9 +115,9 @@ function StatTile({
   value: string | number;
 }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-lg border border-slate-700/50 bg-slate-800/40 px-3 py-2.5">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="font-semibold text-slate-100">{value}</p>
+    <div className="flex flex-col gap-0.5 rounded-lg border border-line/60 bg-surface-raised px-3 py-2.5">
+      <p className="text-xs text-fg-subtle">{label}</p>
+      <p className="font-semibold text-fg">{value}</p>
     </div>
   );
 }
@@ -130,17 +130,17 @@ function EmailRow({ email }: { email: Email }) {
   return (
     <Link
       href={`/inbox/${email.id}`}
-      className="flex items-center gap-3 rounded-md px-3 py-2 transition-colors hover:bg-slate-700/50"
+      className="flex items-center gap-3 rounded-md px-3 py-2 transition-colors hover:bg-line/50"
     >
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm text-slate-200">
+        <p className="truncate text-sm text-fg">
           {email.subject ?? "(no subject)"}
         </p>
         {email.snippet && (
-          <p className="truncate text-xs text-slate-500">{email.snippet}</p>
+          <p className="truncate text-xs text-fg-subtle">{email.snippet}</p>
         )}
       </div>
-      <span className="shrink-0 text-xs text-slate-500">
+      <span className="shrink-0 text-xs text-fg-subtle">
         {formatTime(email.received_at)}
       </span>
     </Link>
@@ -158,15 +158,15 @@ function MeetingCard({ meeting }: { meeting: Meeting }) {
     : null;
 
   return (
-    <div className="rounded-lg border border-slate-700/50 bg-slate-800/40 p-3">
+    <div className="rounded-lg border border-line/60 bg-surface-raised p-3">
       <div className="flex items-baseline justify-between gap-2">
-        <p className="font-medium text-slate-200 truncate">{meeting.title}</p>
-        <span className="shrink-0 text-xs text-slate-500">
+        <p className="font-medium text-fg truncate">{meeting.title}</p>
+        <span className="shrink-0 text-xs text-fg-subtle">
           {formatDate(meeting.date)}
         </span>
       </div>
       {snippet && (
-        <p className="mt-1 text-xs text-slate-500">{snippet}</p>
+        <p className="mt-1 text-xs text-fg-subtle">{snippet}</p>
       )}
     </div>
   );
@@ -249,13 +249,13 @@ export default function ContactProfilePage() {
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <div className="h-8 w-32 animate-pulse rounded-lg bg-slate-700" />
-        <div className="h-28 animate-pulse rounded-xl border border-slate-700/50 bg-slate-800/40" />
+        <div className="h-8 w-32 animate-pulse rounded-lg bg-line" />
+        <div className="h-28 animate-pulse rounded-xl border border-line/60 bg-surface-raised" />
         <div className="grid grid-cols-3 gap-3">
           {[1, 2, 3, 4, 5].map((i) => (
             <div
               key={i}
-              className="h-14 animate-pulse rounded-lg bg-slate-800/40"
+              className="h-14 animate-pulse rounded-lg bg-surface-raised"
             />
           ))}
         </div>
@@ -265,7 +265,7 @@ export default function ContactProfilePage() {
 
   if (error || !contact) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 text-slate-400">
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 text-fg-muted">
         <p>Contact not found.</p>
         <button
           onClick={() => router.push("/contacts")}
@@ -303,7 +303,7 @@ export default function ContactProfilePage() {
             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
               {contact.company && <span>{contact.company}</span>}
               {contact.role && (
-                <span className="text-slate-500">· {contact.role}</span>
+                <span className="text-fg-subtle">· {contact.role}</span>
               )}
             </div>
           </>
@@ -319,7 +319,7 @@ export default function ContactProfilePage() {
               className={`h-5 w-5 ${
                 effectiveVip
                   ? "fill-amber-400 text-amber-400"
-                  : "text-slate-600 hover:text-amber-400"
+                  : "text-fg-subtle hover:text-amber-400"
               }`}
             />
           </button>
@@ -327,14 +327,14 @@ export default function ContactProfilePage() {
       />
 
       {/* ---- Relationship overview ---- */}
-      <div className="rounded-xl border border-slate-700/50 bg-slate-800/40 p-4 space-y-4">
+      <div className="rounded-xl border border-line/60 bg-surface-raised p-4 space-y-4">
         {/* Stat strip */}
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-          <div className="flex flex-col gap-0.5 rounded-lg border border-slate-700/50 bg-slate-800/40 px-3 py-2.5">
-            <p className="text-xs text-slate-500">Strength</p>
+          <div className="flex flex-col gap-0.5 rounded-lg border border-line/60 bg-surface-raised px-3 py-2.5">
+            <p className="text-xs text-fg-subtle">Strength</p>
             <p className={`text-lg font-bold ${strengthClr}`}>
               {contact.relationship_strength.toFixed(2)}
-              <span className="ml-1.5 text-xs font-normal text-slate-400">
+              <span className="ml-1.5 text-xs font-normal text-fg-muted">
                 {strengthLbl}
               </span>
             </p>
@@ -352,7 +352,7 @@ export default function ContactProfilePage() {
         {/* Sentiment chart */}
         {chartData.length > 0 && (
           <div>
-            <p className="mb-1 text-xs text-slate-500">
+            <p className="mb-1 text-xs text-fg-subtle">
               Sentiment trend
               {contact.sentiment_trend && (
                 <span
@@ -361,7 +361,7 @@ export default function ContactProfilePage() {
                       ? "text-emerald-400"
                       : contact.sentiment_trend === "deteriorating"
                         ? "text-red-400"
-                        : "text-slate-400"
+                        : "text-fg-muted"
                   }`}
                 >
                   {contact.sentiment_trend}
@@ -376,13 +376,13 @@ export default function ContactProfilePage() {
       {/* ---- Three-column section ---- */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {/* Topics discussed */}
-        <div className="rounded-xl border border-slate-700/50 bg-slate-800/40 p-4">
+        <div className="rounded-xl border border-line/60 bg-surface-raised p-4">
           <div className="mb-3 flex items-center gap-2">
-            <Tag className="h-4 w-4 text-slate-500" />
-            <h2 className="text-sm font-semibold text-slate-200">Topics</h2>
+            <Tag className="h-4 w-4 text-fg-subtle" />
+            <h2 className="text-sm font-semibold text-fg">Topics</h2>
           </div>
           {contact.topics_discussed.length === 0 ? (
-            <p className="text-xs text-slate-500">None recorded yet.</p>
+            <p className="text-xs text-fg-subtle">None recorded yet.</p>
           ) : (
             <div className="flex flex-wrap gap-1.5">
               {contact.topics_discussed.map((topic) => (
@@ -398,21 +398,21 @@ export default function ContactProfilePage() {
         </div>
 
         {/* Your open commitments */}
-        <div className="rounded-xl border border-slate-700/50 bg-slate-800/40 p-4">
+        <div className="rounded-xl border border-line/60 bg-surface-raised p-4">
           <div className="mb-3 flex items-center gap-2">
-            <CheckSquare className="h-4 w-4 text-slate-500" />
-            <h2 className="text-sm font-semibold text-slate-200">
+            <CheckSquare className="h-4 w-4 text-fg-subtle" />
+            <h2 className="text-sm font-semibold text-fg">
               Your commitments
             </h2>
           </div>
           {contact.open_commitments.length === 0 ? (
-            <p className="text-xs text-slate-500">No open commitments.</p>
+            <p className="text-xs text-fg-subtle">No open commitments.</p>
           ) : (
             <ul className="space-y-2">
               {contact.open_commitments.map((item, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm">
-                  <Square className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
-                  <span className="text-slate-300">{item}</span>
+                  <Square className="mt-0.5 h-3.5 w-3.5 shrink-0 text-fg-subtle" />
+                  <span className="text-fg-muted">{item}</span>
                 </li>
               ))}
             </ul>
@@ -420,21 +420,21 @@ export default function ContactProfilePage() {
         </div>
 
         {/* Their open commitments */}
-        <div className="rounded-xl border border-slate-700/50 bg-slate-800/40 p-4">
+        <div className="rounded-xl border border-line/60 bg-surface-raised p-4">
           <div className="mb-3 flex items-center gap-2">
-            <Square className="h-4 w-4 text-slate-500" />
-            <h2 className="text-sm font-semibold text-slate-200">
+            <Square className="h-4 w-4 text-fg-subtle" />
+            <h2 className="text-sm font-semibold text-fg">
               Their commitments
             </h2>
           </div>
           {contact.their_open_commitments.length === 0 ? (
-            <p className="text-xs text-slate-500">No open commitments.</p>
+            <p className="text-xs text-fg-subtle">No open commitments.</p>
           ) : (
             <ul className="space-y-2">
               {contact.their_open_commitments.map((item, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm">
-                  <Square className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
-                  <span className="text-slate-300">{item}</span>
+                  <Square className="mt-0.5 h-3.5 w-3.5 shrink-0 text-fg-subtle" />
+                  <span className="text-fg-muted">{item}</span>
                 </li>
               ))}
             </ul>
@@ -443,17 +443,17 @@ export default function ContactProfilePage() {
       </div>
 
       {/* ---- Email history ---- */}
-      <div className="rounded-xl border border-slate-700/50 bg-slate-800/40 p-4">
+      <div className="rounded-xl border border-line/60 bg-surface-raised p-4">
         <div className="mb-3 flex items-center gap-2">
-          <Mail className="h-4 w-4 text-slate-500" />
-          <h2 className="text-sm font-semibold text-slate-200">
+          <Mail className="h-4 w-4 text-fg-subtle" />
+          <h2 className="text-sm font-semibold text-fg">
             Email history
           </h2>
         </div>
         {recentEmails.length === 0 ? (
-          <p className="text-xs text-slate-500">No emails found.</p>
+          <p className="text-xs text-fg-subtle">No emails found.</p>
         ) : (
-          <div className="divide-y divide-slate-700/50">
+          <div className="divide-y divide-line/60">
             {recentEmails.map((em) => (
               <EmailRow key={em.id} email={em} />
             ))}
@@ -463,15 +463,15 @@ export default function ContactProfilePage() {
 
       {/* ---- Meeting notes ---- */}
       {(recentMeetings.length > 0 || !data) && (
-        <div className="rounded-xl border border-slate-700/50 bg-slate-800/40 p-4">
+        <div className="rounded-xl border border-line/60 bg-surface-raised p-4">
           <div className="mb-3 flex items-center gap-2">
-            <MessageSquare className="h-4 w-4 text-slate-500" />
-            <h2 className="text-sm font-semibold text-slate-200">
+            <MessageSquare className="h-4 w-4 text-fg-subtle" />
+            <h2 className="text-sm font-semibold text-fg">
               Meeting notes
             </h2>
           </div>
           {recentMeetings.length === 0 ? (
-            <p className="text-xs text-slate-500">No meeting notes yet.</p>
+            <p className="text-xs text-fg-subtle">No meeting notes yet.</p>
           ) : (
             <div className="space-y-3">
               {recentMeetings.map((m) => (

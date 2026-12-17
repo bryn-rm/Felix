@@ -43,26 +43,26 @@ function formatWeekRange(weekStart: Date): string {
 
 function SkeletonGrid() {
   return (
-    <div className="overflow-hidden rounded-lg border border-slate-700">
+    <div className="overflow-hidden rounded-lg border border-line/60">
       <div className="flex">
-        <div className="w-12 shrink-0 border-r border-slate-700" />
+        <div className="w-12 shrink-0 border-r border-line/60" />
         {Array.from({ length: 7 }).map((_, i) => (
           <div
             key={i}
-            className="h-10 flex-1 animate-pulse border-b border-r border-slate-700 bg-slate-800/60 last:border-r-0"
+            className="h-10 flex-1 animate-pulse border-b border-r border-line/60 bg-surface-raised last:border-r-0"
           />
         ))}
       </div>
       <div className="flex" style={{ height: 480 }}>
-        <div className="w-12 shrink-0 border-r border-slate-700 bg-slate-900/20" />
+        <div className="w-12 shrink-0 border-r border-line/60 bg-surface/20" />
         {Array.from({ length: 7 }).map((_, i) => (
           <div
             key={i}
-            className="flex-1 border-r border-slate-700 bg-slate-900/10 last:border-r-0 p-1"
+            className="flex-1 border-r border-line/60 bg-surface/10 last:border-r-0 p-1"
           >
             {i % 3 === 0 && (
               <div
-                className="mt-6 h-12 animate-pulse rounded bg-slate-700/40"
+                className="mt-6 h-12 animate-pulse rounded bg-line/40"
                 style={{ animationDelay: `${i * 100}ms` }}
               />
             )}
@@ -113,11 +113,11 @@ function FreeSlotModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-xl border border-slate-700 bg-slate-800 p-6 shadow-2xl">
-        <h2 className="mb-1 text-base font-semibold text-slate-100">
+      <div className="w-full max-w-sm rounded-xl border border-line/60 bg-surface-overlay p-6 shadow-2xl">
+        <h2 className="mb-1 text-base font-semibold text-fg">
           Free 30-min slots — today
         </h2>
-        <p className="mb-4 text-xs text-slate-500">
+        <p className="mb-4 text-xs text-fg-subtle">
           Click a slot to copy the time.
         </p>
 
@@ -126,7 +126,7 @@ function FreeSlotModal({ onClose }: { onClose: () => void }) {
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-10 animate-pulse rounded-lg bg-slate-700/60"
+                className="h-10 animate-pulse rounded-lg bg-line/60"
               />
             ))}
           </div>
@@ -139,7 +139,7 @@ function FreeSlotModal({ onClose }: { onClose: () => void }) {
         )}
 
         {slots && slots.length === 0 && (
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-fg-muted">
             No free slots available today.
           </p>
         )}
@@ -152,7 +152,7 @@ function FreeSlotModal({ onClose }: { onClose: () => void }) {
                 onClick={() =>
                   navigator.clipboard?.writeText(formatSlot(slot))
                 }
-                className="w-full rounded-lg border border-slate-600 bg-slate-700/50 px-4 py-2.5 text-left text-sm text-slate-200 transition-colors hover:bg-slate-700 active:scale-[0.98]"
+                className="w-full rounded-lg border border-line-strong bg-line/50 px-4 py-2.5 text-left text-sm text-fg transition-colors hover:bg-line"
               >
                 {formatSlot(slot)}
               </button>
@@ -162,7 +162,7 @@ function FreeSlotModal({ onClose }: { onClose: () => void }) {
 
         <button
           onClick={onClose}
-          className="mt-4 w-full rounded-lg bg-slate-700 px-4 py-2 text-sm text-slate-300 transition-colors hover:bg-slate-600"
+          className="mt-4 w-full rounded-lg bg-line px-4 py-2 text-sm text-fg-muted transition-colors hover:bg-line-strong"
         >
           Close
         </button>
@@ -192,32 +192,32 @@ function EventDetailModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-xl border border-slate-700 bg-slate-800 p-6 shadow-2xl">
-        <h2 className="text-lg font-semibold text-slate-100">{event.title}</h2>
-        <p className="mt-1 text-sm text-slate-400">
+      <div className="w-full max-w-lg rounded-xl border border-line/60 bg-surface-overlay p-6 shadow-2xl">
+        <h2 className="text-lg font-semibold text-fg">{event.title}</h2>
+        <p className="mt-1 text-sm text-fg-muted">
           {formatDate(event.start)} → {formatDate(event.end)}
         </p>
 
         {event.location && (
-          <p className="mt-4 text-sm text-slate-200">
-            <span className="text-slate-400">Location:</span> {event.location}
+          <p className="mt-4 text-sm text-fg">
+            <span className="text-fg-muted">Location:</span> {event.location}
           </p>
         )}
 
-        <p className="mt-2 text-sm text-slate-200">
-          <span className="text-slate-400">Attendees:</span>{" "}
+        <p className="mt-2 text-sm text-fg">
+          <span className="text-fg-muted">Attendees:</span>{" "}
           {event.attendees.length > 0 ? event.attendees.join(", ") : "None"}
         </p>
 
         {event.organizer && (
-          <p className="mt-2 text-sm text-slate-200">
-            <span className="text-slate-400">Organizer:</span> {event.organizer}
+          <p className="mt-2 text-sm text-fg">
+            <span className="text-fg-muted">Organizer:</span> {event.organizer}
           </p>
         )}
 
         {event.description && (
-          <div className="mt-4 rounded-lg border border-slate-700 bg-slate-900/50 p-3">
-            <p className="whitespace-pre-wrap text-sm text-slate-300">
+          <div className="mt-4 rounded-lg border border-line/60 bg-surface/50 p-3">
+            <p className="whitespace-pre-wrap text-sm text-fg-muted">
               {event.description}
             </p>
           </div>
@@ -240,7 +240,7 @@ function EventDetailModal({
                 href={event.html_link}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-lg border border-slate-600 px-3 py-1.5 text-xs text-slate-200 hover:border-slate-500"
+                className="rounded-lg border border-line-strong px-3 py-1.5 text-xs text-fg hover:border-line-strong"
               >
                 Open in Google Calendar
               </a>
@@ -250,7 +250,7 @@ function EventDetailModal({
 
         <button
           onClick={onClose}
-          className="mt-6 w-full rounded-lg bg-slate-700 px-4 py-2 text-sm text-slate-300 transition-colors hover:bg-slate-600"
+          className="mt-6 w-full rounded-lg bg-line px-4 py-2 text-sm text-fg-muted transition-colors hover:bg-line-strong"
         >
           Close
         </button>
@@ -284,7 +284,7 @@ export default function CalendarPage() {
             <button
               onClick={() => setWeekStart((d) => addDays(d, -7))}
               aria-label="Previous week"
-              className="rounded-lg border border-slate-600 bg-slate-800 p-1.5 text-slate-400 transition-colors hover:text-slate-100"
+              className="rounded-lg border border-line-strong bg-surface-overlay p-1.5 text-fg-muted transition-colors hover:text-fg"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -292,7 +292,7 @@ export default function CalendarPage() {
             <button
               onClick={() => setWeekStart((d) => addDays(d, 7))}
               aria-label="Next week"
-              className="rounded-lg border border-slate-600 bg-slate-800 p-1.5 text-slate-400 transition-colors hover:text-slate-100"
+              className="rounded-lg border border-line-strong bg-surface-overlay p-1.5 text-fg-muted transition-colors hover:text-fg"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -300,7 +300,7 @@ export default function CalendarPage() {
             {!isCurrentWeek && (
               <button
                 onClick={() => setWeekStart(getMonday(new Date()))}
-                className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:text-slate-100"
+                className="rounded-lg border border-line-strong bg-surface-overlay px-3 py-1.5 text-xs font-medium text-fg-muted transition-colors hover:text-fg"
               >
                 Today
               </button>

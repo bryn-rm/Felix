@@ -3,9 +3,10 @@
   "overrides": [
     {
       "files": ["src/app/**/*.{ts,tsx}", "src/components/**/*.{ts,tsx}"],
+      "excludedFiles": ["src/app/(auth)/login/**"],
       "rules": {
         "no-restricted-syntax": [
-          "warn",
+          "error",
           {
             "selector": "Literal[value=/(^|\\s|:)!?-?[a-z][a-z0-9-]*[-\\x2f]\\[/]",
             "message": "Arbitrary Tailwind value: use a token from tailwind.config.ts."

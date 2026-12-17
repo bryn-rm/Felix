@@ -7,10 +7,10 @@ import {
   Clock,
   CheckCircle,
   AlertCircle,
-  RefreshCw,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import type { FollowUp } from "@/lib/types";
+import { Badge, Button } from "@/components/ui";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -124,19 +124,19 @@ export function FollowUpCard({ followUp, onUpdate }: FollowUpCardProps) {
   // ---- Render ----
 
   return (
-    <div className="rounded-lg border border-slate-700/50 bg-slate-800/40 p-4 transition-colors hover:bg-slate-800/60">
+    <div className="p-4">
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="truncate font-semibold text-slate-100">
+            <span className="truncate font-semibold text-fg">
               {followUp.to_email}
             </span>
 
             {days !== null && !isClosed && (
               <span
                 className={`shrink-0 text-xs font-medium ${
-                  overdue ? "text-red-400" : "text-slate-400"
+                  overdue ? "text-red-400" : "text-fg-muted"
                 }`}
               >
                 {overdue
@@ -149,25 +149,23 @@ export function FollowUpCard({ followUp, onUpdate }: FollowUpCardProps) {
           </div>
 
           {followUp.subject && (
-            <p className="mt-0.5 truncate text-sm text-slate-300">
+            <p className="mt-0.5 truncate text-sm text-fg-muted">
               {followUp.subject}
             </p>
           )}
           {followUp.topic && (
-            <p className="text-xs text-slate-500">{followUp.topic}</p>
+            <p className="text-xs text-fg-subtle">{followUp.topic}</p>
           )}
         </div>
 
         {isClosed && (
-          <span className="shrink-0 rounded-full bg-slate-700 px-2 py-0.5 text-xs text-slate-400">
-            closed
-          </span>
+          <Badge>closed</Badge>
         )}
       </div>
 
       {/* Draft preview — only in idle state */}
       {draftPreview && panel === "idle" && (
-        <p className="mt-2 border-l-2 border-slate-600 pl-2 text-xs italic text-slate-500">
+        <p className="mt-2 border-l-2 border-line-strong pl-2 text-xs italic text-fg-subtle">
           {draftPreview}
         </p>
       )}
@@ -179,32 +177,25 @@ export function FollowUpCard({ followUp, onUpdate }: FollowUpCardProps) {
             value={editText}
             onChange={(e) => setEditText(e.target.value)}
             rows={5}
-            className="w-full resize-none rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-200 focus:border-indigo-500 focus:outline-none"
+            className="w-full resize-none rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg focus:border-indigo-500 focus:outline-none"
             placeholder="Edit your message…"
           />
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              size="sm"
               onClick={() => {
                 lastAction.current = doSend;
                 doSend();
               }}
               disabled={!!pending}
-              className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50"
+              loading={pending === "send"}
             >
-              {pending === "send" ? (
-                <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Mail className="h-3.5 w-3.5" />
-              )}
+              {pending !== "send" && <Mail className="h-3.5 w-3.5" />}
               {pending === "send" ? "Sending…" : "Send"}
-            </button>
-            <button
-              onClick={() => openPanel("idle")}
-              disabled={!!pending}
-              className="rounded-lg px-3 py-1.5 text-sm text-slate-400 transition-colors hover:text-slate-200 disabled:opacity-50"
-            >
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => openPanel("idle")} disabled={!!pending}>
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -215,28 +206,21 @@ export function FollowUpCard({ followUp, onUpdate }: FollowUpCardProps) {
           <span className="flex-1 text-sm text-amber-300">
             Close this follow-up?
           </span>
-          <button
+          <Button
+            size="sm"
             onClick={() => {
               lastAction.current = doClose;
               doClose();
             }}
             disabled={!!pending}
-            className="flex items-center gap-1 rounded-lg bg-amber-600 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-amber-500 disabled:opacity-50"
+            loading={pending === "close"}
           >
-            {pending === "close" ? (
-              <RefreshCw className="h-3 w-3 animate-spin" />
-            ) : (
-              <CheckCircle className="h-3 w-3" />
-            )}
+            {pending !== "close" && <CheckCircle className="h-3.5 w-3.5" />}
             Confirm
-          </button>
-          <button
-            onClick={() => openPanel("idle")}
-            disabled={!!pending}
-            className="rounded-lg px-2.5 py-1 text-xs text-slate-400 transition-colors hover:text-slate-200 disabled:opacity-50"
-          >
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => openPanel("idle")} disabled={!!pending}>
             Cancel
-          </button>
+          </Button>
         </div>
       )}
 
@@ -248,30 +232,24 @@ export function FollowUpCard({ followUp, onUpdate }: FollowUpCardProps) {
             value={snoozeDate}
             onChange={(e) => setSnoozeDate(e.target.value)}
             min={new Date().toISOString().slice(0, 10)}
-            className="rounded-lg border border-slate-600 bg-slate-900 px-3 py-1.5 text-sm text-slate-200 focus:border-indigo-500 focus:outline-none"
+            className="rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-sm text-fg focus:border-indigo-500 focus:outline-none"
           />
-          <button
+          <Button
+            size="sm"
+            variant="secondary"
             onClick={() => {
               lastAction.current = doSnooze;
               doSnooze();
             }}
             disabled={!snoozeDate || !!pending}
-            className="flex items-center gap-1.5 rounded-lg bg-slate-700 px-3 py-1.5 text-sm text-slate-200 transition-colors hover:bg-slate-600 disabled:opacity-50"
+            loading={pending === "snooze"}
           >
-            {pending === "snooze" ? (
-              <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Clock className="h-3.5 w-3.5" />
-            )}
+            {pending !== "snooze" && <Clock className="h-3.5 w-3.5" />}
             {pending === "snooze" ? "Saving…" : "Snooze"}
-          </button>
-          <button
-            onClick={() => openPanel("idle")}
-            disabled={!!pending}
-            className="text-sm text-slate-400 transition-colors hover:text-slate-200 disabled:opacity-50"
-          >
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => openPanel("idle")} disabled={!!pending}>
             Cancel
-          </button>
+          </Button>
         </div>
       )}
 
@@ -301,36 +279,35 @@ export function FollowUpCard({ followUp, onUpdate }: FollowUpCardProps) {
 
       {/* ---- Action buttons (idle + not closed) ---- */}
       {panel === "idle" && !isClosed && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-700/50 pt-3">
-          <button
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            variant="secondary"
             onClick={() => {
               setEditText(followUp.auto_draft ?? "");
               openPanel("editing", doSend);
             }}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-700/50 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700"
           >
             <Mail className="h-3.5 w-3.5" />
             Edit &amp; Send
-          </button>
+          </Button>
 
-          <button
-            onClick={() => openPanel("confirm-close", doClose)}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-700/50 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700"
-          >
+          <Button size="sm" variant="secondary" onClick={() => openPanel("confirm-close", doClose)}>
             <X className="h-3.5 w-3.5" />
             Close
-          </button>
+          </Button>
 
-          <button
+          <Button
+            size="sm"
+            variant="secondary"
             onClick={() => {
               setSnoozeDate("");
               openPanel("snooze", doSnooze);
             }}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-700/50 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700"
           >
             <Clock className="h-3.5 w-3.5" />
             Snooze
-          </button>
+          </Button>
         </div>
       )}
     </div>

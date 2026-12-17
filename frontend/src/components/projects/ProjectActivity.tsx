@@ -11,16 +11,16 @@ const labels: Record<string, string> = {
 };
 
 export function ProjectActivityList({ activity }: { activity: Activity[] }) {
-  if (!activity.length) return <p className="text-sm text-slate-400">No activity yet.</p>;
+  if (!activity.length) return <p className="text-sm text-fg-muted">No activity yet.</p>;
   return <ol className="space-y-3">{activity.map((item) => {
     const label = item.action === "linked" || item.action === "unlinked"
       ? `${item.source_kind ? sourceLabels[item.source_kind] : "Source"} ${item.action}`
       : labels[item.action] ?? item.action;
-    return <li key={item.id} className="border-l-2 border-slate-700 pl-3">
-      <p className="text-sm text-slate-200">{label}{item.details.title && <>: {item.details.title}</>}</p>
-      {(item.action === "renamed" || item.action === "target_date_changed") && <p className="text-xs text-slate-400">{item.details.before || "Not set"} → {item.details.after || "Not set"}</p>}
-      {item.details.status && <p className="text-xs text-slate-400">{item.details.status}</p>}
-      <p className="text-xs text-slate-400">{item.event_type === "source" ? "Original source event" : "Project action"} · <time dateTime={item.occurred_at}>{new Date(item.occurred_at).toLocaleString()}</time></p>
+    return <li key={item.id} className="border-l-2 border-line/60 pl-3">
+      <p className="text-sm text-fg">{label}{item.details.title && <>: {item.details.title}</>}</p>
+      {(item.action === "renamed" || item.action === "target_date_changed") && <p className="text-xs text-fg-muted">{item.details.before || "Not set"} → {item.details.after || "Not set"}</p>}
+      {item.details.status && <p className="text-xs text-fg-muted">{item.details.status}</p>}
+      <p className="text-xs text-fg-muted">{item.event_type === "source" ? "Original source event" : "Project action"} · <time dateTime={item.occurred_at}>{new Date(item.occurred_at).toLocaleString()}</time></p>
     </li>;
   })}</ol>;
 }

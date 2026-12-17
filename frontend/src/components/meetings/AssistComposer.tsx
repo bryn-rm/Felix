@@ -88,7 +88,7 @@ export function AssistComposer({
   }
 
   return (
-    <form onSubmit={submit} className="border-t border-white/[0.04] p-3">
+    <form onSubmit={submit} className="border-t border-line/60 p-3">
       {askError && !submitting && (
         <p className="mb-2 text-xs text-red-400">{askError}</p>
       )}
@@ -114,7 +114,7 @@ export function AssistComposer({
           }
           aria-label="Ask Felix a question"
           aria-busy={busy}
-          className="min-w-0 flex-1 resize-none rounded-lg border border-slate-700/60 bg-slate-800/40 px-3 py-2 text-sm text-slate-200 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none"
+          className="min-w-0 flex-1 resize-none rounded-lg border border-line/60 bg-surface-raised px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:border-indigo-500 focus:outline-none"
         />
         <button
           type="submit"

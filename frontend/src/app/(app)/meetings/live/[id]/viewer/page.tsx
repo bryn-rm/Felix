@@ -160,13 +160,13 @@ export default function LiveAssistViewerPage({ params }: PageProps) {
       <div className="flex items-start gap-2">
         <Link
           href="/meetings"
-          className="-m-1 rounded p-2 text-slate-500 hover:bg-slate-700/50 hover:text-slate-200"
+          className="-m-1 rounded p-2 text-fg-subtle hover:bg-line/50 hover:text-fg"
           aria-label="Back to meetings"
         >
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-base font-semibold text-slate-100 sm:text-lg">
+          <h1 className="truncate text-base font-semibold text-fg sm:text-lg">
             {meeting?.title || "Untitled meeting"}
           </h1>
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -177,7 +177,7 @@ export default function LiveAssistViewerPage({ params }: PageProps) {
               <span
                 className={`flex items-center gap-1 text-xs ${
                   !live
-                    ? "text-slate-400"
+                    ? "text-fg-muted"
                     : manualMode
                       ? "text-emerald-300"
                     : captureDropped
@@ -218,7 +218,7 @@ export default function LiveAssistViewerPage({ params }: PageProps) {
       </div>
 
       {/* Keep capture ownership visible even after cards fill the stream. */}
-      <p className="rounded-lg border border-white/[0.04] bg-[#0d1526]/60 px-3 py-2 text-xs text-slate-400">
+      <p className="rounded-lg border border-line/60 bg-surface-raised px-3 py-2 text-xs text-fg-muted">
         {manualMode
           ? "Second screen. This session uses manual notes and isn’t recording."
           : "Second screen. You can ask Felix questions here; recording and notes stay on the device that started this meeting."}
@@ -231,7 +231,7 @@ export default function LiveAssistViewerPage({ params }: PageProps) {
       )}
 
       {!meeting && !error ? (
-        <div className="flex flex-1 items-center justify-center gap-2 text-sm text-slate-400">
+        <div className="flex flex-1 items-center justify-center gap-2 text-sm text-fg-muted">
           {isLoading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -242,9 +242,9 @@ export default function LiveAssistViewerPage({ params }: PageProps) {
           )}
         </div>
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col rounded-lg border border-white/[0.04] bg-[#0d1526]/60">
-          <div className="flex items-center gap-2 border-b border-white/[0.04] px-3 py-2.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <div className="flex min-h-0 flex-1 flex-col rounded-lg border border-line/60 bg-surface-raised">
+          <div className="flex items-center gap-2 border-b border-line/60 px-3 py-2.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
               Live assist
             </p>
           </div>
@@ -255,7 +255,7 @@ export default function LiveAssistViewerPage({ params }: PageProps) {
             className="min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain p-3"
           >
             {meeting && !live && (
-              <p className="rounded-lg border border-white/[0.04] bg-[#0d1526] p-3 text-xs leading-relaxed text-slate-400">
+              <p className="rounded-lg border border-line/60 bg-surface-raised p-3 text-xs leading-relaxed text-fg-muted">
                 This meeting has ended, so no new cards will appear and asking is
                 closed.{" "}
                 <Link
@@ -278,7 +278,7 @@ export default function LiveAssistViewerPage({ params }: PageProps) {
             )}
 
             {items.length === 0 && !askPending ? (
-              <p className="px-4 pt-8 text-center text-xs leading-relaxed text-slate-600">
+              <p className="px-4 pt-8 text-center text-xs leading-relaxed text-fg-subtle">
                 {live
                   ? manualMode
                     ? "Ask a question, or wait for a card to appear."
@@ -310,7 +310,7 @@ export default function LiveAssistViewerPage({ params }: PageProps) {
             {askPending && (
               <div
                 ref={pendingRef}
-                className="flex items-center gap-2 rounded-lg border border-indigo-500/20 bg-indigo-500/[0.06] p-3 text-xs text-indigo-300"
+                className="flex items-center gap-2 rounded-lg border border-indigo-500/20 bg-accent/5 p-3 text-xs text-indigo-300"
               >
                 <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
                 Felix is working on your question…

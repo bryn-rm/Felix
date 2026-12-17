@@ -155,13 +155,13 @@ export default function LiveMeetingPage({ params }: PageProps) {
         <div className="flex items-center gap-3">
           <Link
             href="/meetings"
-            className="rounded p-1 text-slate-500 hover:bg-slate-700/50 hover:text-slate-200"
+            className="rounded p-1 text-fg-subtle hover:bg-line/50 hover:text-fg"
             aria-label="Back to meetings"
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
           <div>
-            <h1 className="text-lg font-semibold text-slate-100">
+            <h1 className="text-lg font-semibold text-fg">
               {meeting?.title || "Untitled meeting"}
             </h1>
             <div className="flex items-center gap-2">
@@ -201,12 +201,12 @@ export default function LiveMeetingPage({ params }: PageProps) {
                 className={`relative flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                   assistOpen
                     ? "border-indigo-500 bg-indigo-600/20 text-indigo-200"
-                    : "border-slate-700 text-slate-300 hover:border-slate-500"
+                    : "border-line/60 text-fg-muted hover:border-line-strong"
                 }`}
               >
                 Assist
                 {unseenCards > 0 && (
-                  <span className="ml-0.5 rounded-full bg-indigo-600 px-1.5 text-[10px] font-semibold text-white">
+                  <span className="ml-0.5 rounded-full bg-indigo-600 px-1.5 text-supporting font-semibold text-white">
                     {unseenCards}
                   </span>
                 )}
@@ -247,7 +247,7 @@ export default function LiveMeetingPage({ params }: PageProps) {
           would offer a manual session the Start recording button — prompting for
           the microphone and a tab share on the one flow that never records. */}
       {!loaded ? (
-        <div className="flex flex-1 items-center justify-center gap-2 text-sm text-slate-400">
+        <div className="flex flex-1 items-center justify-center gap-2 text-sm text-fg-muted">
           {isLoading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -258,7 +258,7 @@ export default function LiveMeetingPage({ params }: PageProps) {
           )}
         </div>
       ) : manualMode ? (
-        <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-2 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.8fr)] lg:grid-rows-1">
+        <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-2 gap-4 lg:grid-cols-live lg:grid-rows-1">
           <div className="min-h-0">
             {/* Only while the session is open. The summary is built from these
                 notes, so an editable box on a finished session would let the
@@ -270,11 +270,11 @@ export default function LiveMeetingPage({ params }: PageProps) {
                 onSave={saveNotes}
               />
             ) : (
-              <div className="flex h-full flex-col gap-2 rounded-lg border border-slate-700/50 bg-slate-800/20 p-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <div className="flex h-full flex-col gap-2 rounded-lg border border-line/60 bg-surface-raised p-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                   Your notes
                 </p>
-                <p className="flex-1 overflow-y-auto whitespace-pre-wrap text-sm text-slate-300">
+                <p className="flex-1 overflow-y-auto whitespace-pre-wrap text-sm text-fg-muted">
                   {meeting?.user_notes || "No notes were taken in this session."}
                 </p>
                 <Link
@@ -309,13 +309,13 @@ export default function LiveMeetingPage({ params }: PageProps) {
       ) : !recording ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <div className="max-w-md space-y-2">
-            <p className="text-base font-medium text-slate-200">
+            <p className="text-base font-medium text-fg">
               Ready to capture
             </p>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-fg-subtle">
               When you click start, Chrome asks you to pick a tab to share —
               choose your meeting tab and tick{" "}
-              <strong className="text-slate-300">“Also share tab audio”</strong>.
+              <strong className="text-fg-muted">“Also share tab audio”</strong>.
               Use headphones to keep the two channels clean.
             </p>
           </div>
@@ -329,7 +329,7 @@ export default function LiveMeetingPage({ params }: PageProps) {
               {status === "error" ? "Try again" : "Start recording"}
             </button>
           ) : (
-            <div className="flex items-center gap-2 text-sm text-slate-400">
+            <div className="flex items-center gap-2 text-sm text-fg-muted">
               <Loader2 className="h-4 w-4 animate-spin" />
               {connecting ? "Starting…" : "Finishing up…"}
             </div>
@@ -353,12 +353,12 @@ export default function LiveMeetingPage({ params }: PageProps) {
         <div
           className={`grid min-h-0 flex-1 grid-cols-1 gap-4 ${
             assistOpen && assistEnabled
-              ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_20rem]"
+              ? "lg:grid-cols-live-split"
               : "lg:grid-cols-2"
           }`}
         >
-          <div className="flex min-h-0 flex-col rounded-lg border border-slate-700/50 bg-slate-800/20 p-3">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <div className="flex min-h-0 flex-col rounded-lg border border-line/60 bg-surface-raised p-3">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-fg-muted">
               Live transcript
             </p>
             <div className="min-h-0 flex-1">
