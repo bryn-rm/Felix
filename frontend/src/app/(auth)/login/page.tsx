@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { rememberReturnPath } from "@/lib/return-to";
-import { archivo, newsreader } from "@/components/homepage/fonts";
 import styles from "./Login.module.css";
 
 // Public link to the external access-request form (Tally/Google Form/etc.). When
@@ -70,7 +69,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className={`${styles.page} ${archivo.variable} ${newsreader.variable} min-h-screen flex flex-col lg:flex-row`}>
+    <main className={`${styles.page} min-h-screen flex flex-col lg:flex-row`}>
       {/* ── LEFT PANEL ── */}
       <div
         className={`${styles.story} relative flex flex-col justify-center px-8 py-16 lg:py-0 lg:px-20 lg:w-[55%] overflow-hidden`}
@@ -87,11 +86,8 @@ export default function LoginPage() {
               className="rounded-xl flex-shrink-0"
             />
             <span
-              className="text-[2rem] tracking-tight leading-none"
-              style={{
-                fontFamily: "var(--font-dossier-serif)",
-                color: "var(--felix-text-bright)",
-              }}
+              className="font-serif text-[2rem] tracking-tight leading-none"
+              style={{ color: "var(--felix-text-bright)" }}
             >
               Felix
             </span>
@@ -99,9 +95,8 @@ export default function LoginPage() {
 
           {/* Editorial headline */}
           <h1
-            className="mb-6 felix-fade-up felix-delay-1"
+            className="mb-6 font-serif felix-fade-up felix-delay-1"
             style={{
-              fontFamily: "var(--font-dossier-serif)",
               fontSize: "clamp(2.8rem, 5vw, 4.5rem)",
               lineHeight: 1.05,
               color: "var(--felix-text-bright)",
@@ -135,7 +130,7 @@ export default function LoginPage() {
                 style={{ borderLeft: "2px solid var(--felix-accent)" }}
               >
                 <span
-                  className="flex-shrink-0 text-[11px] font-semibold tracking-[0.2em] mt-0.5"
+                  className="flex-shrink-0 text-supporting font-semibold tracking-[0.2em] mt-0.5"
                   style={{ color: "var(--felix-accent)", minWidth: "68px" }}
                 >
                   {f.label}
@@ -167,7 +162,7 @@ export default function LoginPage() {
         <div className="w-full max-w-sm felix-fade-up felix-delay-5">
           {/* Eyebrow */}
           <p
-            className="text-[11px] font-semibold tracking-[0.2em] mb-4"
+            className="text-supporting font-semibold tracking-[0.2em] mb-4"
             style={{ color: "var(--felix-accent)" }}
           >
             SECURE SIGN IN

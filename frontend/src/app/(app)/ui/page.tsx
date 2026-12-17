@@ -99,7 +99,7 @@ export default function UiShowcasePage() {
 
       <Section title="Type scale">
         <p className="font-serif text-display text-fg">Display, serif</p>
-        <p className="text-title text-fg">Page title</p>
+        <p className="font-serif text-title text-fg">Page title, serif</p>
         <p className="text-section text-fg">Section title</p>
         <p className="text-body text-fg">Body text</p>
         <p className="text-supporting text-fg-muted">Supporting text</p>

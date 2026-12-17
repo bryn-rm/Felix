@@ -63,7 +63,7 @@ const config: Config = {
       },
       fontSize: {
         display: ["1.75rem", { lineHeight: "2.25rem", fontWeight: "400" }], // pair with font-serif
-        title: ["1.25rem", { lineHeight: "1.75rem", fontWeight: "600" }],
+        title: ["1.5rem", { lineHeight: "2rem", fontWeight: "500" }], // pair with font-serif
         section: ["1rem", { lineHeight: "1.5rem", fontWeight: "600" }],
         body: ["0.875rem", { lineHeight: "1.25rem" }],
         supporting: ["0.75rem", { lineHeight: "1rem" }],
@@ -79,8 +79,9 @@ const config: Config = {
         standard: "cubic-bezier(0.16, 1, 0.3, 1)",
       },
       fontFamily: {
-        serif: ["'Instrument Serif'", "serif"],
-        sans: ["'DM Sans'", "system-ui", "-apple-system", "sans-serif"],
+        // Self-hosted through next/font (components/homepage/fonts.ts), set on <html>.
+        serif: ["var(--font-dossier-serif)", "Georgia", "serif"],
+        sans: ["var(--font-dossier-sans)", "Arial", "sans-serif"],
       },
     },
   },

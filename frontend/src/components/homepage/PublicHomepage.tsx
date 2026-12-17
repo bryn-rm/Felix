@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { archivo, newsreader } from "./fonts";
 import styles from "./PublicHomepage.module.css";
 
 export default function PublicHomepage({ requestAccessUrl }: { requestAccessUrl?: string }) {
   return (
-    <div className={`${styles.page} ${newsreader.variable} ${archivo.variable}`}>
+    <div className={styles.page}>
       <a className={styles.skipLink} href="#main">Skip to content</a>
       <div className={styles.masthead}>
         <header className={`${styles.header} ${styles.sheet}`}>

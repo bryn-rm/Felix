@@ -283,7 +283,7 @@ function BriefingCard({
                 </span>
               )}
             </div>
-            <p className="mt-1 truncate text-sm text-fg-muted">
+            <p className="mt-1 truncate font-serif text-base text-fg">
               {firstSentence(briefing.text, 80)}
             </p>
           </div>
@@ -304,7 +304,7 @@ function BriefingCard({
   return (
     <Card className="p-5">
       <SectionLabel as="p">Today&apos;s briefing</SectionLabel>
-      <p className="mt-2 line-clamp-3 text-sm text-fg-muted">
+      <p className="mt-2 line-clamp-3 font-serif text-base leading-relaxed text-fg">
         {briefing.text}
       </p>
       <div className="mt-4 flex items-center gap-3">

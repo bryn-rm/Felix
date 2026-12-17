@@ -31,7 +31,7 @@ export function PageHeader({ title, description, actions, back, leading, classNa
         <div className="flex min-w-0 items-start gap-4">
           {leading}
           <div className="min-w-0">
-            <h1 className="break-words text-title text-fg">{title}</h1>
+            <h1 className="break-words font-serif text-title text-fg">{title}</h1>
             {description && <div className="mt-1 text-body text-fg-muted">{description}</div>}
           </div>
         </div>

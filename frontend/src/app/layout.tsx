@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
+import { archivo, newsreader } from "@/components/homepage/fonts";
 
 export const metadata: Metadata = {
   title: "Felix",
@@ -20,7 +21,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${newsreader.variable} ${archivo.variable}`}>
       <head>
         <meta charSet="utf-8" />
       </head>

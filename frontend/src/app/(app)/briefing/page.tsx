@@ -210,7 +210,7 @@ function HistoryItem({ briefing }: { briefing: Briefing }) {
 
       {open && (
         <div className="border-t border-line/60 px-4 py-3">
-          <p className="whitespace-pre-wrap text-sm leading-relaxed text-fg-muted">
+          <p className="whitespace-pre-wrap font-serif text-base leading-relaxed text-fg">
             {briefing.text}
           </p>
           {briefing.audio_url && (
@@ -371,7 +371,7 @@ export default function BriefingPage() {
           </div>
 
           {/* Briefing text */}
-          <p className="whitespace-pre-wrap text-sm leading-relaxed text-fg-muted">
+          <p className="whitespace-pre-wrap font-serif text-base leading-relaxed text-fg">
             {todayBriefing.text}
           </p>
 
