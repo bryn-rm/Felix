@@ -1,3 +1,29 @@
 {
-  "extends": ["next/core-web-vitals"]
+  "extends": ["next/core-web-vitals"],
+  "overrides": [
+    {
+      "files": ["src/app/**/*.{ts,tsx}", "src/components/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-syntax": [
+          "warn",
+          {
+            "selector": "Literal[value=/(^|\\s|:)!?-?[a-z][a-z0-9-]*[-\\x2f]\\[/]",
+            "message": "Arbitrary Tailwind value: use a token from tailwind.config.ts."
+          },
+          {
+            "selector": "TemplateElement[value.raw=/(^|\\s|:)!?-?[a-z][a-z0-9-]*[-\\x2f]\\[/]",
+            "message": "Arbitrary Tailwind value: use a token from tailwind.config.ts."
+          },
+          {
+            "selector": "Literal[value=/\\bslate-\\d/]",
+            "message": "Raw slate-* colour: use a role colour (surface, line, fg, ...)."
+          },
+          {
+            "selector": "TemplateElement[value.raw=/\\bslate-\\d/]",
+            "message": "Raw slate-* colour: use a role colour (surface, line, fg, ...)."
+          }
+        ]
+      }
+    }
+  ]
 }

@@ -1,5 +1,7 @@
 import type { Config } from "tailwindcss";
 
+const role = (name: string) => `rgb(var(--felix-${name}-rgb) / <alpha-value>)`;
+
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
@@ -19,6 +21,41 @@ const config: Config = {
           ghost: "var(--felix-text-ghost)",
           footer: "var(--felix-text-footer)",
         },
+        // Role colours: the only colours new app code should use.
+        surface: {
+          DEFAULT: role("surface"),
+          raised: role("surface-raised"),
+        },
+        line: {
+          DEFAULT: role("line"),
+          strong: role("line-strong"),
+        },
+        fg: {
+          DEFAULT: role("fg"),
+          muted: role("fg-muted"),
+        },
+        accent: role("indigo"),
+        warn: role("amber"),
+        danger: role("danger"),
+        success: role("success"),
+      },
+      borderRadius: {
+        element: "8px", // controls
+        container: "12px", // cards and panels; pills and avatars use rounded-full
+      },
+      fontSize: {
+        display: ["1.75rem", { lineHeight: "2.25rem", fontWeight: "400" }], // pair with font-serif
+        title: ["1.25rem", { lineHeight: "1.75rem", fontWeight: "600" }],
+        section: ["1rem", { lineHeight: "1.5rem", fontWeight: "600" }],
+        body: ["0.875rem", { lineHeight: "1.25rem" }],
+        supporting: ["0.75rem", { lineHeight: "1rem" }],
+      },
+      transitionDuration: {
+        state: "175ms",
+        enter: "410ms",
+      },
+      transitionTimingFunction: {
+        standard: "cubic-bezier(0.16, 1, 0.3, 1)",
       },
       fontFamily: {
         serif: ["'Instrument Serif'", "serif"],
