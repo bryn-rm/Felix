@@ -248,7 +248,7 @@ export default function AdminPage() {
       ) : (
         <>
           {/* ── 1. AI Performance ─────────────────────────────────────────── */}
-          <Section title="AI Performance — last 7 days">
+          <Section title="AI performance, last 7 days">
             {summaryError && (
               <div className="mb-3">
                 <ErrorPanel error={summaryError} onRetry={loadSummary} />
@@ -286,7 +286,7 @@ export default function AdminPage() {
                         <Td>
                           {row.avg_user_rating != null
                             ? row.avg_user_rating.toFixed(2)
-                            : "—"}
+                            : "None"}
                         </Td>
                       </tr>
                     ))
@@ -297,7 +297,7 @@ export default function AdminPage() {
           </Section>
 
           {/* ── 2. Parse Error Log ────────────────────────────────────────── */}
-          <Section title="Parse Error Log — latest 20">
+          <Section title="Parse errors, latest 20">
             {parseErrorsError && (
               <div className="mb-3">
                 <ErrorPanel error={parseErrorsError} onRetry={loadParseErrors} />
@@ -323,10 +323,10 @@ export default function AdminPage() {
                           {err.feature.replace(/_/g, " ")}
                         </Td>
                         <Td className="font-mono text-xs text-fg-muted">
-                          {err.prompt_version ?? "—"}
+                          {err.prompt_version ?? "None"}
                         </Td>
                         <Td className="max-w-xs truncate text-xs text-red-400">
-                          {err.error_message ?? "—"}
+                          {err.error_message ?? "None"}
                         </Td>
                         <Td className="whitespace-nowrap text-xs text-fg-subtle">
                           {new Date(err.created_at).toLocaleString()}
@@ -384,7 +384,7 @@ export default function AdminPage() {
 
           {/* ── 4. User Feedback Summary ──────────────────────────────────── */}
           {/* Derived from /eval/feedback/summary — surface its error here too. */}
-          <Section title="User Feedback Summary — worst performers first">
+          <Section title="User feedback, worst first">
             {summaryError && (
               <div className="mb-3">
                 <ErrorPanel error={summaryError} onRetry={loadSummary} />

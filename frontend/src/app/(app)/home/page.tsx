@@ -158,7 +158,7 @@ function BriefingCard({
     pollTimerRef.current = setInterval(async () => {
       if (Date.now() > pollDeadlineRef.current) {
         clearPoll();
-        setPollMessage("Taking longer than expected — try refreshing.");
+        setPollMessage("Taking longer than expected. Try refreshing.");
         return;
       }
       try {
@@ -239,7 +239,7 @@ function BriefingCard({
           You don&apos;t have a briefing for today yet.
         </p>
         <Button size="sm" className="mt-4" onClick={handleGenerate} loading={generating}>
-          {generating ? "Generating your briefing…" : "Generate briefing"}
+          {generating ? "Generating…" : "Generate briefing"}
         </Button>
         {pollMessage && (
           <p className="mt-2 text-xs text-fg-subtle">{pollMessage}</p>
@@ -630,7 +630,7 @@ export default function HomePage() {
       return "Morning. Your briefing is ready above. What would you like to tackle first?";
     }
     if (counts && counts.action_required === 0 && (counts.overdue_followups ?? 0) === 0) {
-      return "Hi — I'm Felix. I'm connecting to your inbox now. While we wait, try asking me something.";
+      return "Hi, I'm Felix. Your inbox is still connecting, but you can ask me something now.";
     }
     return "Morning. I'm syncing your inbox. Ask me anything while you wait.";
   }, [briefingLoaded, briefing, counts]);
@@ -683,8 +683,8 @@ export default function HomePage() {
               role: "felix" as const,
               text:
                 err instanceof ApiError
-                  ? `Sorry — ${err.message}`
-                  : "Sorry — I couldn't reach the server.",
+                  ? `Something went wrong: ${err.message}`
+                  : "I couldn't reach the server. Try again in a moment.",
             },
           ].slice(-MAX_MESSAGES),
         );

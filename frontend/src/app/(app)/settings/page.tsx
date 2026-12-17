@@ -69,13 +69,6 @@ const TIMEZONES: string[] = (() => {
   }
 })();
 
-const STYLE_GENERATING_MESSAGES = [
-  "Analysing your writing style…",
-  "Reading your sent emails…",
-  "Identifying patterns…",
-  "Almost done…",
-];
-
 // ---------------------------------------------------------------------------
 // Toast
 // ---------------------------------------------------------------------------
@@ -468,12 +461,6 @@ export default function SettingsPage() {
 
   // Analyse-style state
   const [analysing, setAnalysing] = useState(false);
-  const [analyseMessage, setAnalyseMessage] = useState(
-    STYLE_GENERATING_MESSAGES[0],
-  );
-  const analyseIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
-    null,
-  );
 
   // Per-section saving
   const [savingProfile, setSavingProfile] = useState(false);
@@ -512,13 +499,6 @@ export default function SettingsPage() {
     supabase.auth.getUser().then(({ data: { user } }) => {
       setUserEmail(user?.email ?? null);
     });
-  }, []);
-
-  // Cleanup analyse interval on unmount
-  useEffect(() => {
-    return () => {
-      if (analyseIntervalRef.current) clearInterval(analyseIntervalRef.current);
-    };
   }, []);
 
   // ---- Save helpers ----
@@ -673,12 +653,6 @@ export default function SettingsPage() {
   // Analyse writing style
   async function handleAnalyseStyle() {
     setAnalysing(true);
-    let idx = 0;
-    setAnalyseMessage(STYLE_GENERATING_MESSAGES[0]);
-    analyseIntervalRef.current = setInterval(() => {
-      idx = (idx + 1) % STYLE_GENERATING_MESSAGES.length;
-      setAnalyseMessage(STYLE_GENERATING_MESSAGES[idx]);
-    }, 3_000);
     try {
       await api.post("/settings/analyse-style");
       await mutateSettings();
@@ -689,10 +663,6 @@ export default function SettingsPage() {
         "error",
       );
     } finally {
-      if (analyseIntervalRef.current) {
-        clearInterval(analyseIntervalRef.current);
-        analyseIntervalRef.current = null;
-      }
       setAnalysing(false);
     }
   }
@@ -749,7 +719,7 @@ export default function SettingsPage() {
 
           <Field label="Your email" hint="From your Supabase account.">
             <input
-              value={userEmail ?? "—"}
+              value={userEmail ?? "Unknown"}
               readOnly
               className="w-full rounded-lg border border-line/60 bg-surface/50 px-3 py-2 text-sm text-fg-muted cursor-default select-all"
             />
@@ -911,7 +881,7 @@ export default function SettingsPage() {
               Transcribe in-browser meetings (Chrome only) and get an enhanced
               summary with decisions and action items. Adds a Meetings page; off
               by default. Audio is transcribed live and{" "}
-              <strong className="text-fg-muted">never stored</strong> — only the
+              <strong className="text-fg-muted">never stored</strong>. Only the
               transcript text is kept. Always let participants know they’re being
               recorded.
             </p>
@@ -934,7 +904,7 @@ export default function SettingsPage() {
 
           <div className="mt-4 flex items-start justify-between gap-4 border-t border-line/60 pt-4">
             <p className="text-xs text-fg-subtle">
-              <span className="font-medium text-fg-muted">Live assist</span> —
+              <span className="font-medium text-fg-muted">Live assist:</span>{" "}
               during a captured meeting, Felix quietly surfaces relevant context
               (people, commitments, facts) in a sidebar and answers quick
               questions. Uses your AI allowance while a meeting is live; off by
@@ -1030,7 +1000,7 @@ export default function SettingsPage() {
           {googleStatus?.needs_reconnect || (googleStatus?.connected && googleDisconnected) ? (
             <div className="flex items-center justify-between gap-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3">
               <div>
-                <p className="text-sm font-medium text-amber-100">Google access expired — reconnect required</p>
+                <p className="text-sm font-medium text-amber-100">Google access expired. Reconnect to continue.</p>
                 {googleStatus.google_email && <p className="text-xs text-fg-muted">{googleStatus.google_email}</p>}
               </div>
               <GoogleReconnectButton />
@@ -1076,7 +1046,7 @@ export default function SettingsPage() {
         ================================================================ */}
         <Section title="VIP Contacts">
           <p className="text-xs text-fg-subtle">
-            VIP contacts get priority treatment — their emails always show in
+            VIP contacts get priority treatment. Their emails always show in
             your inbox, never batched.
           </p>
 
@@ -1229,13 +1199,13 @@ export default function SettingsPage() {
             </div>
           ) : (
             <p className="text-xs text-fg-subtle">
-              No style profile yet — run an analysis to get started.
+              Felix learns your writing style from your sent emails. Run an analysis to build your style profile.
             </p>
           )}
 
           <Button variant="secondary" onClick={handleAnalyseStyle} disabled={analysing} loading={analysing}>
             {!analysing && <RefreshCw className="h-3.5 w-3.5" />}
-            {analysing ? analyseMessage : "Re-analyse my writing style"}
+            {analysing ? "Analysing…" : "Re-analyse my writing style"}
           </Button>
         </Section>
 

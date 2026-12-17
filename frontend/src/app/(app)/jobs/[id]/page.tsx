@@ -65,7 +65,7 @@ export default function JobDetailPage({ params }: PageProps) {
       } else {
         setDraftNote(
           res.reason === "no_threaded_email"
-            ? "No email thread to reply to yet — reach out manually for now."
+            ? "No email thread to reply to yet. Reach out manually for now."
             : "Couldn't generate a draft.",
         );
       }

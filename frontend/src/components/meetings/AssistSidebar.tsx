@@ -73,7 +73,7 @@ export function AssistSidebar({
           <p className="pt-6 text-center text-xs leading-relaxed text-fg-subtle">
             {standaloneMode
               ? "Ask about previous meetings, something happening now, or any other question."
-              : "Felix is listening quietly. When something relevant comes up — context, a fact, an open commitment — it appears here."}
+              : "Felix is listening quietly. Relevant context, facts and open commitments appear here as they come up."}
           </p>
         ) : (
           items.map((item) => (

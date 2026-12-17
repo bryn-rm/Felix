@@ -136,7 +136,7 @@ export default function MeetingDetailPage({ params }: PageProps) {
       {meeting.status === "processing" && (
         <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
           <Loader2 className="h-4 w-4 animate-spin" />
-          Summarizing the meeting — this page will update when it’s ready.
+          Summarizing the meeting. This page updates when the summary is ready.
         </div>
       )}
 

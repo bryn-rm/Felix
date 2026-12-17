@@ -107,8 +107,8 @@ export function ConnectPageClient({
                   </svg>
                 </span>
                 <span className="text-sm leading-snug">
-                  <span className="font-medium text-fg">{title}</span>
-                  <span className="text-fg-subtle"> — {desc}</span>
+                  <span className="block font-medium text-fg">{title}</span>
+                  <span className="block text-fg-subtle">{desc}</span>
                 </span>
               </li>
             ))}

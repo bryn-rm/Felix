@@ -56,14 +56,6 @@ function formatDuration(secs: number): string {
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
-const GENERATING_MESSAGES = [
-  "Generating your briefing…",
-  "Analysing your emails…",
-  "Reviewing your calendar…",
-  "Identifying follow-ups…",
-  "Almost ready…",
-];
-
 // ---------------------------------------------------------------------------
 // Audio player
 // ---------------------------------------------------------------------------
@@ -250,32 +242,11 @@ export default function BriefingPage() {
 
   // ---- Generate ----
   const [generating, setGenerating] = useState(false);
-  const [genMessage, setGenMessage] = useState(GENERATING_MESSAGES[0]);
   const [genError, setGenError] = useState<string | null>(null);
-  const genIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const genMsgIdxRef = useRef(0);
-
-  function startMessageCycle() {
-    genMsgIdxRef.current = 0;
-    setGenMessage(GENERATING_MESSAGES[0]);
-    genIntervalRef.current = setInterval(() => {
-      genMsgIdxRef.current =
-        (genMsgIdxRef.current + 1) % GENERATING_MESSAGES.length;
-      setGenMessage(GENERATING_MESSAGES[genMsgIdxRef.current]);
-    }, 3_000);
-  }
-
-  function stopMessageCycle() {
-    if (genIntervalRef.current) {
-      clearInterval(genIntervalRef.current);
-      genIntervalRef.current = null;
-    }
-  }
 
   async function handleGenerate() {
     setGenerating(true);
     setGenError(null);
-    startMessageCycle();
     try {
       await api.post<Briefing>("/briefing/generate");
       await Promise.all([mutateToday(), mutateHistory()]);
@@ -284,13 +255,9 @@ export default function BriefingPage() {
         err instanceof ApiError ? err.message : "Generation failed. Try again.",
       );
     } finally {
-      stopMessageCycle();
       setGenerating(false);
     }
   }
-
-  // Cleanup interval on unmount
-  useEffect(() => () => stopMessageCycle(), []);
 
   // ---- Render ----
 
@@ -337,7 +304,7 @@ export default function BriefingPage() {
             {generating ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                {genMessage}
+                Generating…
               </>
             ) : (
               <>
@@ -366,7 +333,7 @@ export default function BriefingPage() {
               ) : (
                 <RefreshCw className="h-3.5 w-3.5" />
               )}
-              {generating ? genMessage : "Regenerate"}
+              {generating ? "Generating…" : "Regenerate"}
             </button>
           </div>
 

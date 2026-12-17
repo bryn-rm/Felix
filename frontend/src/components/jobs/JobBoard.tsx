@@ -71,7 +71,7 @@ export function JobBoard({
               ))}
               {cards.length === 0 && (
                 <p className="px-1 py-4 text-center text-xs text-fg-subtle">
-                  {droppable ? "Drop here" : "—"}
+                  {droppable ? "Drop here" : "No jobs"}
                 </p>
               )}
             </div>

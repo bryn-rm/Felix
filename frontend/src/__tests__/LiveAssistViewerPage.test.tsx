@@ -353,7 +353,7 @@ describe("LiveAssistViewerPage — mobile use", () => {
 
     await typeAndSend("What did they agree?");
 
-    expect(await screen.findByText(/felix is working on your question/i)).toBeInTheDocument();
+    expect(await screen.findByRole("status", { name: /answering your question/i })).toBeInTheDocument();
     expect(screen.queryByText(/asking felix/i)).not.toBeInTheDocument();
     expect(container.querySelectorAll(".animate-spin")).toHaveLength(1);
 
@@ -361,7 +361,7 @@ describe("LiveAssistViewerPage — mobile use", () => {
       settle({ item: { ...card, id: "i-2", source: "ask", title: "They agreed £40" } });
     });
     await waitFor(() =>
-      expect(screen.queryByText(/felix is working on your question/i)).not.toBeInTheDocument(),
+      expect(screen.queryByRole("status", { name: /answering your question/i })).not.toBeInTheDocument(),
     );
     expect(screen.getByText("They agreed £40")).toBeInTheDocument();
   });
@@ -403,7 +403,7 @@ describe("LiveAssistViewerPage — mobile use", () => {
       fireEvent.scroll(list);
 
       await typeAndSend("What did they agree?");
-      expect(await screen.findByText(/felix is working on your question/i)).toBeInTheDocument();
+      expect(await screen.findByRole("status", { name: /answering your question/i })).toBeInTheDocument();
       expect(list.scrollTop).toBe(900);
 
       // Browsers dispatch this for the assignment above. It must not be read as

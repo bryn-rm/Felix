@@ -179,7 +179,7 @@ export function DraftPanel({ emailId }: DraftPanelProps) {
               <button
                 onClick={handlePolish}
                 disabled={polishing || editedText.trim().length === 0}
-                title="Polish — improve tone, grammar and clarity"
+                title="Polish: improve tone, grammar and clarity"
                 className="flex items-center gap-1.5 rounded-md border border-line-strong px-3 py-1.5 text-xs font-medium text-fg-muted transition-colors hover:border-indigo-500/50 hover:text-indigo-300 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {polishing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}

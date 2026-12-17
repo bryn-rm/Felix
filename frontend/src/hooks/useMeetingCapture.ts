@@ -598,7 +598,7 @@ export function useMeetingCapture(
     if (!ws || ws.readyState !== WebSocket.OPEN) {
       // Mid-reconnect (or stopped): report it instead of silently dropping the
       // question — the caller keeps the typed text for a retry.
-      setAskError("Still reconnecting — try again in a moment.");
+      setAskError("Still reconnecting. Try again in a moment.");
       return false;
     }
     const requestId =
@@ -627,7 +627,7 @@ export function useMeetingCapture(
       timedOutAskRef.current = activeAskRef.current;
       activeAskRef.current = null;
       setAskPending(false);
-      setAskError("No answer arrived — try asking again.");
+      setAskError("No answer arrived. Try asking again.");
     }, ASK_TIMEOUT_MS);
     return true;
   }, []);

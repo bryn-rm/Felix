@@ -118,7 +118,7 @@ export const NotesEditor = forwardRef<NotesEditorHandle, NotesEditorProps>(
         <textarea
           value={value}
           onChange={(e) => handleChange(e.target.value)}
-          placeholder="Jot down what matters — Felix keeps your words verbatim and adds context around them."
+          placeholder="Jot down what matters. Felix keeps your words verbatim and adds context around them."
           className="flex-1 resize-none rounded-lg border border-line/60 bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:border-indigo-500 focus:outline-none"
         />
       </div>

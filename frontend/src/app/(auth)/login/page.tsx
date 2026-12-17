@@ -15,7 +15,7 @@ function oauthErrorMessage(code: string): string {
   // Supabase forwards for a non-test-user / declined consent is logged in
   // /auth/callback and should be confirmed against a live denied flow.
   if (/denied/i.test(code)) {
-    return "We couldn't sign you in — your Google account may not be on the invite list yet. You can request access below.";
+    return "We couldn't sign you in. Your Google account may not be on the invite list yet. You can request access below.";
   }
   if (code === "missing_code") {
     return "Sign-in didn't complete. Please try again.";
@@ -26,7 +26,7 @@ function oauthErrorMessage(code: string): string {
 const features = [
   { label: "INBOX", desc: "Triages and prioritises so you only see what matters" },
   { label: "VOICE", desc: "Drafts replies that sound like you, not a robot" },
-  { label: "BRIEFING", desc: "A morning digest of your day — meetings, action items, context" },
+  { label: "BRIEFING", desc: "A morning digest of your day: meetings, action items, context" },
 ];
 
 export default function LoginPage() {

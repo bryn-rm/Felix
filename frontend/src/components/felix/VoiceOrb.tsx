@@ -64,7 +64,7 @@ const STATE: Record<VoiceState, StateConfig> = {
     showSpin: false,
   },
   error: {
-    label: "Error — tap to retry",
+    label: "Error. Tap to retry",
     buttonClass:
       "bg-red-600 hover:bg-red-500",
     showRipple: false,

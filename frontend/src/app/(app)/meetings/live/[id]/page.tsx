@@ -237,7 +237,7 @@ export default function LiveMeetingPage({ params }: PageProps) {
 
       {loaded && !manualMode && !supported && (
         <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
-          Meeting capture works in Google Chrome on desktop — tab-audio sharing
+          Meeting capture works in Google Chrome on desktop. Tab-audio sharing
           isn’t available in this browser.
         </p>
       )}
@@ -281,7 +281,7 @@ export default function LiveMeetingPage({ params }: PageProps) {
                   href={`/meetings/${id}`}
                   className="text-xs font-medium text-indigo-400 hover:text-indigo-300"
                 >
-                  This session is finished — view the summary →
+                  Session finished. View the summary →
                 </Link>
               </div>
             )}
@@ -313,8 +313,8 @@ export default function LiveMeetingPage({ params }: PageProps) {
               Ready to capture
             </p>
             <p className="text-sm text-fg-subtle">
-              When you click start, Chrome asks you to pick a tab to share —
-              choose your meeting tab and tick{" "}
+              When you click start, Chrome asks you to pick a tab to share.
+              Choose your meeting tab and tick{" "}
               <strong className="text-fg-muted">“Also share tab audio”</strong>.
               Use headphones to keep the two channels clean.
             </p>

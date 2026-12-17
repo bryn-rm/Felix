@@ -70,10 +70,10 @@ export function useAssistAsk(meetingId: string, enabled: boolean) {
       } catch (error: unknown) {
         setAskError(
           controller.signal.aborted
-            ? "No answer arrived — try asking again."
+            ? "No answer arrived. Try asking again."
             : error instanceof ApiError
               ? error.message
-              : "Couldn’t answer that just now — try again.",
+              : "Couldn’t answer that just now. Try again.",
         );
         return false;
       } finally {

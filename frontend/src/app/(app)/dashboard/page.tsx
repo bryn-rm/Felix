@@ -202,7 +202,7 @@ function PriorityInboxWidget() {
 
       {!isLoading && !error && emails.length === 0 && (
         <p className="text-xs text-fg-subtle">
-          All clear — no action required.
+          No emails need action.
         </p>
       )}
 
@@ -378,7 +378,7 @@ function WaitingOnWidget() {
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />
                 <span className="truncate text-xs text-fg-muted">
                   {email.from_name ?? email.from_email}
-                  {email.subject && ` — ${email.subject}`}
+                  {email.subject && ` · ${email.subject}`}
                 </span>
               </button>
             ))}
@@ -432,7 +432,7 @@ function FollowUpAlertsWidget() {
 
       {!isLoading && !error && overdueCount === 0 && (
         <p className="text-xs text-fg-subtle">
-          No overdue follow-ups — great work!
+          No overdue follow-ups.
         </p>
       )}
 

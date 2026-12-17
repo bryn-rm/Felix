@@ -74,8 +74,12 @@ export default function FollowUpsPage() {
       {!isLoading && !error && followUps.length === 0 && (
         <EmptyState
           className="flex-1 justify-center"
-          title="No follow-ups — you’re on top of it"
-          description={filter !== "all" ? `No ${filter} follow-ups right now.` : "Nothing pending."}
+          title="No follow-ups"
+          description={
+            filter !== "all"
+              ? `No ${filter} follow-ups right now.`
+              : "Emails you send that are still waiting on a reply appear here."
+          }
         />
       )}
 

@@ -18,7 +18,7 @@ export default function JobsPage() {
     <div className="flex h-full flex-col gap-4">
       <PageHeader
         title="Jobs"
-        description="Your application pipeline. Felix tracks progress from your email — drag a card to move it, or add one manually."
+        description="Your application pipeline. Felix tracks progress from your email. Drag a card to move it, or add one manually."
         actions={
           <button
             onClick={() => setShowAdd(true)}

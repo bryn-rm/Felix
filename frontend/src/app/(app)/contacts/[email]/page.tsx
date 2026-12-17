@@ -71,7 +71,7 @@ function initials(name: string | null, email: string): string {
 }
 
 function formatDate(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "Never";
   return new Date(iso).toLocaleDateString("en", {
     month: "short",
     day: "numeric",

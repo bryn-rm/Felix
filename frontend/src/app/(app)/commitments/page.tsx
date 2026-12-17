@@ -134,7 +134,7 @@ function CommitmentsContent() {
     <div className="flex flex-1 flex-col gap-4">
       <PageHeader
         title="Commitments"
-        description="Promises captured from your email — both directions. Felix surfaces these in your morning briefing as deadlines approach."
+        description="Promises captured from your email, in both directions. Felix surfaces these in your morning briefing as deadlines approach."
       />
 
       <label className="text-sm text-fg-muted">Status
@@ -179,12 +179,12 @@ function CommitmentsContent() {
       {!isLoading && !error && commitments.length === 0 && (
         <EmptyState
           className="flex-1 justify-center"
-          title="All clear"
+          title="No commitments"
           description={status !== "open" ? "No commitments with this status." : tab === "owed_by_user"
-            ? "Nothing you've promised is outstanding."
+            ? "Promises you make in email or meetings appear here."
             : tab === "owed_to_user"
-              ? "Nobody owes you anything that Felix can see."
-              : "No open commitments tracked right now."}
+              ? "Promises other people make to you appear here."
+              : "Promises from your email and meetings appear here."}
         />
       )}
 

@@ -43,7 +43,7 @@ function initials(name: string | null, email: string): string {
 }
 
 function formatDate(iso: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "Never";
   return new Date(iso).toLocaleDateString("en", {
     month: "short",
     day: "numeric",
@@ -200,7 +200,8 @@ export default function ContactsPage() {
       {!isLoading && !error && contacts.length === 0 && (
         <EmptyState
           className="flex-1 justify-center"
-          title={search ? "No contacts match your search." : "No contacts yet."}
+          title={search ? "No contacts match your search." : "No contacts yet"}
+          description={search ? undefined : "People you email with appear here as Felix reads your inbox."}
         />
       )}
 

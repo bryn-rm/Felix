@@ -18,6 +18,7 @@ import {
   usesCandidateInterviewAssist,
 } from "@/components/meetings/constants";
 import { useLiveAssistViewer } from "@/hooks/useLiveAssistViewer";
+import { Spinner } from "@/components/ui";
 
 interface PageProps {
   params: { id: string };
@@ -310,10 +311,9 @@ export default function LiveAssistViewerPage({ params }: PageProps) {
             {askPending && (
               <div
                 ref={pendingRef}
-                className="flex items-center gap-2 rounded-lg border border-indigo-500/20 bg-accent/5 p-3 text-xs text-indigo-300"
+                className="flex items-center rounded-lg border border-indigo-500/20 bg-accent/5 p-3 text-indigo-300"
               >
-                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
-                Felix is working on your question…
+                <Spinner label="Answering your question" />
               </div>
             )}
           </div>

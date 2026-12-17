@@ -221,7 +221,7 @@ export function StartCaptureModal({
               />
               <span>
                 I&apos;ll let participants know the meeting is being transcribed. Felix
-                transcribes live and <strong>discards the audio</strong> — only the
+                transcribes live and <strong>discards the audio</strong>. Only the
                 transcript text is kept.
               </span>
             </label>

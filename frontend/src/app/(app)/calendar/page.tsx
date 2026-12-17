@@ -115,7 +115,7 @@ function FreeSlotModal({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
       <div className="w-full max-w-sm rounded-xl border border-line/60 bg-surface-overlay p-6 shadow-2xl">
         <h2 className="mb-1 text-base font-semibold text-fg">
-          Free 30-min slots — today
+          Free 30-minute slots today
         </h2>
         <p className="mb-4 text-xs text-fg-subtle">
           Click a slot to copy the time.
