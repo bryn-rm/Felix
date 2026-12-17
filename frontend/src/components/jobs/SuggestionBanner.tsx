@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Sparkles, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import type { JobSuggestion } from "@/lib/types";
 
 export function SuggestionBanner({
@@ -15,8 +15,7 @@ export function SuggestionBanner({
 
   return (
     <div className="rounded-lg border border-indigo-500/30 bg-indigo-600/10 p-3">
-      <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-300">
-        <Sparkles className="h-3.5 w-3.5" />
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-indigo-300">
         Suggested jobs ({suggestions.length})
       </p>
       <div className="space-y-2">

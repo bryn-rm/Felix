@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
-import { ArrowLeft, Check, FileText, Loader2, Radio, Sparkles, Square } from "lucide-react";
+import { ArrowLeft, Check, FileText, Loader2, Radio, Square } from "lucide-react";
 
 import { api, ApiError } from "@/lib/api";
 import type { Settings as UserSettings } from "@/lib/types";
@@ -204,7 +204,6 @@ export default function LiveMeetingPage({ params }: PageProps) {
                     : "border-slate-700 text-slate-300 hover:border-slate-500"
                 }`}
               >
-                <Sparkles className="h-4 w-4" />
                 Assist
                 {unseenCards > 0 && (
                   <span className="ml-0.5 rounded-full bg-indigo-600 px-1.5 text-[10px] font-semibold text-white">

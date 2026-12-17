@@ -22,7 +22,6 @@ import {
   Pause,
   Volume2,
   Loader2,
-  Sparkles,
   Clock,
   RefreshCw,
   ChevronDown,
@@ -34,7 +33,7 @@ import { api, ApiError } from "@/lib/api";
 import type { Briefing, MeetingPrep, Settings } from "@/lib/types";
 import { useVoiceContext } from "@/components/felix/VoiceContext";
 import { useNextMeetingPrep } from "@/hooks/useMeetingPrep";
-import { PageHeader } from "@/components/ui";
+import { Card, PageHeader, Skeleton } from "@/components/ui";
 
 // ---------------------------------------------------------------------------
 // Types & helpers
@@ -88,40 +87,30 @@ const SUGGESTED_PROMPTS = [
 // Skeleton primitives — matched to real layout shapes
 // ---------------------------------------------------------------------------
 
-function Shimmer({ className = "" }: { className?: string }) {
-  return (
-    <div
-      className={`relative overflow-hidden rounded bg-slate-800/60 ${className}`}
-    >
-      <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.6s_infinite] bg-gradient-to-r from-transparent via-white/[0.04] to-transparent" />
-    </div>
-  );
-}
-
 function FullPageSkeleton() {
   return (
     <div className="flex h-full flex-col gap-6">
       {/* Status bar */}
-      <Shimmer className="h-4 w-3/4" />
+      <Skeleton className="h-4 w-3/4" />
 
       {/* Briefing card */}
-      <div className="space-y-3 rounded-2xl border border-white/[0.04] bg-[#0d1526] p-5">
+      <Card className="space-y-3 p-5">
         <div className="flex items-center gap-2">
-          <Shimmer className="h-5 w-5 rounded-full" />
-          <Shimmer className="h-3 w-32" />
+          <Skeleton className="h-5 w-5 rounded-full" />
+          <Skeleton className="h-3 w-32" />
         </div>
-        <Shimmer className="h-3 w-full" />
-        <Shimmer className="h-9 w-full rounded-lg" />
-      </div>
+        <Skeleton className="h-3 w-full" />
+        <Skeleton className="h-9 w-full rounded-lg" />
+      </Card>
 
       {/* Chat area */}
       <div className="flex-1 space-y-4">
-        <Shimmer className="h-12 w-2/3" />
-        <Shimmer className="h-12 w-1/2 self-end" />
+        <Skeleton className="h-12 w-2/3" />
+        <Skeleton className="h-12 w-1/2 self-end" />
       </div>
 
       {/* Input bar */}
-      <Shimmer className="h-12 w-full rounded-xl" />
+      <Skeleton className="h-12 w-full rounded-xl" />
     </div>
   );
 }
@@ -245,9 +234,8 @@ function BriefingCard({
   // ── State 3 — no briefing today ──
   if (!briefing) {
     return (
-      <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-[#0d1526] to-[#0d1526]/60 p-5 shadow-[0_0_24px_rgba(99,102,241,0.06)]">
+      <Card className="p-5">
         <div className="flex items-center gap-2 text-indigo-300">
-          <Sparkles className="h-4 w-4" />
           <span className="text-xs font-semibold uppercase tracking-wider">
             Today&apos;s Briefing
           </span>
@@ -266,24 +254,21 @@ function BriefingCard({
               Generating your briefing…
             </>
           ) : (
-            <>
-              <Sparkles className="h-3.5 w-3.5" />
-              Generate now
-            </>
+            "Generate briefing"
           )}
         </button>
         {pollMessage && (
           <p className="mt-2 text-xs text-slate-500">{pollMessage}</p>
         )}
         {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
-      </div>
+      </Card>
     );
   }
 
   // ── State 1 — briefing with audio ──
   if (briefing.audio_url) {
     return (
-      <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-[#0d1526] to-[#0a1120] p-4 shadow-[0_0_30px_rgba(99,102,241,0.08)]">
+      <Card>
         <audio
           ref={audioRef}
           src={briefing.audio_url}
@@ -296,7 +281,7 @@ function BriefingCard({
         <div className="flex items-center gap-3">
           <button
             onClick={togglePlay}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 transition-colors hover:bg-indigo-500"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white transition-colors hover:bg-indigo-500"
             aria-label={isPlaying ? "Pause briefing" : "Play briefing"}
           >
             {isPlaying ? (
@@ -330,15 +315,14 @@ function BriefingCard({
             Read full briefing →
           </Link>
         </div>
-      </div>
+      </Card>
     );
   }
 
   // ── State 2 — briefing exists but no audio yet ──
   return (
-    <div className="rounded-2xl border border-indigo-500/20 bg-[#0d1526] p-5 shadow-[0_0_24px_rgba(99,102,241,0.06)]">
+    <Card className="p-5">
       <div className="flex items-center gap-2 text-indigo-300">
-        <Sparkles className="h-4 w-4" />
         <span className="text-xs font-semibold uppercase tracking-wider">
           Today&apos;s Briefing
         </span>
@@ -375,7 +359,7 @@ function BriefingCard({
         <p className="mt-2 text-xs text-slate-500">{pollMessage}</p>
       )}
       {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
-    </div>
+    </Card>
   );
 }
 
@@ -511,7 +495,7 @@ function NextUpCard({
   const hasContent = !prep.pending && !!prep.html;
 
   return (
-    <div className="rounded-2xl border border-amber-500/20 bg-gradient-to-br from-[#1a1410] to-[#0d1526] p-5 shadow-[0_0_24px_rgba(245,158,11,0.06)]">
+    <Card className="border-l-2 border-l-warn p-5">
       <div className="flex items-center gap-2 text-amber-300">
         <Clock className="h-4 w-4" />
         <span className="text-[11px] font-semibold uppercase tracking-wider">
@@ -553,7 +537,7 @@ function NextUpCard({
           Felix will assemble a prep card when the meeting gets closer.
         </p>
       ))}
-    </div>
+    </Card>
   );
 }
 
@@ -849,7 +833,7 @@ export default function HomePage() {
         {/* Input bar */}
         <form
           onSubmit={handleSubmit}
-          className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-[#0d1526] p-2 shadow-[0_0_24px_rgba(0,0,0,0.3)]"
+          className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-[#0d1526] p-2"
         >
           <input
             type="text"

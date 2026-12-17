@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Send, Trash2, RefreshCw, Loader2, Sparkles } from "lucide-react";
+import { Send, Trash2, RefreshCw, Loader2 } from "lucide-react";
 import { useDraft } from "@/hooks/useDraft";
 import { api } from "@/lib/api";
 
@@ -182,11 +182,7 @@ export function DraftPanel({ emailId }: DraftPanelProps) {
                 title="Polish — improve tone, grammar and clarity"
                 className="flex items-center gap-1.5 rounded-md border border-slate-600 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-indigo-500/50 hover:text-indigo-300 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {polishing ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Sparkles className="h-3.5 w-3.5" />
-                )}
+                {polishing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {polishing ? "Polishing…" : "Polish"}
               </button>
             )}

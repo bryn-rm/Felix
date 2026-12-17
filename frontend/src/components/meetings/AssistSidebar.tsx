@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Sparkles, X } from "lucide-react";
+import { X } from "lucide-react";
 import type { AssistAskFn, AssistItem } from "@/lib/types";
 import { AssistCard } from "./AssistCard";
 import { AssistComposer } from "./AssistComposer";
@@ -56,12 +56,9 @@ export function AssistSidebar({
   return (
     <div className="flex h-full min-h-0 flex-col rounded-lg border border-white/[0.04] bg-[#0d1526]/60">
       <div className="flex items-center justify-between border-b border-white/[0.04] p-3">
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-indigo-400" />
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Live assist
-          </p>
-        </div>
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          Live assist
+        </p>
         <button
           onClick={onClose}
           aria-label="Close live assist"

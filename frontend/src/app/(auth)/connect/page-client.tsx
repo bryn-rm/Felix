@@ -48,8 +48,6 @@ export function ConnectPageClient({
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-[#0f172a] px-6 py-12">
-      <div className="pointer-events-none fixed bottom-0 left-1/2 -translate-x-1/2 w-[700px] h-[400px] rounded-full bg-indigo-600/8 blur-3xl" />
-
       <div className="relative z-10 w-full max-w-md">
         <div className="flex items-center gap-3 mb-8">
           <img
@@ -57,7 +55,7 @@ export function ConnectPageClient({
             alt="Felix icon"
             width={36}
             height={36}
-            className="rounded-xl shadow-md shadow-indigo-500/20 flex-shrink-0"
+            className="rounded-xl flex-shrink-0"
           />
           <span className="text-lg font-bold text-[#f1f5f9] tracking-tight">
             Felix
@@ -125,7 +123,7 @@ export function ConnectPageClient({
           <button
             onClick={handleConnect}
             disabled={loading}
-            className="flex items-center justify-center gap-2 w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 disabled:cursor-wait transition-all duration-150 px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:shadow-indigo-500/30 hover:-translate-y-0.5 active:translate-y-0"
+            className="flex items-center justify-center gap-2 w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 disabled:cursor-wait transition-colors duration-150 px-5 py-3.5 text-sm font-semibold text-white"
           >
             {loading ? (
               <>

@@ -7,7 +7,6 @@ import {
   ExternalLink,
   Loader2,
   Mail,
-  Sparkles,
 } from "lucide-react";
 
 import { api } from "@/lib/api";
@@ -171,7 +170,6 @@ export default function JobDetailPage({ params }: PageProps) {
             disabled={draftingFollowUp}
             className="flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50"
           >
-            <Sparkles className="h-4 w-4" />
             {draftingFollowUp ? "Drafting…" : "Draft follow-up"}
           </button>
         </div>

@@ -32,41 +32,41 @@ const STATE: Record<VoiceState, StateConfig> = {
   idle: {
     label: "Talk to Felix",
     buttonClass:
-      "bg-indigo-600 hover:bg-indigo-500 shadow-indigo-500/30 hover:shadow-indigo-400/50",
+      "bg-indigo-600 hover:bg-indigo-500",
     showRipple: false,
     showSpin: false,
   },
   connecting: {
     label: "Connecting…",
-    buttonClass: "bg-indigo-500 animate-pulse shadow-indigo-500/40 cursor-wait",
+    buttonClass: "bg-indigo-500 animate-pulse cursor-wait",
     showRipple: false,
     showSpin: false,
   },
   listening: {
     label: "Listening…",
     buttonClass:
-      "bg-indigo-600 shadow-indigo-500/60 ring-4 ring-indigo-400/40 ring-offset-2 ring-offset-black",
+      "bg-indigo-600 ring-4 ring-indigo-400/40 ring-offset-2 ring-offset-black",
     showRipple: true,
     showSpin: false,
   },
   thinking: {
     label: "Thinking…",
     buttonClass:
-      "bg-violet-600 shadow-violet-500/50 cursor-wait",
+      "bg-violet-600 cursor-wait",
     showRipple: false,
     showSpin: true,
   },
   speaking: {
     label: "Speaking…",
     buttonClass:
-      "bg-indigo-500 animate-pulse shadow-indigo-400/60",
+      "bg-indigo-500 animate-pulse",
     showRipple: false,
     showSpin: false,
   },
   error: {
     label: "Error — tap to retry",
     buttonClass:
-      "bg-red-600 hover:bg-red-500 shadow-red-500/40",
+      "bg-red-600 hover:bg-red-500",
     showRipple: false,
     showSpin: false,
   },
