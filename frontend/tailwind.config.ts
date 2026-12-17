@@ -34,7 +34,10 @@ const config: Config = {
           DEFAULT: role("fg"),
           muted: role("fg-muted"),
         },
-        accent: role("indigo"),
+        accent: {
+          DEFAULT: role("indigo"),
+          light: role("periwinkle"), // accent as text on dark surfaces
+        },
         warn: role("amber"),
         danger: role("danger"),
         success: role("success"),
