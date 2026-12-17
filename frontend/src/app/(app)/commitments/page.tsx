@@ -7,6 +7,7 @@ import { Check, Clock, X } from "lucide-react";
 import { useCommitments, type CommitmentDirection, type CommitmentStatus } from "@/hooks/useCommitments";
 import type { Commitment } from "@/lib/types";
 import { AddToProject } from "@/components/projects/AddToProject";
+import { PageHeader } from "@/components/ui";
 
 const TABS: { label: string; value: CommitmentDirection }[] = [
   { label: "I owe", value: "owed_by_user" },
@@ -128,14 +129,11 @@ function CommitmentsContent() {
   }, [isLoading, commitments]);
 
   return (
-    <div className="flex h-full flex-col gap-4 p-6">
-      <div>
-        <h1 className="text-xl font-semibold text-slate-100">Commitments</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Promises captured from your email — both directions. Felix surfaces these in
-          your morning briefing as deadlines approach.
-        </p>
-      </div>
+    <div className="flex flex-1 flex-col gap-4">
+      <PageHeader
+        title="Commitments"
+        description="Promises captured from your email — both directions. Felix surfaces these in your morning briefing as deadlines approach."
+      />
 
       <label className="text-sm text-slate-400">Status
         <select value={status} onChange={(e) => setStatus(e.target.value as CommitmentStatus)} className="ml-2 rounded border border-slate-600 bg-slate-800 px-2 py-1 text-slate-200">
@@ -205,5 +203,5 @@ function CommitmentsContent() {
 }
 
 export default function CommitmentsPage() {
-  return <Suspense fallback={<p className="p-6 text-slate-400">Loading commitments…</p>}><CommitmentsContent /></Suspense>;
+  return <Suspense fallback={<p className="text-slate-400">Loading commitments…</p>}><CommitmentsContent /></Suspense>;
 }

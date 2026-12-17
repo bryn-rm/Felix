@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft,
   CheckSquare,
   Loader2,
   RefreshCw,
@@ -16,6 +15,7 @@ import { EnhancedNotes } from "@/components/meetings/EnhancedNotes";
 import { STATUS_META, templateLabel } from "@/components/meetings/constants";
 import type { ActionItem, Meeting } from "@/lib/types";
 import { AddToProject } from "@/components/projects/AddToProject";
+import { PageHeader } from "@/components/ui";
 
 interface PageProps {
   params: { id: string };
@@ -62,7 +62,7 @@ export default function MeetingDetailPage({ params }: PageProps) {
 
   if (isLoading) {
     return (
-      <div className="flex h-full items-center justify-center">
+      <div className="flex flex-1 items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-slate-500" />
       </div>
     );
@@ -70,7 +70,7 @@ export default function MeetingDetailPage({ params }: PageProps) {
 
   if (error || !meeting) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-slate-500">
+      <div className="flex flex-1 flex-col items-center justify-center gap-2 text-sm text-slate-500">
         <p>Meeting not found.</p>
         <Link href="/meetings" className="text-indigo-400 hover:underline">
           Back to meetings
@@ -104,46 +104,37 @@ export default function MeetingDetailPage({ params }: PageProps) {
   }
 
   return (
-    <div className="flex h-full flex-col gap-4 overflow-y-auto p-6">
-      {/* Header */}
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <Link
-            href="/meetings"
-            className="mt-0.5 rounded p-1 text-slate-500 hover:bg-slate-700/50 hover:text-slate-200"
-            aria-label="Back to meetings"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Link>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-semibold text-slate-100">
-                {meeting.title || "Untitled meeting"}
-              </h1>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${meta.className}`}
-              >
-                {meta.label}
-              </span>
-            </div>
-            <p className="mt-1 text-xs text-slate-500">
+    <div className="flex flex-col gap-4">
+      <PageHeader
+        back={{ href: "/meetings", label: "Meetings" }}
+        title={meeting.title || "Untitled meeting"}
+        description={
+          <span className="flex flex-wrap items-center gap-2">
+            <span
+              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${meta.className}`}
+            >
+              {meta.label}
+            </span>
+            <span>
               {templateLabel(meeting.template)}
               {whenLabel(meeting) && <> · {whenLabel(meeting)}</>}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-        <AddToProject kind="meeting" sourceId={id} />
-        <button
-          onClick={handleDelete}
-          disabled={deleting}
-          aria-label="Delete meeting"
-          className="shrink-0 rounded p-1.5 text-slate-500 transition-colors hover:bg-slate-700/50 hover:text-red-400 disabled:opacity-50"
-        >
-          <Trash2 className="h-4 w-4" />
-        </button>
-        </div>
-      </div>
+            </span>
+          </span>
+        }
+        actions={
+          <>
+            <AddToProject kind="meeting" sourceId={id} />
+            <button
+              onClick={handleDelete}
+              disabled={deleting}
+              aria-label="Delete meeting"
+              className="shrink-0 rounded p-1.5 text-slate-500 transition-colors hover:bg-slate-700/50 hover:text-red-400 disabled:opacity-50"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </>
+        }
+      />
 
       {/* Processing / error states */}
       {meeting.status === "processing" && (

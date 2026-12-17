@@ -7,6 +7,7 @@ import { EmailList } from "@/components/inbox/EmailList";
 import { api } from "@/lib/api";
 import { useSessionReady } from "@/hooks/useSessionReady";
 import { authAwareRetry } from "@/lib/swr-auth-retry";
+import { PageHeader } from "@/components/ui";
 
 // ---------------------------------------------------------------------------
 // Tab definitions
@@ -92,6 +93,8 @@ export default function InboxPage() {
 
   return (
     <div className="flex h-full flex-col gap-4">
+      <PageHeader title="Inbox" />
+
       {/* Search bar */}
       <div className="relative">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />

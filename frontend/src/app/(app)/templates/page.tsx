@@ -6,6 +6,7 @@ import { Plus, Edit2, Trash2, FileText, Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Template } from "@/lib/types";
 import { TemplateEditor } from "@/components/templates/TemplateEditor";
+import { PageHeader } from "@/components/ui";
 
 // ---------------------------------------------------------------------------
 // Category styles
@@ -113,18 +114,19 @@ export default function TemplatesPage() {
       : undefined;
 
   return (
-    <div className="flex h-full flex-col gap-4 p-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-slate-100">Templates</h1>
-        <button
-          onClick={() => setEditorState("new")}
-          className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
-        >
-          <Plus className="h-4 w-4" />
-          New template
-        </button>
-      </div>
+    <div className="flex flex-1 flex-col gap-4">
+      <PageHeader
+        title="Templates"
+        actions={
+          <button
+            onClick={() => setEditorState("new")}
+            className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
+          >
+            <Plus className="h-4 w-4" />
+            New template
+          </button>
+        }
+      />
 
       {/* Loading */}
       {isLoading && (

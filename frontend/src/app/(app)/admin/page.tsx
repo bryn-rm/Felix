@@ -14,6 +14,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
+import { PageHeader } from "@/components/ui";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -234,14 +235,11 @@ export default function AdminPage() {
     );
 
   return (
-    <div className="space-y-6 pb-12">
-      {/* Header */}
-      <div>
-        <h1 className="text-xl font-bold text-slate-100">Admin Dashboard</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          AI performance, parse errors, prompt versions, and user feedback
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Admin Dashboard"
+        description="AI performance, parse errors, prompt versions, and user feedback"
+      />
 
       {loading ? (
         <div className="flex h-48 items-center justify-center text-sm text-slate-600">

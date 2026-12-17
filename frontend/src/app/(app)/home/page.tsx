@@ -3,8 +3,8 @@
 /**
  * /home — conversational AI-first home page.
  *
- * Layout (single column, max-w-2xl, full viewport):
- *   1. Top status bar      — greeting + quick counts
+ * Layout (single column, AppShell reading frame, full viewport):
+ *   1. Page header         — greeting + quick counts
  *   2. Daily briefing card — premium card with audio playback + states
  *   3. Chat interface      — scrollable messages + pinned input bar
  *
@@ -34,6 +34,7 @@ import { api, ApiError } from "@/lib/api";
 import type { Briefing, MeetingPrep, Settings } from "@/lib/types";
 import { useVoiceContext } from "@/components/felix/VoiceContext";
 import { useNextMeetingPrep } from "@/hooks/useMeetingPrep";
+import { PageHeader } from "@/components/ui";
 
 // ---------------------------------------------------------------------------
 // Types & helpers
@@ -99,7 +100,7 @@ function Shimmer({ className = "" }: { className?: string }) {
 
 function FullPageSkeleton() {
   return (
-    <div className="mx-auto flex h-full w-full max-w-2xl flex-col gap-6 px-4 py-6">
+    <div className="flex h-full flex-col gap-6">
       {/* Status bar */}
       <Shimmer className="h-4 w-3/4" />
 
@@ -571,7 +572,7 @@ function StatusBar({
 }) {
   const greeting = `Good ${timeOfDayGreeting()}${name ? ` ${name}` : ""}`;
 
-  const segments: string[] = [greeting];
+  const segments: string[] = [];
   if (counts && counts.action_required > 0) {
     segments.push(
       `${counts.action_required} priority email${counts.action_required === 1 ? "" : "s"}`,
@@ -589,9 +590,7 @@ function StatusBar({
   }
 
   return (
-    <p className="text-sm text-slate-400">
-      {segments.join(" · ")}
-    </p>
+    <PageHeader title={greeting} description={segments.join(" · ") || undefined} />
   );
 }
 
@@ -784,8 +783,8 @@ export default function HomePage() {
     micActiveRef.current && voice.state === "listening";
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-2xl flex-col px-4 py-6">
-      {/* Section A — status bar */}
+    <div className="flex h-full flex-col">
+      {/* Section A — page header */}
       <StatusBar
         name={displayName}
         counts={counts}

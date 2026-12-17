@@ -10,6 +10,7 @@ const twMerge = extendTailwindMerge({
       rounded: [{ rounded: ["element", "container"] }],
       duration: [{ duration: ["state", "enter"] }],
       ease: [{ ease: ["standard"] }],
+      "max-w": [{ "max-w": ["reading", "list"] }],
     },
   },
 });

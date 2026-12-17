@@ -16,6 +16,7 @@ import { api } from "@/lib/api";
 import { isOverdue } from "@/lib/follow-ups";
 import { useEmails } from "@/hooks/useEmails";
 import type { CalendarEvent, Briefing, FollowUp } from "@/lib/types";
+import { PageHeader } from "@/components/ui";
 
 // ---------------------------------------------------------------------------
 // Shared helpers
@@ -461,7 +462,9 @@ function FollowUpAlertsWidget() {
 
 export default function DashboardPage() {
   return (
-    <div className="flex flex-col gap-5 pb-6">
+    <div className="flex flex-col gap-5">
+      <PageHeader title="Dashboard" />
+
       {/* Morning briefing — full width, only shows when data exists */}
       <MorningBriefingCard />
 

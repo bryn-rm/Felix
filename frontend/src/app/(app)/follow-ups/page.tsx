@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useFollowUps, type FollowUpFilter } from "@/hooks/useFollowUps";
 import { FollowUpCard } from "@/components/follow-ups/FollowUpCard";
+import { PageHeader } from "@/components/ui";
 
 const TABS: { label: string; value: FollowUpFilter }[] = [
   { label: "All", value: "all" },
@@ -16,9 +17,8 @@ export default function FollowUpsPage() {
   const { followUps, counts, isLoading, error, mutate } = useFollowUps(filter);
 
   return (
-    <div className="flex h-full flex-col gap-4 p-6">
-      {/* Header */}
-      <h1 className="text-xl font-semibold text-slate-100">Follow-ups</h1>
+    <div className="flex flex-1 flex-col gap-4">
+      <PageHeader title="Follow-ups" />
 
       {/* Filter tabs */}
       <div className="flex w-fit gap-1 rounded-lg border border-slate-700 bg-slate-800/40 p-1">

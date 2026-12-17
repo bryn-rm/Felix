@@ -8,6 +8,7 @@ import { SourcePicker, sourceLabels } from "@/components/projects/SourcePicker";
 import { ProjectActivityList } from "@/components/projects/ProjectActivity";
 import { ThreadPreview } from "@/components/projects/ThreadPreview";
 import { projectButton } from "@/components/projects/ProjectDialog";
+import { PageHeader } from "@/components/ui";
 import { ProjectKnowledgePanel } from "@/components/projects/ProjectKnowledge";
 import { ProjectSuggestionsPanel } from "@/components/projects/ProjectSuggestions";
 import { ProjectUpdatePanel } from "@/components/projects/ProjectUpdate";
@@ -31,8 +32,8 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
     setTargetRecordId(recordId ?? null);
   }
 
-  if (isLoading) return <p role="status" className="p-6 text-slate-400">Loading project…</p>;
-  if (error || !data) return <div className="space-y-3 p-6 text-slate-300"><p role="alert">Project unavailable. It may not exist or you may not have access.</p><button onClick={() => void mutate()} className={projectButton}>Retry</button><Link href="/projects" className="ml-3 text-indigo-400">Back to projects</Link></div>;
+  if (isLoading) return <p role="status" className="text-slate-400">Loading project…</p>;
+  if (error || !data) return <div className="space-y-3 text-slate-300"><p role="alert">Project unavailable. It may not exist or you may not have access.</p><button onClick={() => void mutate()} className={projectButton}>Retry</button><Link href="/projects" className="ml-3 text-indigo-400">Back to projects</Link></div>;
   const { project, sources } = data;
   async function remove(source: ProjectSource) {
     setBusy(source.id); setFailure("");
@@ -40,11 +41,9 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
     catch (e) { setFailure(e instanceof Error ? e.message : "Could not remove source."); }
     finally { setBusy(null); }
   }
-  return <div className="mx-auto max-w-5xl space-y-5 p-4 md:p-6">
-    <Link href="/projects" className="text-sm text-indigo-400">← Projects</Link>
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div><h1 className="break-words text-xl font-semibold text-slate-100">{project.name}</h1><p className="mt-1 text-xs capitalize text-slate-400">{project.status}</p></div>
-      <div className="flex flex-wrap gap-2">
+  return <div className="space-y-5">
+    <PageHeader back={{ href: "/projects", label: "Projects" }} title={project.name}
+      description={<span className="capitalize">{project.status}</span>} actions={<>
         <button onClick={() => setEditing(true)} className={projectButton}>Edit project</button>
         <button disabled={busy !== null} className="rounded border border-slate-600 px-3 py-2 text-sm text-slate-300 disabled:opacity-50" onClick={async () => {
           setBusy("status"); setFailure("");
@@ -52,8 +51,7 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
           catch (e) { setFailure(e instanceof Error ? e.message : "Could not update project."); }
           finally { setBusy(null); }
         }}>{project.status === "active" ? "Archive project" : "Reopen project"}</button>
-      </div>
-    </div>
+      </>} />
     {failure && <p role="alert" className="text-sm text-red-400">{failure}</p>}
     <div role="tablist" aria-label="Project sections" className="flex flex-wrap gap-2 border-b border-slate-700">
       {["Overview", "Ask", "Scope", "Decisions", "Approvals", "Milestones", "Sources", "Activity"].map((value) => <button key={value} role="tab" aria-selected={tab === value} aria-controls="project-panel" id={`tab-${value}`} onClick={() => setTab(value)} className={`px-3 py-2 text-sm ${tab === value ? "border-b-2 border-indigo-400 text-white" : "text-slate-400"}`}>{value}</button>)}

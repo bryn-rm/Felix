@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import type { Briefing, Settings } from "@/lib/types";
+import { PageHeader } from "@/components/ui";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -296,16 +297,8 @@ export default function BriefingPage() {
   const briefingTime = settings?.briefing_time ?? "your scheduled time";
 
   return (
-    <div className="flex h-full flex-col gap-6 overflow-y-auto p-6 pb-12">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <BookOpen className="h-5 w-5 text-indigo-400" />
-          <h1 className="text-xl font-semibold text-slate-100">
-            Morning Briefing
-          </h1>
-        </div>
-      </div>
+    <div className="flex flex-1 flex-col gap-6">
+      <PageHeader title="Morning Briefing" />
 
       {/* ---- Today's briefing card ---- */}
       {loadingToday && (

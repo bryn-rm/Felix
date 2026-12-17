@@ -22,6 +22,7 @@ import { supabase } from "@/lib/supabase";
 import { clearAllSWR } from "@/components/auth/AuthSync";
 import { GoogleReconnectButton } from "@/components/auth/GoogleReconnectButton";
 import { useGoogleDisconnected } from "@/lib/google-connection-status";
+import { PageHeader } from "@/components/ui";
 import type {
   Settings,
   MeetingPrepMode,
@@ -713,7 +714,7 @@ export default function SettingsPage() {
 
   if (isLoading) {
     return (
-      <div className="p-6 space-y-6">
+      <div className="space-y-6">
         {[1, 2, 3].map((i) => (
           <div
             key={i}
@@ -733,8 +734,8 @@ export default function SettingsPage() {
         ))}
       </div>
 
-      <div className="mx-auto max-w-2xl space-y-8 p-6 pb-16">
-        <h1 className="text-xl font-semibold text-slate-100">Settings</h1>
+      <div className="space-y-8">
+        <PageHeader title="Settings" />
 
         {/* ================================================================
             Section 1 — Profile

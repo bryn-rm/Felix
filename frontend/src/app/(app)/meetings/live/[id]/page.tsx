@@ -149,7 +149,7 @@ export default function LiveMeetingPage({ params }: PageProps) {
   const connecting = status === "requesting" || status === "connecting";
 
   return (
-    <div className="flex h-full flex-col gap-4 p-6">
+    <div className="flex h-full flex-col gap-4">
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">

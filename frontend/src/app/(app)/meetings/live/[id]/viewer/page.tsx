@@ -157,7 +157,7 @@ export default function LiveAssistViewerPage({ params }: PageProps) {
   );
 
   return (
-    <div className="flex h-full flex-col gap-3 p-3 sm:gap-4 sm:p-6">
+    <div className="flex h-full flex-col gap-3 sm:gap-4">
       <div className="flex items-start gap-2">
         <Link
           href="/meetings"

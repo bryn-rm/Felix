@@ -5,7 +5,6 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import useSWR from "swr";
 import {
-  ArrowLeft,
   Star,
   Mail,
   Tag,
@@ -19,6 +18,7 @@ import {
   RelationshipChart,
   generateSentimentHistory,
 } from "@/components/contacts/RelationshipChart";
+import { PageHeader } from "@/components/ui";
 
 // ---------------------------------------------------------------------------
 // Extended type — API may return more fields than the base Contact
@@ -248,7 +248,7 @@ export default function ContactProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="p-6 space-y-4">
+      <div className="space-y-4">
         <div className="h-8 w-32 animate-pulse rounded-lg bg-slate-700" />
         <div className="h-28 animate-pulse rounded-xl border border-slate-700/50 bg-slate-800/40" />
         <div className="grid grid-cols-3 gap-3">
@@ -265,7 +265,7 @@ export default function ContactProfilePage() {
 
   if (error || !contact) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-slate-400">
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 text-slate-400">
         <p>Contact not found.</p>
         <button
           onClick={() => router.push("/contacts")}
@@ -286,55 +286,45 @@ export default function ContactProfilePage() {
   const recentMeetings = (data?.recent_meetings ?? []).slice(0, 3);
 
   return (
-    <div className="flex h-full flex-col gap-5 overflow-y-auto p-6 pb-12">
-      {/* Back nav */}
-      <button
-        onClick={() => router.push("/contacts")}
-        className="flex w-fit items-center gap-1.5 text-sm text-slate-400 transition-colors hover:text-slate-200"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Contacts
-      </button>
-
-      {/* ---- Header ---- */}
-      <div className="flex items-start gap-4">
-        <div
-          className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-xl font-bold text-white ${bg}`}
-        >
-          {init}
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h1 className="truncate text-xl font-bold text-slate-100">
-              {contact.name ?? email}
-            </h1>
-            <button
-              onClick={toggleVip}
-              disabled={vipPending}
-              title={effectiveVip ? "Remove VIP" : "Mark as VIP"}
-              className="shrink-0 transition-opacity disabled:opacity-50"
-            >
-              <Star
-                className={`h-5 w-5 ${
-                  effectiveVip
-                    ? "fill-amber-400 text-amber-400"
-                    : "text-slate-600 hover:text-amber-400"
-                }`}
-              />
-            </button>
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        back={{ href: "/contacts", label: "Contacts" }}
+        leading={
+          <div
+            className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-xl font-bold text-white ${bg}`}
+          >
+            {init}
           </div>
-          {contact.name && (
-            <p className="text-sm text-slate-400">{email}</p>
-          )}
-          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-sm text-slate-400">
-            {contact.company && <span>{contact.company}</span>}
-            {contact.role && (
-              <span className="text-slate-500">· {contact.role}</span>
-            )}
-          </div>
-        </div>
-      </div>
+        }
+        title={contact.name ?? email}
+        description={
+          <>
+            {contact.name && <p>{email}</p>}
+            <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
+              {contact.company && <span>{contact.company}</span>}
+              {contact.role && (
+                <span className="text-slate-500">· {contact.role}</span>
+              )}
+            </div>
+          </>
+        }
+        actions={
+          <button
+            onClick={toggleVip}
+            disabled={vipPending}
+            title={effectiveVip ? "Remove VIP" : "Mark as VIP"}
+            className="shrink-0 transition-opacity disabled:opacity-50"
+          >
+            <Star
+              className={`h-5 w-5 ${
+                effectiveVip
+                  ? "fill-amber-400 text-amber-400"
+                  : "text-slate-600 hover:text-amber-400"
+              }`}
+            />
+          </button>
+        }
+      />
 
       {/* ---- Relationship overview ---- */}
       <div className="rounded-xl border border-slate-700/50 bg-slate-800/40 p-4 space-y-4">

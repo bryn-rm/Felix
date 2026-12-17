@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
   Building2,
   ExternalLink,
   Loader2,
@@ -16,6 +15,7 @@ import { useJob } from "@/hooks/useJobs";
 import { JobTimeline } from "@/components/jobs/JobTimeline";
 import { ALL_STATUSES } from "@/components/jobs/constants";
 import type { JobStatus } from "@/lib/types";
+import { PageHeader } from "@/components/ui";
 
 interface PageProps {
   params: { id: string };
@@ -37,7 +37,7 @@ export default function JobDetailPage({ params }: PageProps) {
 
   if (isLoading) {
     return (
-      <div className="flex h-full items-center justify-center">
+      <div className="flex flex-1 items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-slate-500" />
       </div>
     );
@@ -45,7 +45,7 @@ export default function JobDetailPage({ params }: PageProps) {
 
   if (error || !job) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-slate-500">
+      <div className="flex flex-1 flex-col items-center justify-center gap-2 text-sm text-slate-500">
         <p>Job not found.</p>
         <Link href="/jobs" className="text-indigo-400 hover:underline">
           Back to board
@@ -107,25 +107,21 @@ export default function JobDetailPage({ params }: PageProps) {
     "rounded-md border border-slate-600 bg-slate-800/60 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none";
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-3xl flex-col gap-5 overflow-y-auto p-6">
-      <Link
-        href="/jobs"
-        className="flex w-fit items-center gap-1 text-sm text-slate-400 hover:text-slate-200"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Board
-      </Link>
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        back={{ href: "/jobs", label: "Jobs" }}
+        title={job.role_title}
+        description={
+          <span className="flex items-center gap-1.5">
+            <Building2 className="h-4 w-4" />
+            {job.company}
+            {job.location ? ` · ${job.location}` : ""}
+          </span>
+        }
+      />
 
-      {/* Header */}
       <div className="rounded-lg border border-slate-700/50 bg-slate-800/40 p-4">
-        <h1 className="text-lg font-semibold text-slate-100">{job.role_title}</h1>
-        <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-400">
-          <Building2 className="h-4 w-4" />
-          {job.company}
-          {job.location ? ` · ${job.location}` : ""}
-        </p>
-
-        <div className="mt-3 flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <label className="text-xs text-slate-500">Stage</label>
           <select
             className={input}

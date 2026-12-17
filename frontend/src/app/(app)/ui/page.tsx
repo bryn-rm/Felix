@@ -31,7 +31,7 @@ export default function UiShowcasePage() {
   if (process.env.NODE_ENV === "production") notFound();
 
   return (
-    <div className="mx-auto max-w-4xl space-y-10 p-6">
+    <div className="space-y-10">
       <PageHeader
         title="UI components"
         description="Every variant in components/ui. Development builds only."

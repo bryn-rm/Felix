@@ -6,6 +6,7 @@ import useSWR from "swr";
 import { Search, Star } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Contact } from "@/lib/types";
+import { PageHeader } from "@/components/ui";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -161,16 +162,11 @@ export default function ContactsPage() {
   }, [data, search, sort]);
 
   return (
-    <div className="flex h-full flex-col gap-4 p-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-slate-100">Contacts</h1>
-        {data && (
-          <span className="text-sm text-slate-500">
-            {data.count} contact{data.count !== 1 ? "s" : ""}
-          </span>
-        )}
-      </div>
+    <div className="flex flex-1 flex-col gap-4">
+      <PageHeader
+        title="Contacts"
+        description={data && `${data.count} contact${data.count !== 1 ? "s" : ""}`}
+      />
 
       {/* Search + sort toolbar */}
       <div className="flex gap-3">

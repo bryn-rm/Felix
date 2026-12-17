@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useProjects, useProjectActions, type Project } from "@/hooks/useProjects";
 import { ProjectForm } from "@/components/projects/ProjectForm";
 import { projectButton } from "@/components/projects/ProjectDialog";
+import { PageHeader } from "@/components/ui";
 
 export default function ProjectsPage() {
   const [status, setStatus] = useState<Project["status"]>("active");
@@ -14,11 +15,9 @@ export default function ProjectsPage() {
   const { data, isLoading, error, mutate } = useProjects(status, offset);
   const { create } = useProjectActions();
   const router = useRouter();
-  return <div className="mx-auto max-w-5xl space-y-5 p-4 md:p-6">
-    <div className="flex items-start justify-between gap-3">
-      <div><h1 className="text-xl font-semibold text-slate-100">Projects</h1><p className="mt-1 text-sm text-slate-400">Keep related conversations, meetings, and commitments together.</p></div>
-      <button className={`${projectButton} shrink-0`} onClick={() => setCreating(true)}>Create project</button>
-    </div>
+  return <div className="space-y-5">
+    <PageHeader title="Projects" description="Keep related conversations, meetings, and commitments together."
+      actions={<button className={`${projectButton} shrink-0`} onClick={() => setCreating(true)}>Create project</button>} />
     <div className="flex gap-2" aria-label="Project status">
       {(["active", "archived"] as const).map((value) => <button key={value} aria-pressed={status === value}
         onClick={() => { setStatus(value); setOffset(0); }} className={`rounded px-3 py-2 text-sm capitalize ${status === value ? "bg-slate-700 text-white" : "text-slate-400"}`}>{value}</button>)}

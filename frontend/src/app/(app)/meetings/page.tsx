@@ -9,6 +9,7 @@ import { api } from "@/lib/api";
 import { useMeetings } from "@/hooks/useMeetings";
 import { MeetingList } from "@/components/meetings/MeetingList";
 import { StartCaptureModal } from "@/components/meetings/StartCaptureModal";
+import { PageHeader } from "@/components/ui";
 import type { Settings as UserSettings, StartMeetingInput } from "@/lib/types";
 
 export default function MeetingsPage() {
@@ -32,35 +33,35 @@ export default function MeetingsPage() {
   }
 
   return (
-    <div className="flex h-full flex-col gap-4 p-6">
-      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-100">Meetings</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {assistEnabled
-              ? "Record an online call, or open the assistant on its own for manual notes and questions."
-              : "Record an online call and Felix writes up the summary."}
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap justify-end gap-2">
-          {assistEnabled && (
+    <div className="flex flex-1 flex-col gap-4">
+      <PageHeader
+        title="Meetings"
+        description={
+          assistEnabled
+            ? "Record an online call, or open the assistant on its own for manual notes and questions."
+            : "Record an online call and Felix writes up the summary."
+        }
+        actions={
+          <>
+            {assistEnabled && (
+              <button
+                onClick={() => setStartMode("manual")}
+                className="flex items-center gap-2 rounded-lg border border-slate-600 px-4 py-2 text-sm font-medium text-slate-200 transition-colors hover:border-indigo-500 hover:text-indigo-200"
+              >
+                <Sparkles className="h-4 w-4" />
+                Open assistant
+              </button>
+            )}
             <button
-              onClick={() => setStartMode("manual")}
-              className="flex items-center gap-2 rounded-lg border border-slate-600 px-4 py-2 text-sm font-medium text-slate-200 transition-colors hover:border-indigo-500 hover:text-indigo-200"
+              onClick={() => setStartMode("capture")}
+              className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
             >
-              <Sparkles className="h-4 w-4" />
-              Open assistant
+              <Radio className="h-4 w-4" />
+              Start capture
             </button>
-          )}
-          <button
-            onClick={() => setStartMode("capture")}
-            className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
-          >
-            <Radio className="h-4 w-4" />
-            Start capture
-          </button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {isLoading && (
         <div className="space-y-3">

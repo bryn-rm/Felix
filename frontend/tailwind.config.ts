@@ -42,6 +42,10 @@ const config: Config = {
         danger: role("danger"),
         success: role("success"),
       },
+      maxWidth: {
+        reading: "720px", // AppShell content widths
+        list: "1040px",
+      },
       borderRadius: {
         element: "8px", // controls
         container: "12px", // cards and panels; pills and avatars use rounded-full

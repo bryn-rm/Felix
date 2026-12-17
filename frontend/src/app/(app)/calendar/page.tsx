@@ -6,6 +6,7 @@ import { useCalendar } from "@/hooks/useCalendar";
 import { WeekGrid } from "@/components/calendar/WeekGrid";
 import { api } from "@/lib/api";
 import type { CalendarEvent } from "@/lib/types";
+import { PageHeader } from "@/components/ui";
 
 // ---------------------------------------------------------------------------
 // Date helpers
@@ -274,48 +275,47 @@ export default function CalendarPage() {
     getMonday(new Date()).toISOString().slice(0, 10);
 
   return (
-    <div className="flex h-full flex-col gap-4 p-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setWeekStart((d) => addDays(d, -7))}
-            aria-label="Previous week"
-            className="rounded-lg border border-slate-600 bg-slate-800 p-1.5 text-slate-400 transition-colors hover:text-slate-100"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-
-          <h1 className="w-56 text-center text-sm font-semibold text-slate-100">
-            {formatWeekRange(weekStart)}
-          </h1>
-
-          <button
-            onClick={() => setWeekStart((d) => addDays(d, 7))}
-            aria-label="Next week"
-            className="rounded-lg border border-slate-600 bg-slate-800 p-1.5 text-slate-400 transition-colors hover:text-slate-100"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-
-          {!isCurrentWeek && (
+    <div className="flex h-full flex-col gap-4">
+      <PageHeader
+        title="Calendar"
+        description={formatWeekRange(weekStart)}
+        actions={
+          <>
             <button
-              onClick={() => setWeekStart(getMonday(new Date()))}
-              className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:text-slate-100"
+              onClick={() => setWeekStart((d) => addDays(d, -7))}
+              aria-label="Previous week"
+              className="rounded-lg border border-slate-600 bg-slate-800 p-1.5 text-slate-400 transition-colors hover:text-slate-100"
             >
-              Today
+              <ChevronLeft className="h-4 w-4" />
             </button>
-          )}
-        </div>
 
-        <button
-          onClick={() => setShowFreeSlot(true)}
-          className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
-        >
-          <Search className="h-4 w-4" />
-          Find free slot
-        </button>
-      </div>
+            <button
+              onClick={() => setWeekStart((d) => addDays(d, 7))}
+              aria-label="Next week"
+              className="rounded-lg border border-slate-600 bg-slate-800 p-1.5 text-slate-400 transition-colors hover:text-slate-100"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+
+            {!isCurrentWeek && (
+              <button
+                onClick={() => setWeekStart(getMonday(new Date()))}
+                className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:text-slate-100"
+              >
+                Today
+              </button>
+            )}
+
+            <button
+              onClick={() => setShowFreeSlot(true)}
+              className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
+            >
+              <Search className="h-4 w-4" />
+              Find free slot
+            </button>
+          </>
+        }
+      />
 
       {/* Error */}
       {error && (

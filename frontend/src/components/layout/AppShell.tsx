@@ -20,6 +20,7 @@ import {
 import useSWR from "swr";
 import { api } from "@/lib/api";
 import type { Settings as UserSettings } from "@/lib/types";
+import { cn } from "@/lib/cn";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { GoogleDisconnectedBanner } from "@/components/layout/GoogleDisconnectedBanner";
 import { VoiceProvider, useVoiceContext } from "@/components/felix/VoiceContext";
@@ -60,6 +61,27 @@ const MOBILE_NAV = [
   { href: "/templates", icon: FileText, label: "Templates" },
   { href: "/settings", icon: Settings, label: "Settings" },
 ];
+
+// The page frame AppShell puts around every route. Pages never set their own
+// outer width or padding. `fill` gives the page a fixed height for layouts that
+// scroll internally (chat, split panes, the calendar grid, the live meeting).
+type PageFrame = { width: "reading" | "list" | "full"; fill?: boolean };
+
+const PAGE_FRAMES: Array<[RegExp, PageFrame]> = [
+  [/^\/home$/, { width: "reading", fill: true }],
+  [/^\/inbox(\/|$)/, { width: "list", fill: true }],
+  [/^\/calendar$/, { width: "full", fill: true }],
+  [/^\/meetings\/live\//, { width: "full", fill: true }],
+  [/^\/jobs$/, { width: "full", fill: true }],
+  [/^\/(briefing|settings)$/, { width: "reading" }],
+  [/^\/(meetings|jobs)\/[^/]+$/, { width: "reading" }],
+];
+
+const FRAME_WIDTHS = { reading: "max-w-reading", list: "max-w-list", full: "" } as const;
+
+export function getPageFrame(pathname: string): PageFrame {
+  return PAGE_FRAMES.find(([pattern]) => pattern.test(pathname))?.[1] ?? { width: "list" };
+}
 
 function getPageTitle(pathname: string): string {
   for (const [prefix, title] of Object.entries(PAGE_TITLES)) {
@@ -104,6 +126,7 @@ function ShellInner({ userEmail, displayName, children }: AppShellProps) {
   ];
 
   const title = getPageTitle(pathname);
+  const frame = getPageFrame(pathname);
   const avatarText = initials(displayName, userEmail);
 
   return (
@@ -115,7 +138,7 @@ function ShellInner({ userEmail, displayName, children }: AppShellProps) {
       <div className="flex flex-1 flex-col overflow-hidden">
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.04] bg-felix-deep px-4">
           <div className="flex items-center gap-3">
-            <h1 className="text-base font-semibold text-slate-100">{title}</h1>
+            <p className="text-base font-semibold text-slate-100">{title}</p>
           </div>
 
           <div className="flex items-center gap-3">
@@ -138,7 +161,17 @@ function ShellInner({ userEmail, displayName, children }: AppShellProps) {
         <GoogleDisconnectedBanner />
 
         {/* Page content — extra bottom padding on mobile so the bottom nav doesn't overlap */}
-        <main className="flex-1 overflow-y-auto pb-20 md:pb-0">{children}</main>
+        <main className="flex-1 overflow-y-auto pb-20 md:pb-0">
+          <div
+            className={cn(
+              "mx-auto flex w-full flex-col p-4 md:p-6",
+              FRAME_WIDTHS[frame.width],
+              frame.fill ? "h-full" : "min-h-full",
+            )}
+          >
+            {children}
+          </div>
+        </main>
       </div>
 
       {/* Mobile bottom nav bar — icons only, scrolls horizontally if cramped */}

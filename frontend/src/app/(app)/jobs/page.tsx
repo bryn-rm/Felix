@@ -7,6 +7,7 @@ import { useJobs } from "@/hooks/useJobs";
 import { JobBoard } from "@/components/jobs/JobBoard";
 import { AddJobModal } from "@/components/jobs/AddJobModal";
 import { SuggestionBanner } from "@/components/jobs/SuggestionBanner";
+import { PageHeader } from "@/components/ui";
 
 export default function JobsPage() {
   const { board, isLoading, error, suggestions, addJob, moveJob, resolveSuggestion } =
@@ -14,23 +15,20 @@ export default function JobsPage() {
   const [showAdd, setShowAdd] = useState(false);
 
   return (
-    <div className="flex h-full flex-col gap-4 p-6">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-100">Jobs</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Your application pipeline. Felix tracks progress from your email — drag a
-            card to move it, or add one manually.
-          </p>
-        </div>
-        <button
-          onClick={() => setShowAdd(true)}
-          className="flex shrink-0 items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
-        >
-          <Plus className="h-4 w-4" />
-          Add job
-        </button>
-      </div>
+    <div className="flex h-full flex-col gap-4">
+      <PageHeader
+        title="Jobs"
+        description="Your application pipeline. Felix tracks progress from your email — drag a card to move it, or add one manually."
+        actions={
+          <button
+            onClick={() => setShowAdd(true)}
+            className="flex shrink-0 items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
+          >
+            <Plus className="h-4 w-4" />
+            Add job
+          </button>
+        }
+      />
 
       <SuggestionBanner suggestions={suggestions} onResolve={resolveSuggestion} />
 
