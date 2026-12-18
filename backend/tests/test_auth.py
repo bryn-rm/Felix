@@ -1,13 +1,16 @@
 """Unit tests for JWT validation and Google OAuth/credential handling."""
+import time
 from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 from urllib.parse import parse_qs, urlsplit
 
+import jwt as pyjwt
 import pytest
 from fastapi import HTTPException
 from google.auth.exceptions import RefreshError, TransportError
 
 from app.api import auth as auth_api
+from app.config import settings
 from app.middleware.auth import get_current_user, get_google_credentials
 
 
@@ -23,26 +26,39 @@ async def test_missing_token_returns_401():
     assert exc.value.status_code == 401
 
 
-async def test_expired_token_returns_401(mock_supabase_user):
-    """Supabase auth.get_user raises (e.g. token expired) → 401."""
-    with patch("app.middleware.auth._get_supabase") as mock_sb:
-        mock_sb.return_value.auth.get_user.side_effect = Exception("Token has expired")
-        with pytest.raises(HTTPException) as exc:
-            await get_current_user(authorization="Bearer expired-token-abc")
+def _hs256_token(*, exp_delta=3600):
+    return pyjwt.encode(
+        {
+            "sub": "test-user-id-123",
+            "email": "test@example.com",
+            "aud": "authenticated",
+            "iss": f"{settings.SUPABASE_URL}/auth/v1",
+            "exp": int(time.time()) + exp_delta,
+        },
+        settings.SUPABASE_JWT_SECRET,
+        algorithm="HS256",
+    )
+
+
+async def test_expired_token_returns_401():
+    with pytest.raises(HTTPException) as exc:
+        await get_current_user(authorization=f"Bearer {_hs256_token(exp_delta=-10)}")
+    assert exc.value.status_code == 401
+    assert exc.value.detail == "Token expired"
+
+
+async def test_unverifiable_token_returns_401():
+    with pytest.raises(HTTPException) as exc:
+        await get_current_user(authorization="Bearer not-a-real-jwt")
     assert exc.value.status_code == 401
 
 
-async def test_valid_token_returns_user(mock_supabase_user):
-    """Valid token → dict with id and email from Supabase user."""
-    result = MagicMock()
-    result.user = mock_supabase_user
+async def test_valid_token_returns_user():
+    """Valid token → dict with id and email from the verified claims."""
+    user = await get_current_user(authorization=f"Bearer {_hs256_token()}")
 
-    with patch("app.middleware.auth._get_supabase") as mock_sb:
-        mock_sb.return_value.auth.get_user.return_value = result
-        user = await get_current_user(authorization="Bearer valid-token-abc")
-
-    assert user["id"] == mock_supabase_user.id
-    assert user["email"] == mock_supabase_user.email
+    assert user["id"] == "test-user-id-123"
+    assert user["email"] == "test@example.com"
 
 
 # ---------------------------------------------------------------------------

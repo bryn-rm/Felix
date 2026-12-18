@@ -21,22 +21,18 @@ def _get_user_id_from_request(request: Request) -> str:
 
     SlowAPI calls this key function when evaluating the decorator, which is
     before Depends(get_current_user) populates request.state. We verify the
-    JWT signature locally to extract a trusted subject claim for the rate-limit
-    key. If verification fails (secret not configured, bad signature), we fall
-    back to IP address so an attacker cannot forge a token to burn another
-    user's rate-limit budget.
+    JWT locally to extract a trusted subject claim for the rate-limit key. This
+    is sync, so it uses only already-cached signing keys; if verification fails
+    (bad signature, expired, key not cached yet), we fall back to IP address so
+    an attacker cannot forge a token to burn another user's rate-limit budget.
     """
-    from app.middleware.auth import _verify_jwt_locally
+    from app.middleware.supabase_jwt import verify_access_token_cached
 
     auth_header = request.headers.get("authorization", "")
     token = auth_header.removeprefix("Bearer ").strip()
     if token:
         try:
-            payload = _verify_jwt_locally(token)
-            if payload:
-                sub = payload.get("sub")
-                if sub:
-                    return sub
+            return verify_access_token_cached(token)["sub"]
         except Exception:
             pass
     return get_remote_address(request)

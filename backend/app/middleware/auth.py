@@ -18,38 +18,21 @@ import logging
 import time
 from datetime import datetime, timezone
 
-import jwt as pyjwt
 from cryptography.fernet import Fernet
 from fastapi import Depends, Header, HTTPException
 from google.auth.exceptions import RefreshError
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
-from supabase import Client, create_client
 
 from app import db
 from app.config import settings
+from app.middleware.supabase_jwt import (
+    ExpiredTokenError,
+    InvalidTokenError,
+    verify_access_token,
+)
 
 logger = logging.getLogger(__name__)
-
-# ---------------------------------------------------------------------------
-# Supabase client — service key only used here for JWT validation
-# ---------------------------------------------------------------------------
-
-_supabase: Client | None = None
-
-
-def _get_supabase() -> Client:
-    global _supabase
-    if _supabase is None:
-        _supabase = create_client(settings.SUPABASE_URL, settings.SUPABASE_SERVICE_KEY)
-    return _supabase
-
-
-# Public alias so other modules (e.g. voice.py) don't have to import a private name.
-def get_supabase_client() -> Client:
-    """Return the shared Supabase service-key client (singleton)."""
-    return _get_supabase()
-
 
 # ---------------------------------------------------------------------------
 # Token encryption helpers
@@ -93,37 +76,14 @@ def _cache_cleanup() -> None:
         del _jwt_cache[k]
 
 
-def _verify_jwt_locally(token: str) -> dict | None:
-    """Verify a Supabase JWT using the shared secret.
-
-    Returns the decoded payload on success, or None if the secret is not
-    configured or the token fails verification.
-    """
-    secret = settings.SUPABASE_JWT_SECRET
-    if not secret:
-        return None
-    try:
-        payload = pyjwt.decode(
-            token,
-            secret,
-            algorithms=["HS256"],
-            audience="authenticated",
-        )
-        return payload
-    except pyjwt.ExpiredSignatureError:
-        raise HTTPException(status_code=401, detail="Token expired")
-    except pyjwt.InvalidTokenError:
-        return None  # fall through to network validation
-
-
 async def get_current_user(authorization: str = Header(...)) -> dict:
     """
     Validate the Supabase JWT sent as `Authorization: Bearer <token>`.
 
-    Tries local signature verification first (fast, no network). Falls back to
-    a Supabase network call if the JWT secret is not configured or if local
-    verification fails for a non-expiry reason. Results are cached for 60s
-    keyed on a hash of the token.
+    Verification is local (see ``app.middleware.supabase_jwt``): ES256 against
+    the project's JWKS, or HS256 when SUPABASE_JWT_SECRET is configured. Results
+    are cached for up to 60s, never past the token's own expiry, keyed on a hash
+    of the token.
 
     Returns the authenticated user dict on success.
     Raises HTTP 401 on any failure.
@@ -141,38 +101,22 @@ async def get_current_user(authorization: str = Header(...)) -> dict:
     if cached:
         return cached[0].copy()
 
-    # Try local verification
-    payload = _verify_jwt_locally(token)
-    if payload and payload.get("sub"):
-        user = {
-            "id": payload["sub"],
-            "email": payload.get("email", ""),
-            "metadata": payload.get("user_metadata", {}),
-        }
-        _jwt_cache[token_hash] = (user, time.monotonic() + _JWT_CACHE_TTL)
-        return user
-
-    # Fall back to Supabase network call
     try:
-        result = await asyncio.wait_for(
-            asyncio.to_thread(_get_supabase().auth.get_user, token),
-            timeout=5.0,
-        )
-        if not result or not result.user:
-            raise HTTPException(status_code=401, detail="Invalid token")
-        user = {
-            "id": result.user.id,
-            "email": result.user.email,
-            "metadata": result.user.user_metadata or {},
-        }
-        _jwt_cache[token_hash] = (user, time.monotonic() + _JWT_CACHE_TTL)
-        return user
-    except HTTPException:
-        raise
-    except asyncio.TimeoutError:
+        payload = await verify_access_token(token)
+    except ExpiredTokenError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except InvalidTokenError:
         raise HTTPException(status_code=401, detail="Unauthorized")
-    except Exception:
-        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    user = {
+        "id": payload["sub"],
+        "email": payload.get("email", ""),
+        "metadata": payload.get("user_metadata", {}),
+    }
+    cache_ttl = min(_JWT_CACHE_TTL, payload["exp"] - time.time())
+    if cache_ttl > 0:
+        _jwt_cache[token_hash] = (user, time.monotonic() + cache_ttl)
+    return user
 
 
 # ---------------------------------------------------------------------------

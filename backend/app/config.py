@@ -55,7 +55,7 @@ class Settings(BaseSettings):
     # Supabase
     SUPABASE_URL: str
     SUPABASE_SERVICE_KEY: str
-    SUPABASE_JWT_SECRET: str = ""  # For local JWT verification; falls back to network if empty
+    SUPABASE_JWT_SECRET: str = ""  # Legacy HS256 secret; HS256 tokens are rejected when empty (ES256 uses the JWKS)
 
     # Direct Postgres connection for background jobs (from Supabase project settings)
     # Format: postgresql://postgres.[ref]:[password]@aws-0-eu-west-2.pooler.supabase.com:6543/postgres

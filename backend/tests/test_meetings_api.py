@@ -1027,6 +1027,7 @@ async def test_ask_and_dismiss_are_attributed_to_the_extension(monkeypatch, capl
 
 def _make_jwt(*, sub="user-cap-1", email="cap@example.com", exp_delta=3600):
     payload = {"sub": sub, "email": email, "aud": "authenticated",
+               "iss": f"{settings.SUPABASE_URL}/auth/v1",
                "exp": int(time.time()) + exp_delta}
     return pyjwt.encode(payload, settings.SUPABASE_JWT_SECRET, algorithm="HS256")
 

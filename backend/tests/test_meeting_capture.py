@@ -330,6 +330,7 @@ def _make_jwt(*, sub="meeting-user-1", email="meet@example.com", exp_delta=3600)
         "sub": sub,
         "email": email,
         "aud": "authenticated",
+        "iss": f"{settings.SUPABASE_URL}/auth/v1",
         "exp": int(time.time()) + exp_delta,
     }
     return pyjwt.encode(payload, settings.SUPABASE_JWT_SECRET, algorithm="HS256")
@@ -383,8 +384,8 @@ async def test_authenticate_ws_rejects_invalid_jwt():
 
 
 async def test_authenticate_ws_rejects_expired_jwt():
-    """Expired token → _verify_jwt_locally raises HTTPException; auth must reject,
-    not fall through to the network path (the signature-bypass guard in voice.py)."""
+    """Expired token → the shared verifier raises ExpiredTokenError; auth must
+    reject (there is no network fallback to fall through to)."""
     import json
 
     from app.api.voice import _authenticate_ws
