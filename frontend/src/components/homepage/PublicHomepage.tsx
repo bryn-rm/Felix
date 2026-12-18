@@ -30,6 +30,28 @@ export default function PublicHomepage({ requestAccessUrl }: { requestAccessUrl?
               ) : (
                 <Link className={styles.primaryLink} href="/login">Log in to Felix</Link>
               )}
+              <a className={styles.secondaryLink} href="#tour">Watch the 30-second tour</a>
+            </div>
+          </section>
+        </div>
+        <div className={styles.sheet}>
+          <section id="tour" className={styles.tour} aria-labelledby="tour-title">
+            <h2 id="tour-title">See Felix in 30 seconds</h2>
+            <p id="tour-description" className={styles.tourIntro}>
+              One project, one working day: a reply drafted in your voice, context during a call,
+              and an answer with its sources. The people and companies in it are fictional.
+            </p>
+            <div className={styles.tourFrame}>
+              <video
+                controls
+                playsInline
+                preload="none"
+                poster="/video/felix-launch-poster.jpg"
+                aria-describedby="tour-description"
+              >
+                <source src="/video/felix-launch.mp4" type="video/mp4" />
+                Your browser can&apos;t play this video. <a href="/video/felix-launch.mp4">Download it as an MP4</a>.
+              </video>
             </div>
           </section>
         </div>
@@ -63,6 +85,10 @@ export default function PublicHomepage({ requestAccessUrl }: { requestAccessUrl?
       <footer className={`${styles.footer} ${styles.sheet}`}>
         <span>© Felix 2026</span>
         <span>Private beta</span>
+        <span>
+          Film music by <a href="https://ende.app">Sascha Ende</a>,{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        </span>
       </footer>
     </div>
   );

@@ -53,7 +53,9 @@
 }
 .headlineAccent { color: var(--felix-accent-light); }
 .intro { max-width: 540px; margin-top: 28px; color: var(--felix-text-muted); font-size: 18px; }
-.actions { margin-top: 30px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 30px; }
+.secondaryLink { display: inline-flex; align-items: center; min-height: 48px; color: var(--felix-accent-light); font-size: 14px; text-decoration: underline; }
+.secondaryLink:hover { color: var(--felix-ivory); }
 .primaryLink {
   display: inline-flex;
   align-items: center;
@@ -69,6 +71,12 @@
   font-weight: 500;
 }
 .primaryLink:hover { background: var(--felix-accent-dim); }
+.tour { padding-top: 56px; scroll-margin-top: 24px; }
+.tour h2 { color: var(--felix-accent); }
+.tourIntro { max-width: 62ch; margin-top: 8px; color: var(--felix-ink-muted); }
+.tourFrame { margin-top: 24px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: var(--felix-bg-deep); box-shadow: 0 24px 60px rgb(var(--felix-surface-rgb) / 0.18); }
+.tourFrame video { display: block; width: 100%; height: 100%; }
+.tourFrame video:focus-visible { outline: 3px solid var(--felix-accent-light); outline-offset: -3px; }
 .features { display: grid; grid-template-columns: 1fr 2fr; gap: 40px; padding-block: 52px; }
 .features h2 { color: var(--felix-accent); }
 .featureList > div { display: grid; grid-template-columns: 165px minmax(0, 1fr); gap: 20px; padding-block: 22px; }
@@ -79,7 +87,8 @@
 .control { display: grid; grid-template-columns: 1fr 2fr; gap: 40px; margin-bottom: 40px; padding: 32px; border-left: 3px solid var(--felix-accent); border-radius: 0 8px 8px 0; background: var(--felix-lavender); }
 .control h2 { color: var(--felix-accent); }
 .control p { max-width: 54ch; color: var(--felix-ink-muted); }
-.footer { display: flex; justify-content: space-between; gap: 20px; padding-block: 24px; border-top: 1px solid var(--felix-rule); color: var(--felix-ink-muted); font-size: 13px; }
+.footer a { color: inherit; text-decoration: underline; }
+.footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding-block: 24px; border-top: 1px solid var(--felix-rule); color: var(--felix-ink-muted); font-size: 13px; }
 
 @media (max-width: 760px) {
   .sheet { padding-inline: 24px; }
