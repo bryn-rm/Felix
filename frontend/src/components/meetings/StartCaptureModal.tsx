@@ -12,7 +12,7 @@ import type {
 import { TEMPLATES } from "@/components/meetings/constants";
 
 /** One selectable tile. The three pickers below differ only in their options. */
-function OptionGrid<T extends string>({
+export function OptionGrid<T extends string>({
   options,
   value,
   onChange,
@@ -48,12 +48,12 @@ function OptionGrid<T extends string>({
   );
 }
 
-const MEETING_TYPES = [
+export const MEETING_TYPES = [
   { value: "general", label: "General", hint: "Standard Live Assist" },
   { value: "interview", label: "Interview", hint: "Role-aware assistance" },
 ] as const satisfies readonly { value: MeetingType; label: string; hint: string }[];
 
-const USER_ROLES = [
+export const USER_ROLES = [
   { value: "candidate", label: "Candidate", hint: "You are being interviewed" },
   { value: "interviewer", label: "Interviewer", hint: "You are interviewing someone" },
 ] as const satisfies readonly { value: MeetingUserRole; label: string; hint: string }[];

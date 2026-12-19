@@ -7,6 +7,7 @@ import { WeekGrid } from "@/components/calendar/WeekGrid";
 import { api } from "@/lib/api";
 import type { CalendarEvent } from "@/lib/types";
 import { PageHeader } from "@/components/ui";
+import { JoinAndRecord } from "@/components/meetings/JoinAndRecord";
 
 // ---------------------------------------------------------------------------
 // Date helpers
@@ -246,6 +247,14 @@ function EventDetailModal({
               </a>
             )}
           </div>
+        )}
+
+        {event.hangout_link && (
+          <JoinAndRecord
+            eventId={event.id}
+            title={event.title}
+            meetLink={event.hangout_link}
+          />
         )}
 
         <button

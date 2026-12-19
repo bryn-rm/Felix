@@ -105,7 +105,8 @@ async def get_current_user(authorization: str = Header(...)) -> dict:
         payload = await verify_access_token(token)
     except ExpiredTokenError:
         raise HTTPException(status_code=401, detail="Token expired")
-    except InvalidTokenError:
+    except InvalidTokenError as exc:
+        logger.info("REST auth rejected: %s", exc)
         raise HTTPException(status_code=401, detail="Unauthorized")
 
     user = {

@@ -399,3 +399,18 @@ async def test_rest_cache_never_outlives_token_expiry(jwks):
     await auth.get_current_user(authorization=f"Bearer {token}")
     (_, cached_until), = auth._jwt_cache.values()
     assert cached_until - time.monotonic() <= 5
+
+
+# ---------------------------------------------------------------------------
+# Clock skew
+# ---------------------------------------------------------------------------
+
+async def test_freshly_issued_token_accepted_when_backend_clock_is_behind(jwks):
+    """A token minted moments ago by a Supabase clock slightly ahead of ours
+    carries an ``iat`` in our future. That is clock skew, not an invalid token:
+    rejecting it 401s the API's refresh-and-retry and signs the user out."""
+    key = SigningKey("kid-current")
+    jwks.keys = [key]
+    future_iat = int(time.time()) + 5
+    assert (await verify_access_token(key.sign(iat=future_iat)))["sub"] == "user-1"
+    assert (await verify_access_token(_hs256(iat=future_iat)))["sub"] == "user-1"

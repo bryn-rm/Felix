@@ -167,12 +167,15 @@ def _decode(token: str, key: Any, algorithm: str) -> dict:
             algorithms=[algorithm],
             audience=AUDIENCE,
             issuer=_auth_base_url(),
-            options={"require": _REQUIRED_CLAIMS},
+            # iat is not checked: Supabase's clock can be a moment ahead of
+            # ours, so a just-issued token's iat may lie in our future. exp
+            # bounds validity; rejecting on iat would 401 fresh tokens.
+            options={"require": _REQUIRED_CLAIMS, "verify_iat": False},
         )
     except pyjwt.ExpiredSignatureError as exc:
         raise ExpiredTokenError("token expired") from exc
     except pyjwt.PyJWTError as exc:
-        raise InvalidTokenError("invalid token") from exc
+        raise InvalidTokenError(f"invalid token ({type(exc).__name__})") from exc
     sub = claims.get("sub")
     if not isinstance(sub, str) or not sub.strip():
         raise InvalidTokenError("missing subject")

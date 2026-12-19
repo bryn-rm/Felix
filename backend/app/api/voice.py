@@ -511,7 +511,8 @@ async def _authenticate_ws(websocket: WebSocket) -> dict | None:
     # unverified or network path, so a token that fails here is rejected.
     try:
         payload = await verify_access_token(token)
-    except InvalidTokenError:
+    except InvalidTokenError as exc:
+        logger.info("WebSocket auth rejected: %s", exc)
         await websocket.send_json({"type": "error", "message": "Unauthorized"})
         await websocket.close(code=4001)
         return None
