@@ -34,6 +34,7 @@ from typing import Any
 import asyncpg
 
 from app import db
+from app.services import email_delivery
 from app.services.ai_service import ai_service
 from app.utils.background import spawn
 
@@ -733,6 +734,8 @@ class JobTrackerService:
             "SELECT * FROM drafts WHERE email_id = $1 AND user_id = $2",
             email["id"], user_id,
         )
+        if existing_draft and existing_draft["status"] not in ("pending", "approved"):
+            return {"draft": None, "reason": "draft_unavailable"}
         if existing_draft and (existing_draft.get("edited_text") or "").strip():
             return {
                 "draft": existing_draft,
@@ -772,17 +775,9 @@ class JobTrackerService:
         ):
             full_text += chunk
 
-        row = await db.upsert(
-            "drafts",
-            {
-                "email_id":    email["id"],
-                "user_id":     user_id,
-                "draft_text":  full_text,
-                "status":      "pending",
-                "edited_text": None,
-            },
-            conflict_columns=["email_id", "user_id"],
-        )
+        row = await email_delivery.store_generated_draft(email["id"], user_id, full_text)
+        if row is None:
+            return {"draft": None, "reason": "draft_unavailable"}
         await db.execute(
             "UPDATE emails SET draft_generated = TRUE WHERE id = $1 AND user_id = $2",
             email["id"], user_id,

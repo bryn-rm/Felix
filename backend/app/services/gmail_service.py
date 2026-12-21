@@ -17,6 +17,7 @@ from email.utils import parseaddr
 from typing import Any
 
 import httplib2
+from google.auth.transport.requests import AuthorizedSession
 from google_auth_httplib2 import AuthorizedHttp
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
@@ -33,6 +34,7 @@ logger = logging.getLogger(__name__)
 
 class GmailService:
     def __init__(self, credentials):
+        self._credentials = credentials
         # build() reads the discovery doc; cache_discovery avoids the network hit
         # on subsequent instantiations within the same process.
         authed_http = AuthorizedHttp(credentials, http=httplib2.Http(timeout=_HTTP_SOCKET_TIMEOUT))
@@ -186,6 +188,7 @@ class GmailService:
         body: str,
         *,
         html_body: str | None = None,
+        headers: dict[str, str] | None = None,
     ) -> dict:
         """Send a standalone (non-reply) email.
 
@@ -201,6 +204,8 @@ class GmailService:
             message = MIMEText(body, "plain", "utf-8")
         message["to"] = to
         message["subject"] = subject
+        for name, value in (headers or {}).items():
+            message[name] = value
         return await self._send_raw(message)
 
     async def send_reply(
@@ -210,6 +215,8 @@ class GmailService:
         body: str,
         thread_id: str,
         original_message_id: str,  # the RFC 2822 Message-ID header value
+        *,
+        headers: dict[str, str] | None = None,
     ) -> dict:
         """
         Send a reply in an existing Gmail thread.
@@ -222,7 +229,56 @@ class GmailService:
         message["subject"] = subject if subject.lower().startswith("re:") else f"Re: {subject}"
         message["In-Reply-To"] = original_message_id
         message["References"] = original_message_id
+        for name, value in (headers or {}).items():
+            message[name] = value
         return await self._send_raw(message, thread_id=thread_id)
+
+    async def get_history_id(self) -> str:
+        """The mailbox's current historyId (read before a send to reconcile it)."""
+        request = self.service.users().getProfile(userId="me")
+        try:
+            profile = await _execute_with_backoff(request, context="get profile")
+        except HttpError as e:
+            _handle_http_error(e, context="get profile")
+            raise
+        return str(profile["historyId"])
+
+    async def sent_since(self, start_history_id: str, header_names: list[str]) -> list[dict]:
+        """Messages added to SENT since start_history_id, with the named headers.
+
+        Each item is {"id": ..., "headers": {lowercased name: value}}. Raises
+        when Gmail cannot answer (including an expired start_history_id, HTTP
+        404), so a caller never mistakes "couldn't check" for "nothing sent".
+        """
+        message_ids: list[str] = []
+        page_token: str | None = None
+        while True:
+            request = self.service.users().history().list(
+                userId="me",
+                startHistoryId=start_history_id,
+                labelId="SENT",
+                historyTypes="messageAdded",
+                pageToken=page_token,
+            )
+            result = await _execute_with_backoff(request, context="list sent history")
+            for record in result.get("history", []):
+                for added in record.get("messagesAdded", []):
+                    message_ids.append(added["message"]["id"])
+            page_token = result.get("nextPageToken")
+            if not page_token:
+                break
+        messages = []
+        for message_id in dict.fromkeys(message_ids):
+            request = self.service.users().messages().get(
+                userId="me", id=message_id, format="metadata", metadataHeaders=header_names,
+            )
+            message = await _execute_with_backoff(request, context="get sent message headers")
+            headers = {
+                h.get("name", "").lower(): h.get("value", "")
+                for h in message.get("payload", {}).get("headers", [])
+            }
+            messages.append({"id": message_id, "headers": headers})
+        return messages
 
     # ------------------------------------------------------------------
     # Labels
@@ -343,11 +399,23 @@ class GmailService:
         if thread_id:
             body["threadId"] = thread_id
         request = self.service.users().messages().send(userId="me", body=body)
-        try:
-            return await asyncio.to_thread(request.execute)
-        except HttpError as e:
-            _handle_http_error(e, context="send message")
-            raise
+
+        # httplib2 silently replays even a POST on RemoteDisconnected, including
+        # when googleapiclient's execute(num_retries=0) is used. Keep discovery's
+        # URL but use a single non-redirecting POST for this side effect.
+        def send_once():
+            with AuthorizedSession(self._credentials, max_refresh_attempts=0) as session:
+                response = session.post(
+                    request.uri, json=body, timeout=_HTTP_SOCKET_TIMEOUT, allow_redirects=False,
+                )
+                if not 200 <= response.status_code < 300:
+                    error = HttpError(httplib2.Response({"status": response.status_code}),
+                                      response.content, uri=request.uri)
+                    _handle_http_error(error, context="send message")
+                    raise error
+                return response.json()
+
+        return await asyncio.to_thread(send_once)
 
     # ------------------------------------------------------------------
     # Parsing

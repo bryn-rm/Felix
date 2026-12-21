@@ -18,7 +18,7 @@ import pytz
 
 from app import db
 from app.middleware.auth import get_google_credentials
-from app.services import chat_tools, memory_service
+from app.services import chat_tools, email_delivery, memory_service
 from app.services.calendar_service import CalendarService
 from app.services.gmail_service import GmailService
 
@@ -411,17 +411,9 @@ async def _reply_to(intent, user_id, gmail, user_name) -> str:
         return f"I found the email from {sender_label} but the draft came back empty. Please try again."
 
     try:
-        await db.upsert(
-            "drafts",
-            {
-                "email_id":    email["id"],
-                "user_id":     user_id,
-                "draft_text":  full_text,
-                "status":      "pending",
-                "edited_text": None,
-            },
-            conflict_columns=["email_id", "user_id"],
-        )
+        stored = await email_delivery.store_generated_draft(email["id"], user_id, full_text)
+        if stored is None:
+            return f"Your reply to {sender_label} is no longer editable, so I left it alone."
         await db.execute(
             "UPDATE emails SET draft_generated = TRUE WHERE id = $1 AND user_id = $2",
             email["id"], user_id,

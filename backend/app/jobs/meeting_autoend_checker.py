@@ -75,13 +75,14 @@ async def check_stale_meetings() -> int:
     rows = await db.query(
         # Scalar subqueries, not two LEFT JOINs: joining both child tables would
         # cross-multiply segments by assist items per meeting before the
-        # aggregate collapsed them again.
+        # aggregate collapsed them again. Children are matched on owner as well
+        # as meeting, so only the meeting owner's activity keeps it alive.
         """
         SELECT m.id, m.user_id, m.started_at, m.source, m.updated_at,
                (SELECT MAX(created_at) FROM meeting_transcript_segments
-                 WHERE meeting_id = m.id) AS last_segment_at,
+                 WHERE user_id = m.user_id AND meeting_id = m.id) AS last_segment_at,
                (SELECT MAX(created_at) FROM meeting_assist_items
-                 WHERE meeting_id = m.id) AS last_assist_at
+                 WHERE user_id = m.user_id AND meeting_id = m.id) AS last_assist_at
         FROM meetings m
         JOIN settings s ON s.user_id = m.user_id
         WHERE m.status = 'recording'

@@ -20,7 +20,6 @@ Endpoints:
 import json
 import logging
 import time
-from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
@@ -30,6 +29,7 @@ from app import db
 from app.errors import error_envelope
 from app.middleware.auth import get_current_user, get_google_credentials
 from app.middleware.rate_limit import check_monthly_ai_budget, limiter
+from app.services import email_delivery
 from app.services.ai_service import ai_service
 from app.services.follow_up_engine import follow_up_engine as _fu_engine
 from app.services.gmail_service import GmailService
@@ -489,20 +489,12 @@ async def generate_draft(
             yield f"data: {json.dumps(error_envelope(500, 'Draft generation failed'))}\n\n"
             return
 
-        # Atomic upsert — avoids TOCTOU race if background sync generates a
-        # draft at the same moment the user triggers regeneration.
-        row = await db.upsert(
-            "drafts",
-            {
-                "email_id":   email_id,
-                "user_id":    current_user["id"],
-                "draft_text": full_text,
-                "status":     "pending",
-                "edited_text": None,
-            },
-            conflict_columns=["email_id", "user_id"],
-        )
-        draft_id = str(row["id"]) if row else ""
+        # A late generation cannot reopen a discarded or claimed draft.
+        row = await email_delivery.store_generated_draft(email_id, current_user["id"], full_text)
+        if row is None:
+            yield f"data: {json.dumps(error_envelope(409, 'This draft is no longer editable'))}\n\n"
+            return
+        draft_id = str(row["id"])
 
         await db.execute(
             "UPDATE emails SET draft_generated = TRUE WHERE id = $1 AND user_id = $2",
@@ -527,17 +519,14 @@ async def update_draft(
     Save the user's edited version of a draft.
     On send, edited_text takes priority over draft_text.
     """
-    draft = await db.query_one(
-        "SELECT id FROM drafts WHERE email_id = $1 AND user_id = $2",
-        email_id, current_user["id"],
+    updated = await db.query_one(
+        "UPDATE drafts SET edited_text = $1 "
+        "WHERE email_id = $2 AND user_id = $3 AND status IN ('pending', 'approved') "
+        "RETURNING id",
+        body.edited_text, email_id, current_user["id"],
     )
-    if not draft:
-        raise HTTPException(status_code=404, detail="No draft for this email")
-
-    await db.execute(
-        "UPDATE drafts SET edited_text = $1 WHERE id = $2 AND user_id = $3",
-        body.edited_text, draft["id"], current_user["id"],
-    )
+    if not updated:
+        await _raise_unavailable_draft(email_id, current_user["id"])
     return {"updated": True}
 
 
@@ -559,80 +548,112 @@ async def send_email(
       2. drafts.edited_text (saved earlier via PATCH)
       3. drafts.draft_text (AI original)
     """
+    user_id = current_user["id"]
     email = await db.query_one(
         "SELECT * FROM emails WHERE id = $1 AND user_id = $2",
-        email_id, current_user["id"],
+        email_id, user_id,
     )
     if not email:
         raise HTTPException(status_code=404, detail="Email not found")
-
-    # Claim the draft atomically BEFORE talking to Gmail. A read-then-send
-    # sequence lets a double-click or client retry interleave two requests
-    # that both see status='pending' and both send — the recipient gets the
-    # reply twice. Only one request can win this UPDATE; the loser 409s.
     draft = await db.query_one(
-        "UPDATE drafts SET status = 'sending' "
-        "WHERE email_id = $1 AND user_id = $2 AND status NOT IN ('sent', 'sending') "
-        "RETURNING *",
-        email_id, current_user["id"],
+        "SELECT id, status FROM drafts WHERE email_id = $1 AND user_id = $2",
+        email_id, user_id,
     )
     if not draft:
-        exists = await db.query_one(
-            "SELECT id FROM drafts WHERE email_id = $1 AND user_id = $2",
-            email_id, current_user["id"],
-        )
-        if not exists:
-            raise HTTPException(status_code=404, detail="No draft to send for this email")
-        raise HTTPException(status_code=409, detail="This draft has already been sent")
+        raise HTTPException(status_code=404, detail="No draft to send for this email")
+    if draft["status"] in ("sent", "discarded"):
+        raise HTTPException(status_code=409, detail=f"This draft is already {draft['status']}")
 
-    async def _release_claim() -> None:
-        """Put the draft back to 'pending' so the user can retry the send."""
-        await db.execute(
-            "UPDATE drafts SET status = 'pending' WHERE id = $1 AND user_id = $2",
-            draft["id"], current_user["id"],
-        )
+    async def on_settle(conn, status: str, attempt: dict) -> None:
+        if status == "sent":
+            await conn.execute(
+                "UPDATE drafts SET status = 'sent', edited_text = $1, sent_at = NOW() "
+                "WHERE id = $2 AND user_id = $3 AND status = 'sending'",
+                attempt["body"], draft["id"], user_id,
+            )
+        elif status == "failed":
+            await conn.execute(
+                "UPDATE drafts SET status = 'pending' "
+                "WHERE id = $1 AND user_id = $2 AND status = 'sending'",
+                draft["id"], user_id,
+            )
 
-    # Resolve final send text
-    send_text: str = (
-        body.edited_text
-        or draft.get("edited_text")
-        or draft.get("draft_text")
-        or ""
+    creds = await get_google_credentials(user_id)  # 403 passes through
+    gmail = GmailService(creds)
+
+    # An earlier attempt whose outcome was never confirmed is settled against
+    # the Sent folder before anything can be sent again.
+    previous, attempt = await email_delivery.resolve_previous(
+        gmail, user_id, "draft", draft["id"], on_settle,
     )
-    if not send_text.strip():
-        await _release_claim()
-        raise HTTPException(status_code=422, detail="Draft text is empty")
-
-    # Send via Gmail API
-    try:
-        creds = await get_google_credentials(current_user["id"])
-        gmail = GmailService(creds)
-        result = await gmail.send_reply(
-            to=email["from_email"],
-            subject=email["subject"] or "",
-            body=send_text,
-            thread_id=email["thread_id"] or "",
-            original_message_id=email.get("message_id_header") or "",
+    if previous == "in_flight":
+        raise HTTPException(status_code=409, detail="This draft is already being sent")
+    if previous == "unknown":
+        raise HTTPException(
+            status_code=409,
+            detail="Felix couldn't confirm whether the last send went through. "
+                   "Check your Sent folder before trying again.",
         )
-    except HTTPException:
-        # e.g. 403 from get_google_credentials — pass through unchanged
-        await _release_claim()
-        raise
-    except Exception as exc:
-        logger.exception("Gmail send failed for email %s", email_id)
-        await _release_claim()
-        raise HTTPException(status_code=502, detail=f"Gmail send failed: {exc}")
+    if previous != "sent":
+        try:
+            history_id = await gmail.get_history_id()
+        except Exception:
+            logger.exception("Could not read Gmail history before sending email %s", email_id)
+            raise HTTPException(status_code=502, detail="Could not check Gmail before sending.")
 
-    # Mark draft as sent
-    sent_at = datetime.now(timezone.utc)
-    await db.execute(
-        "UPDATE drafts SET status = 'sent', edited_text = $1, sent_at = $2 "
-        "WHERE id = $3 AND user_id = $4",
-        send_text,
-        sent_at,
-        draft["id"],
-        current_user["id"],
-    )
+        # Lock the draft, check it may be sent, freeze its content and claim it
+        # in one transaction BEFORE talking to Gmail. A double-click or client
+        # retry blocks here and then finds the draft no longer sendable.
+        pool = await db.get_pool()
+        async with pool.acquire() as conn, conn.transaction():
+            row = await conn.fetchrow(
+                "SELECT * FROM drafts WHERE id = $1 AND user_id = $2 FOR UPDATE",
+                draft["id"], user_id,
+            )
+            if not row:
+                raise HTTPException(status_code=404, detail="No draft to send for this email")
+            if row["status"] == "sent":
+                raise HTTPException(status_code=409, detail="This draft has already been sent")
+            if row["status"] == "discarded":
+                raise HTTPException(status_code=409, detail="This draft was discarded")
+            if row["status"] == "sending":
+                raise HTTPException(status_code=409, detail="This draft is already being sent")
+            send_text = body.edited_text if body.edited_text is not None else row["edited_text"]
+            if send_text is None:
+                send_text = row["draft_text"]
+            if not send_text or not send_text.strip():
+                raise HTTPException(status_code=422, detail="Draft text is empty")
+            await conn.execute(
+                "UPDATE drafts SET status = 'sending' WHERE id = $1 AND user_id = $2",
+                draft["id"], user_id,
+            )
+            subject = email["subject"] or ""
+            attempt = await email_delivery.record_attempt(
+                conn,
+                user_id=user_id,
+                source_kind="draft",
+                source_id=draft["id"],
+                to_email=email["from_email"],
+                subject=subject if subject.lower().startswith("re:") else f"Re: {subject}",
+                body=send_text,
+                thread_id=email["thread_id"] or None,
+                in_reply_to=email.get("message_id_header") or "",
+                history_id=history_id,
+            )
+
+        outcome = await email_delivery.deliver(gmail, attempt, on_settle)
+        if outcome == "failed":
+            raise HTTPException(status_code=502, detail="Gmail rejected the send. You can try again.")
+        if outcome == "uncertain":
+            raise HTTPException(
+                status_code=502,
+                detail="Gmail didn't confirm the send. Felix will check your Sent folder "
+                       "before allowing another attempt.",
+            )
+
+    send_text = attempt["body"]
+    sent_at = attempt["created_at"]
+    result = {"id": attempt.get("gmail_message_id")}
 
     # Phase 5 — fire-and-forget follow-up detection on the sent email.
     # Build a minimal sent-email dict the engine can analyse.
@@ -640,8 +661,8 @@ async def send_email(
         "id":        email_id,
         "subject":   email.get("subject") or "",
         "body":      send_text,
-        "to":        email.get("from_email") or "",  # we're replying to the original sender
-        "to_email":  email.get("from_email") or "",
+        "to":        attempt["to_email"],
+        "to_email":  attempt["to_email"],
         "received_at": sent_at,   # use the actual send time for deadline calculations
     }
     spawn(
@@ -661,8 +682,8 @@ async def send_email(
                 # NULL: _add_event only de-dupes when source_id is truthy, so a
                 # missing Gmail id would let a retried send double-log the event.
                 "id":        result.get("id") or email_id,
-                "thread_id": email.get("thread_id") or "",
-                "to_email":  email.get("from_email") or "",
+                "thread_id": attempt["thread_id"] or "",
+                "to_email":  attempt["to_email"],
                 "subject":   email.get("subject") or "",
                 "body":      send_text,
             },
@@ -670,6 +691,8 @@ async def send_email(
         name="job_outbound_event",
     )
 
+    if previous == "sent" and body.edited_text is not None and body.edited_text != send_text:
+        raise HTTPException(status_code=409, detail="The previous reply was delivered. Your changes were not sent.")
     return {"sent": True, "gmail_message_id": result.get("id")}
 
 
@@ -683,18 +706,26 @@ async def discard_draft(
     current_user: dict = Depends(get_current_user),
 ):
     """Mark a draft as discarded. Does not delete the row (preserves audit trail)."""
-    draft = await db.query_one(
-        "SELECT id FROM drafts WHERE email_id = $1 AND user_id = $2",
+    discarded = await db.query_one(
+        "UPDATE drafts SET status = 'discarded' "
+        "WHERE email_id = $1 AND user_id = $2 AND status IN ('pending', 'approved', 'discarded') "
+        "RETURNING id",
         email_id, current_user["id"],
+    )
+    if not discarded:
+        await _raise_unavailable_draft(email_id, current_user["id"])
+    return {"discarded": True}
+
+
+async def _raise_unavailable_draft(email_id: str, user_id: str) -> None:
+    """404 when there is no draft; 409 when it is being sent, sent or discarded."""
+    draft = await db.query_one(
+        "SELECT status FROM drafts WHERE email_id = $1 AND user_id = $2",
+        email_id, user_id,
     )
     if not draft:
         raise HTTPException(status_code=404, detail="No draft for this email")
-
-    await db.execute(
-        "UPDATE drafts SET status = 'discarded' WHERE id = $1 AND user_id = $2",
-        draft["id"], current_user["id"],
-    )
-    return {"discarded": True}
+    raise HTTPException(status_code=409, detail=f"This draft can't be changed: it is {draft['status']}")
 
 
 async def _ensure_google_connected(user_id: str) -> None:

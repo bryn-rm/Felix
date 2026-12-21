@@ -474,7 +474,12 @@ async def test_draft_follow_up_returns_draft(fake_db, monkeypatch):
         for chunk in ["Thank ", "you ", "for ", "your time."]:
             yield chunk
 
+    async def fake_store(email_id, user_id, text):
+        return await fake_db.upsert("drafts", {"email_id": email_id, "user_id": user_id,
+                                               "draft_text": text, "status": "pending"})
+
     monkeypatch.setattr(jt.ai_service, "draft_reply", fake_draft_reply)
+    monkeypatch.setattr(jt.email_delivery, "store_generated_draft", fake_store)
     job_id = fake_db.jobs[0]["id"]
     result = await svc.draft_follow_up("u1", job_id)
     assert result["draft"] is not None

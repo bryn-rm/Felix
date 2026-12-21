@@ -15,7 +15,7 @@ All DB writes include user_id — no multi-user assumptions.
 """
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from app import db
 from app.services.ai_service import ai_service
@@ -24,6 +24,38 @@ logger = logging.getLogger(__name__)
 
 
 class FollowUpEngine:
+
+    async def update_waiting(
+        self, user_id: str, follow_up_id: str, *, auto_draft: str | None = None,
+        follow_up_by: date | None = None, close: bool = False,
+    ) -> bool:
+        """Serialize edits, generation completion and close with the send claim."""
+        pool = await db.get_pool()
+        async with pool.acquire() as conn, conn.transaction():
+            # A send inserts an attempt without changing the follow-up. Check
+            # for it in a fresh statement snapshot after the row lock is ours.
+            locked = await conn.fetchval(
+                "SELECT id FROM follow_ups WHERE id = $1 AND user_id = $2 "
+                "AND status = 'waiting' FOR UPDATE", follow_up_id, user_id,
+            )
+            if not locked:
+                return False
+            updated = await conn.fetchval(
+                """
+                UPDATE follow_ups
+                SET auto_draft = COALESCE($3, auto_draft),
+                    follow_up_by = COALESCE($4::date, follow_up_by),
+                    status = CASE WHEN $5 THEN 'closed' ELSE status END
+                WHERE id = $1 AND user_id = $2 AND status = 'waiting'
+                  AND NOT EXISTS (
+                      SELECT 1 FROM email_send_attempts
+                      WHERE user_id = $2 AND source_kind = 'follow_up' AND source_id = $1
+                        AND status IN ('sending', 'uncertain')
+                  )
+                RETURNING id
+                """, follow_up_id, user_id, auto_draft, follow_up_by, close,
+            )
+            return updated is not None
 
     async def process_sent_email(
         self,
@@ -147,7 +179,9 @@ class FollowUpEngine:
         Returns the draft text or None on failure.
         """
         fu = await db.query_one(
-            "SELECT * FROM follow_ups WHERE id = $1 AND user_id = $2",
+            "SELECT * FROM follow_ups WHERE id = $1 AND user_id = $2 AND status = 'waiting' "
+            "AND NOT EXISTS (SELECT 1 FROM email_send_attempts WHERE user_id = $2 "
+            "AND source_kind = 'follow_up' AND source_id = $1 AND status IN ('sending', 'uncertain'))",
             follow_up_id, user_id,
         )
         if not fu:
@@ -187,11 +221,7 @@ class FollowUpEngine:
             logger.exception("Draft follow-up generation failed for follow_up %s", follow_up_id)
             return None
 
-        if full_text.strip():
-            await db.execute(
-                "UPDATE follow_ups SET auto_draft = $1 WHERE id = $2 AND user_id = $3",
-                full_text.strip(), follow_up_id, user_id,
-            )
+        if full_text.strip() and await self.update_waiting(user_id, follow_up_id, auto_draft=full_text.strip()):
             return full_text.strip()
 
         return None

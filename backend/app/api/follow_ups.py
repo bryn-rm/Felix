@@ -12,11 +12,14 @@ Endpoints:
 import logging
 from datetime import date as date_type
 
+import asyncpg
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
 from app import db
 from app.middleware.auth import get_current_user, get_google_credentials
+from app.services import email_delivery
+from app.services.follow_up_engine import follow_up_engine
 from app.services.gmail_service import GmailService
 
 logger = logging.getLogger(__name__)
@@ -96,66 +99,104 @@ async def send_follow_up(
     user_id = current_user["id"]
 
     fu = await db.query_one(
-        "SELECT * FROM follow_ups WHERE id = $1 AND user_id = $2",
+        "SELECT id FROM follow_ups WHERE id = $1 AND user_id = $2",
         follow_up_id, user_id,
     )
     if not fu:
         raise HTTPException(status_code=404, detail="Follow-up not found")
-    if fu["status"] != "waiting":
-        raise HTTPException(
-            status_code=409,
-            detail=f"Cannot send follow-up with status '{fu['status']}'",
-        )
-    if not fu.get("auto_draft"):
-        raise HTTPException(
-            status_code=422,
-            detail="No draft text to send. Use POST /follow-ups/{id}/draft to generate one first.",
-        )
+
+    async def on_settle(conn, status: str, attempt: dict) -> None:
+        if status == "sent":
+            await conn.execute(
+                "UPDATE follow_ups SET status = 'followed_up', reminder_count = reminder_count + 1 "
+                "WHERE id = $1 AND user_id = $2 AND status = 'waiting'",
+                fu["id"], user_id,
+            )
 
     creds = await get_google_credentials(user_id)
     gmail = GmailService(creds)
 
-    subject = fu.get("subject") or ""
-    reply_subject = subject if subject.lower().startswith("re:") else f"Re: {subject}"
-    send_text = body.edited_text or fu["auto_draft"]
-
-    # Fetch original email for thread context if available
-    email_row = None
-    if fu.get("email_id"):
-        email_row = await db.query_one(
-            "SELECT thread_id, message_id_header FROM emails WHERE id = $1 AND user_id = $2",
-            fu["email_id"], user_id,
+    # Settle an earlier unconfirmed attempt against the Sent folder first.
+    previous, attempt = await email_delivery.resolve_previous(
+        gmail, user_id, "follow_up", fu["id"], on_settle,
+    )
+    if previous == "sent":
+        if body.edited_text is not None and body.edited_text != attempt["body"]:
+            raise HTTPException(status_code=409, detail="The previous follow-up was delivered. Your changes were not sent.")
+        return {"sent": True, "to": attempt["to_email"]}
+    if previous == "in_flight":
+        raise HTTPException(status_code=409, detail="This follow-up is already being sent")
+    if previous == "unknown":
+        raise HTTPException(
+            status_code=409,
+            detail="Felix couldn't confirm whether the last send went through. "
+                   "Check your Sent folder before trying again.",
         )
 
     try:
-        if email_row and email_row.get("thread_id"):
-            await gmail.send_reply(
-                to=fu["to_email"],
-                subject=reply_subject,
-                body=send_text,
-                thread_id=email_row["thread_id"],
-                original_message_id=email_row.get("message_id_header") or "",
-            )
-        else:
-            await gmail.send_email(
-                to=fu["to_email"],
-                subject=reply_subject,
-                body=send_text,
-            )
-    except Exception as exc:
-        logger.exception("Gmail send failed for follow_up %s", follow_up_id)
-        raise HTTPException(status_code=502, detail=f"Gmail send failed: {exc}")
+        history_id = await gmail.get_history_id()
+    except Exception:
+        logger.exception("Could not read Gmail history before sending follow_up %s", follow_up_id)
+        raise HTTPException(status_code=502, detail="Could not check Gmail before sending.")
 
-    await db.execute(
-        """
-        UPDATE follow_ups
-        SET status = 'followed_up', reminder_count = reminder_count + 1
-        WHERE id = $1 AND user_id = $2
-        """,
-        follow_up_id, user_id,
-    )
+    # Lock the follow-up, check it, freeze the content and record the attempt
+    # in one transaction BEFORE talking to Gmail. The live attempt is the claim:
+    # an overlapping request waits on the lock, then hits the one-live-attempt
+    # index and gets 409.
+    pool = await db.get_pool()
+    try:
+        async with pool.acquire() as conn, conn.transaction():
+            row = await conn.fetchrow(
+                "SELECT * FROM follow_ups WHERE id = $1 AND user_id = $2 FOR UPDATE",
+                fu["id"], user_id,
+            )
+            if not row:
+                raise HTTPException(status_code=404, detail="Follow-up not found")
+            if row["status"] != "waiting":
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"Cannot send follow-up with status '{row['status']}'",
+                )
+            send_text = body.edited_text if body.edited_text is not None else row["auto_draft"]
+            if not row["auto_draft"] or not send_text.strip():
+                raise HTTPException(
+                    status_code=422,
+                    detail="No draft text to send. Use POST /follow-ups/{id}/draft to generate one first.",
+                )
+            # Thread context from the original email, if available.
+            email_row = None
+            if row["email_id"]:
+                email_row = await conn.fetchrow(
+                    "SELECT thread_id, message_id_header FROM emails WHERE id = $1 AND user_id = $2",
+                    row["email_id"], user_id,
+                )
+            is_reply = bool(email_row and email_row["thread_id"])
+            subject = row["subject"] or ""
+            attempt = await email_delivery.record_attempt(
+                conn,
+                user_id=user_id,
+                source_kind="follow_up",
+                source_id=fu["id"],
+                to_email=row["to_email"],
+                subject=subject if subject.lower().startswith("re:") else f"Re: {subject}",
+                body=send_text,
+                thread_id=email_row["thread_id"] if is_reply else None,
+                in_reply_to=(email_row["message_id_header"] or "") if is_reply else None,
+                history_id=history_id,
+            )
+    except asyncpg.UniqueViolationError:
+        raise HTTPException(status_code=409, detail="This follow-up is already being sent")
 
-    return {"sent": True, "to": fu["to_email"]}
+    outcome = await email_delivery.deliver(gmail, attempt, on_settle)
+    if outcome == "failed":
+        raise HTTPException(status_code=502, detail="Gmail rejected the send. You can try again.")
+    if outcome == "uncertain":
+        raise HTTPException(
+            status_code=502,
+            detail="Gmail didn't confirm the send. Felix will check your Sent folder "
+                   "before allowing another attempt.",
+        )
+    return {"sent": True, "to": attempt["to_email"]}
 
 
 # ---------------------------------------------------------------------------
@@ -177,10 +218,8 @@ async def close_follow_up(
     if not fu:
         raise HTTPException(status_code=404, detail="Follow-up not found")
 
-    await db.execute(
-        "UPDATE follow_ups SET status = 'closed' WHERE id = $1 AND user_id = $2",
-        follow_up_id, user_id,
-    )
+    if not await follow_up_engine.update_waiting(user_id, follow_up_id, close=True):
+        raise HTTPException(status_code=409, detail="This follow-up is already sending or no longer waiting.")
     return {"closed": True}
 
 
@@ -219,13 +258,8 @@ async def update_follow_up(
     if not updates:
         return {"updated": False}
 
-    set_clause = ", ".join(f"{k} = ${i + 1}" for i, k in enumerate(updates))
-    values = list(updates.values()) + [follow_up_id, user_id]
-    n = len(updates)
-    await db.execute(
-        f"UPDATE follow_ups SET {set_clause} WHERE id = ${n + 1} AND user_id = ${n + 2}",
-        *values,
-    )
+    if not await follow_up_engine.update_waiting(user_id, follow_up_id, **updates):
+        raise HTTPException(status_code=409, detail="This follow-up is already sending or no longer waiting.")
     return {"updated": True}
 
 
@@ -243,8 +277,6 @@ async def generate_follow_up_draft(
     Uses the follow_up's topic + recipient context to craft a polite follow-up email.
     Returns the draft text and updates follow_ups.auto_draft.
     """
-    from app.services.follow_up_engine import follow_up_engine
-
     draft_text = await follow_up_engine.draft_follow_up_text(
         user_id=current_user["id"],
         follow_up_id=follow_up_id,
