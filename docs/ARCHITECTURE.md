@@ -34,7 +34,7 @@ Gmail remains the mail system of record. Felix mirrors selected inbound and sent
 - Google provides Gmail, Calendar, OAuth user information, and Speech-to-Text V2.
 - Anthropic provides the smart model for drafting, conversational tool use, meeting prep/summaries, and Live Assist answers. `AI_MODEL_FAST` defaults to OpenAI `gpt-5.6-luna` for triage, routing, extraction, session/memory distillation, and Live Assist watch. `ai_service.call_fast` routes Luna through Responses and `claude-*` models through Anthropic; adding another provider requires code.
 - ElevenLabs provides streaming speech for voice responses and generated briefing audio.
-- OpenAI's embeddings endpoint remains best-effort. `OPENAI_API_KEY` is required at startup when Luna is the fast model; with a Claude fast model it is optional and retrieval can fall back to non-vector signals.
+- OpenAI's embeddings endpoint remains best-effort. `OPENAI_API_KEY` is required at startup when Luna is the fast model. With a Claude fast model the backend can start without it, but job detection still requires the key.
 
 ## Subsystem map
 
@@ -120,7 +120,7 @@ Calendar reads live data from Google. Conversational scheduling (the chat agent 
 
 **Owns.** The gated application board, automatic application-event detection, suggestions requiring confirmation, forward stage progression, follow-up dates, and job-specific draft assistance.
 
-**Components and flow.** `JobTrackerService` accepts inbound and sent email signals from inbox synchronization plus explicit outbound events after Felix sends a draft. A deterministic recall-oriented gate checks known threads/contacts, ATS domains, and job language before calling the smart extraction model. Results at or above the confidence threshold create or update a job; lower-confidence results become `job_suggestions` for the user to resolve.
+**Components and flow.** `JobTrackerService` accepts inbound and sent email signals from inbox synchronization plus explicit outbound events after Felix sends a draft. A deterministic recall-oriented gate checks known threads/contacts, ATS domains, and job language before calling `gpt-5.6-luna` through `call_fast`. Job detection selects Luna independently of `AI_MODEL_FAST`. A missing OpenAI key or invalid response leaves the message eligible for retry. Results at or above the confidence threshold create or update a job. Lower-confidence results become `job_suggestions` for the user to resolve.
 
 Gmail thread ID is the first automated identity. When activity moves to another thread, a normalized company match plus conservative role-token overlap is the fallback. `job_events` forms the timeline, and scheduled `job_followup_checker.py` marks due next actions. The API also supports manual jobs/events, suggestion resolution, and job-specific follow-up drafting.
 

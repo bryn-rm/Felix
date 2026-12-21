@@ -86,6 +86,9 @@ async def test_plain_text_voice_does_not_request_json(wire):
     ("voice_general", "Hello"),
     ("follow_up_detect", {"needs_follow_up": True, "topic": "Invoice"}),
     ("commitment_detect", {"commitments": []}),
+    ("job_detect", {"is_job_related": True, "company": "Acme", "role_title": "Engineer",
+                    "stage": "phone_screen", "contact_name": None, "contact_email": "pat@example.com",
+                    "confidence": 0.95, "summary": "Recruiter requested a screening call."}),
     ("sentiment", {"sentiment_of_sender": "neutral"}),
     ("session_summary", {"summary": "Discussed an invoice.", "open_items": []}),
     ("episode_distil", {"summary": "Discussed an invoice.", "entities": [], "importance": 0.5}),
@@ -115,6 +118,10 @@ async def test_every_fast_caller_reaches_openai_and_logs(wire, monkeypatch, feat
         result = await svc.detect_commitments({}, source_kind="inbound", user_name="User",
                                               user_email="u@example.com", counterparty_email="c@example.com",
                                               user_id="u-1")
+    elif feature == "job_detect":
+        # Job detection stays on Luna even with a legacy fast-model override.
+        monkeypatch.setattr(settings, "AI_MODEL_FAST", "claude-haiku-4-5-20251001")
+        result = await svc.detect_job_activity({"body": "Screening call"}, user_id="u-1")
     elif feature == "sentiment":
         result = await svc.analyse_sentiment({}, user_id="u-1")
     elif feature == "session_summary":
@@ -130,6 +137,11 @@ async def test_every_fast_caller_reaches_openai_and_logs(wire, monkeypatch, feat
     assert result == ([] if feature == "commitment_detect" else payload)
     assert len(requests) == 1
     body = json.loads(requests[0].content)
+    if feature == "job_detect":
+        assert body["model"] == "gpt-5.6-luna"
+        assert body["max_output_tokens"] == 400
+        assert body["text"]["format"]["strict"] is True
+        assert "<untrusted_email>" in body["input"][0]["content"]
     if feature != "voice_general":
         assert body["text"]["format"]["schema"] == FAST_SCHEMAS[feature]
     row = insert.await_args.args[1]
@@ -137,6 +149,33 @@ async def test_every_fast_caller_reaches_openai_and_logs(wire, monkeypatch, feat
     assert row["success"] is True and row["parse_error"] is False
     assert row["billable_units"] == pytest.approx(1.8)
     assert row["quota_scope"] == ("interactive" if feature.startswith(("voice_", "live_assist_")) else "background")
+
+
+@pytest.mark.parametrize("invalid", [
+    {"stage": "unknown"}, {"stage": None}, {"confidence": 1.5}, {"is_job_related": "false"},
+])
+async def test_invalid_job_detection_is_logged_and_raised_for_retry(wire, monkeypatch, invalid):
+    payload = {"is_job_related": True, "company": "Acme", "role_title": "Engineer",
+               "stage": "interview", "confidence": 0.9, "contact_email": None,
+               "contact_name": None, "summary": None, **invalid}
+    wire(response_body(json.dumps(payload)))
+    insert = AsyncMock(return_value={"id": "call-1"})
+    monkeypatch.setattr("app.db.insert", insert)
+    monkeypatch.setattr(ai.client.messages, "create", AsyncMock(side_effect=AssertionError("Wrong provider")))
+    with pytest.raises(ValueError):
+        await ai.AIService().detect_job_activity({}, user_id="u-1")
+    row = insert.await_args.args[1]
+    assert row["parse_error"] and not row["success"]
+    assert row["quota_scope"] == "background"
+
+
+async def test_job_detection_accepts_unrelated_mail_with_null_stage(wire, monkeypatch):
+    payload = {"is_job_related": False, "company": None, "role_title": None,
+               "stage": None, "confidence": 0, "contact_email": None,
+               "contact_name": None, "summary": None}
+    wire(response_body(json.dumps(payload)))
+    monkeypatch.setattr("app.db.insert", AsyncMock(return_value={"id": "call-1"}))
+    assert await ai.AIService().detect_job_activity({}, user_id="u-1") == payload
 
 
 async def test_live_watch_truncation_never_emits_even_complete_json(wire, monkeypatch):

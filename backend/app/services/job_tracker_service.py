@@ -8,9 +8,8 @@ closed: when the flag is off/unset nothing here runs.
 Pipeline (cost-controlled — keep these two facts intact):
   1. ``_looks_job_related`` — a pure-Python deterministic gate (ATS sender
      domains, keyword hits, known tracked thread/contact). No model call.
-  2. Only emails that clear the gate hit ``ai_service.detect_job_activity``
-     (Sonnet — stage classification corrupts the board if wrong and Haiku is
-     unreliable on phone_screen vs interview vs offer).
+  2. Only emails that clear the gate reach Luna for structured application
+     and stage detection through ``ai_service.detect_job_activity``.
 
 Identity is the Gmail ``thread_id`` first (stable across stages); company+role
 is a fuzzy cross-thread stitch fallback only, never a merge key (ATS bots and

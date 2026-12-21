@@ -36,7 +36,7 @@ from app.prompts.sentiment import SENTIMENT_PROMPT
 from app.prompts.style_analysis import STYLE_ANALYSIS_PROMPT
 from app.prompts.triage import TRIAGE_PROMPT
 from app.prompts.voice_intent import VOICE_INTENT_PROMPT
-from app.prompts.fast_schemas import FAST_SCHEMAS
+from app.prompts.fast_schemas import FAST_SCHEMAS, JobDetection
 
 logger = logging.getLogger(__name__)
 
@@ -74,6 +74,7 @@ def thinking_kwarg(model: str) -> dict:
 
 
 SMART_THINKING = thinking_kwarg(settings.ANTHROPIC_MODEL_SMART)
+JOB_DETECTION_MODEL = "gpt-5.6-luna"
 
 
 @dataclass
@@ -218,7 +219,7 @@ PROMPT_VERSIONS: dict[str, str] = {
     "project_question":              "v2",
     "project_suggestions":           "v2",
     "commitment_detect":             "v2",
-    "job_detect":                    "v1",
+    "job_detect":                    "v2",
     # Separate watch keys; v2 introduces native schemas on the Luna path.
     "live_assist_watch":             "v2",
     "live_assist_interview_watch":   "v2",
@@ -1193,12 +1194,7 @@ class AIService:
             )
 
     # ------------------------------------------------------------------
-    # Job-search detection — Sonnet
-    #
-    # Sonnet (not Haiku): stage misclassification (phone_screen vs interview
-    # vs offer) directly corrupts the Kanban board and Haiku is shaky on it.
-    # Only called on emails that already cleared the deterministic gate in
-    # job_tracker_service, so the cost is bounded.
+    # Job-search detection — Luna, after the deterministic job tracker gate.
     # ------------------------------------------------------------------
 
     async def detect_job_activity(
@@ -1224,10 +1220,10 @@ class AIService:
         parse_error = False
         error_message: str | None = None
         try:
-            response = await client.messages.create(
-                model=settings.ANTHROPIC_MODEL_SMART,
+            response = await call_fast(
+                feature="job_detect",
+                model=JOB_DETECTION_MODEL,
                 max_tokens=400,
-                **SMART_THINKING,
                 **_system_kwarg(None),
                 messages=[{
                     "role": "user",
@@ -1241,37 +1237,23 @@ class AIService:
                 }],
             )
             try:
-                payload = json.loads(_strip_markdown_fences(response.content[0].text))
-            except json.JSONDecodeError as e:
-                # Re-raise so the caller leaves job_scanned_at NULL and the
-                # catch-up sweep retries (a transient parse failure on a
-                # job-related email must not be silently dropped).
+                job = JobDetection.model_validate_json(_strip_markdown_fences(response.text))
+                if job.is_job_related and job.stage is None:
+                    raise ValueError("Missing stage for job-related email")
+            except ValueError:
+                # Leave job_scanned_at unset for a retry. Never log raw email-derived output.
                 parse_error = True
-                success = False
-                error_message = f"JSONDecodeError: {e}"
-                logger.warning("job detection response was not valid JSON: %s",
-                               response.content[0].text)
+                error_message = "Invalid job detection response"
                 raise
-            if not isinstance(payload, dict):
-                parse_error = True
-                success = False
-                error_message = f"expected object, got {type(payload).__name__}"
-                raise ValueError(error_message)
-
-            stage = payload.get("stage")
-            valid_stages = {
-                "saved", "applied", "phone_screen", "interview",
-                "offer", "rejected", "accepted", "withdrawn",
-            }
             return {
-                "is_job_related": bool(payload.get("is_job_related")),
-                "company":        (payload.get("company") or "").strip() or None,
-                "role_title":     (payload.get("role_title") or "").strip() or None,
-                "stage":          stage if stage in valid_stages else None,
-                "contact_name":   (payload.get("contact_name") or "").strip() or None,
-                "contact_email":  (payload.get("contact_email") or "").strip().lower() or None,
-                "confidence":     _coerce_float(payload.get("confidence"), 0.5),
-                "summary":        (payload.get("summary") or "").strip() or None,
+                "is_job_related": job.is_job_related,
+                "company":        job.company or None,
+                "role_title":     job.role_title or None,
+                "stage":          job.stage,
+                "contact_name":   job.contact_name or None,
+                "contact_email":  job.contact_email.lower() if job.contact_email else None,
+                "confidence":     job.confidence,
+                "summary":        job.summary or None,
             }
         except Exception as e:
             success = False
@@ -1281,7 +1263,7 @@ class AIService:
         finally:
             await log_ai_call(
                 feature="job_detect",
-                model=settings.ANTHROPIC_MODEL_SMART,
+                model=JOB_DETECTION_MODEL,
                 response=response,
                 started_at=started,
                 user_id=user_id,

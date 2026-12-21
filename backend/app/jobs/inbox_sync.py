@@ -634,7 +634,7 @@ async def _mirror_recent_sent(
         # Job Search Mode — the user's own outbound application is often the
         # cleanest "applied" signal. Gated + fail-closed; best-effort. Abort the
         # whole mirror on a provider-quota error instead of burning a failed
-        # Sonnet call per remaining message (mirrors the inbound batch's abort).
+        # detection call per remaining message (mirrors the inbound batch's abort).
         if job_search_mode:
             if not await _job_scan_one_sent(user_id, msg_id, msg, to_emails, to_names):
                 return
@@ -649,7 +649,7 @@ async def _job_scan_one_sent(
 ) -> bool:
     """Job-scan one mirrored sent message. Returns True to keep mirroring, False
     to abort the mirror loop (provider quota exhausted — every remaining message
-    would burn the same failed Sonnet call). Stamps job_scanned_at on success;
+    would repeat the same failed detection call). Stamps job_scanned_at on success;
     leaves it NULL on a non-quota failure so _catch_up_sent_job_scans retries.
     """
     from app.services.job_tracker_service import job_tracker_service

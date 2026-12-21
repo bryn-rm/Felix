@@ -4,6 +4,26 @@ Optional values are nullable because strict mode requires every object key.
 The existing profile merge ignores nulls so unknown facts cannot erase memory.
 """
 
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class JobDetection(BaseModel):
+    """Use the same contract for Luna and for validation before board updates."""
+
+    model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=True, hide_input_in_errors=True)
+
+    is_job_related: bool
+    company: str | None
+    role_title: str | None
+    stage: Literal["saved", "applied", "phone_screen", "interview",
+                   "offer", "rejected", "accepted", "withdrawn"] | None
+    contact_name: str | None
+    contact_email: str | None
+    confidence: float = Field(ge=0, le=1)
+    summary: str | None
+
 
 def obj(**properties):
     return {"type": "object", "properties": properties,
@@ -61,6 +81,7 @@ FAST_SCHEMAS = {
         direction=enum("owed_by_user", "owed_to_user"), counterparty_email=STRING,
         text=STRING, source_quote=STRING, deadline_iso=OPTIONAL_STRING, confidence=SCORE,
     ))),
+    "job_detect": JobDetection.model_json_schema(),
     "sentiment": obj(
         sentiment_of_sender=enum("neutral", "positive", "satisfied", "concerned",
                                  "frustrated", "stressed", "angry"),

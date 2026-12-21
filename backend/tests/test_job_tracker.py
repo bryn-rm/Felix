@@ -722,7 +722,7 @@ async def test_sent_mirror_job_scan_aborts_on_quota(monkeypatch):
 
     monkeypatch.setattr(jts, "scan_sent", boom)
     cont = await inbox_sync._job_scan_one_sent("u1", "s1", {"id": "s1"}, [], [])
-    assert cont is False   # abort — don't burn a failed Sonnet call per message
+    assert cont is False   # abort after the first quota failure
 
 
 @pytest.mark.asyncio
