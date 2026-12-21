@@ -70,33 +70,43 @@ def test_resolve_schedule_date_rolls_month_day_into_next_year():
     assert clarification is None
 
 
-async def test_schedule_meeting_creates_event_using_structured_date():
+async def test_schedule_meeting_offers_event_using_structured_date():
+    """The direct scheduler only offers: the resolved event goes to the
+    confirmation gate, never straight to Google."""
     mock_calendar = MagicMock()
     mock_calendar.create_event = AsyncMock(return_value={})
+    propose = AsyncMock(return_value={"proposed": True})
 
     with patch("app.services.voice_router._get_user_timezone", new=AsyncMock(return_value="Europe/London")):
-        with patch("app.services.voice_router.get_google_credentials", new=AsyncMock(return_value=MagicMock())):
-            with patch("app.services.voice_router.CalendarService", return_value=mock_calendar):
-                response = await _schedule_meeting(
-                    {
-                        "topic": "tennis",
-                        "timeframe": "",
-                        "date_iso": "2026-04-18",
-                        "start_time": "17:00",
-                        "end_time": "19:00",
-                        "raw_transcript": "Add tennis to my calendar on April 18th 5pm - 7pm",
-                    },
-                    user_id="user-1",
-                    gmail=None,
-                    user_name="Felix",
-                )
+        with patch("app.services.voice_router.CalendarService", return_value=mock_calendar):
+            with patch("app.services.voice_router.chat_tools._propose_calendar_event", new=propose):
+                with patch(
+                    "app.services.voice_router.chat_tools.calendar_offer",
+                    new=AsyncMock(return_value="Want me to add tennis?"),
+                ):
+                    response = await _schedule_meeting(
+                        {
+                            "topic": "tennis",
+                            "timeframe": "",
+                            "date_iso": "2026-04-18",
+                            "start_time": "17:00",
+                            "end_time": "19:00",
+                            "conversation_id": "conv-1",
+                            "raw_transcript": "Add tennis to my calendar on April 18th 5pm - 7pm",
+                        },
+                        user_id="user-1",
+                        gmail=None,
+                        user_name="Felix",
+                    )
 
-    mock_calendar.create_event.assert_awaited_once()
-    event_body = mock_calendar.create_event.await_args.args[0]
-    assert event_body["start"]["dateTime"].startswith("2026-04-18T17:00:00")
-    assert event_body["end"]["dateTime"].startswith("2026-04-18T19:00:00")
-    assert event_body["summary"] == "tennis"
-    assert "Saturday 18 Apr at 5pm" in response
+    mock_calendar.create_event.assert_not_awaited()
+    args, kwargs = propose.await_args
+    assert args[:2] == ("user-1", "conv-1")
+    assert kwargs["title"] == "tennis"
+    assert kwargs["start_iso"] == "2026-04-18T17:00:00"
+    assert kwargs["end_iso"] == "2026-04-18T19:00:00"
+    assert kwargs["timezone"] == "Europe/London"
+    assert response == "Want me to add tennis?"
 
 
 async def test_schedule_meeting_returns_clarification_without_creating_event():

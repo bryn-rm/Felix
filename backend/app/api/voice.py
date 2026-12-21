@@ -34,6 +34,7 @@ import asyncio
 import json
 import logging
 from typing import AsyncGenerator
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
@@ -120,6 +121,9 @@ class ChatHistoryTurn(BaseModel):
 class VoiceChatRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=2000)
     history: list[ChatHistoryTurn] = Field(default_factory=list, max_length=20)
+    # The chat page's own id. Calendar offers can only be confirmed in the
+    # conversation that showed them; without one, Felix can't offer bookings.
+    conversation_id: UUID | None = None
 
 
 class VoiceChatResponse(BaseModel):
@@ -183,7 +187,11 @@ async def voice_chat(
         intent["history"] = history
 
     try:
-        response_text = await route_intent(intent, user_id, gmail, user_name)
+        response_text = await route_intent(
+            intent, user_id, gmail, user_name,
+            transcript=message,
+            conversation_id=str(body.conversation_id) if body.conversation_id else None,
+        )
     except Exception:
         logger.exception("route_intent failed for user %s", user_id)
         response_text = "I had trouble handling that. Please try again."
@@ -322,6 +330,8 @@ async def voice_stream(websocket: WebSocket) -> None:
         # Per-session rolling chat history (plain text only) so the general_question
         # agent can see its own prior proposals when the user replies "yes" by voice.
         chat_history: list[dict[str, str]] = []
+        # One voice connection is one conversation for calendar confirmations.
+        conversation_id = str(uuid4())
         while True:
             transcript = await transcript_queue.get()
             if not transcript:  # poison pill
@@ -360,7 +370,11 @@ async def voice_stream(websocket: WebSocket) -> None:
 
             # Route to spoken response
             try:
-                response_text = await route_intent(intent, user_id, gmail, user_name)
+                response_text = await route_intent(
+                    intent, user_id, gmail, user_name,
+                    transcript=transcript,
+                    conversation_id=conversation_id,
+                )
             except Exception:
                 logger.exception("route_intent failed for user %s", user_id)
                 response_text = "I had trouble handling that. Please try again."

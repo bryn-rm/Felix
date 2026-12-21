@@ -578,6 +578,9 @@ export default function HomePage() {
 
   // Chat state
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  // One id per chat page: Felix only accepts "yes, add it" in the conversation
+  // that showed the calendar offer, so another tab can't confirm it.
+  const conversationIdRef = useRef<string | null>(null);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [hasUserSent, setHasUserSent] = useState(false);
@@ -664,9 +667,10 @@ export default function HomePage() {
           role: m.role === "felix" ? "assistant" : "user",
           content: m.text,
         }));
+        conversationIdRef.current ??= crypto.randomUUID();
         const res = await api.post<{ response: string; intent: string }>(
           "/voice/chat",
-          { message: trimmed, history },
+          { message: trimmed, history, conversation_id: conversationIdRef.current },
         );
         setMessages((prev) =>
           [

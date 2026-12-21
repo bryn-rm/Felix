@@ -12,12 +12,13 @@ calendar events, etc. — using the current user's Google credentials.
 import logging
 import re
 from datetime import date, datetime, time, timedelta, timezone
+from uuid import uuid4
 
 import pytz
 
 from app import db
 from app.middleware.auth import get_google_credentials
-from app.services import memory_service
+from app.services import chat_tools, memory_service
 from app.services.calendar_service import CalendarService
 from app.services.gmail_service import GmailService
 
@@ -29,11 +30,33 @@ async def route_intent(
     user_id: str,
     gmail: GmailService | None,
     user_name: str,
+    *,
+    transcript: str,
+    conversation_id: str | None,
 ) -> str:
     """
     Dispatch a parsed voice intent to the right handler.
     Returns a spoken-language sentence (or short paragraph) for TTS.
+
+    `transcript` is the user's own words for this turn (never the parsed
+    intent's copy, which is model output). `conversation_id` identifies the chat
+    page or voice connection; calendar offers are confirmable only within it.
     """
+    # Server-owned: the parsed intent never chooses the conversation.
+    intent["conversation_id"] = conversation_id
+
+    # A live calendar offer is resolved before anything else: this turn either
+    # confirms it deterministically or supersedes it.
+    try:
+        calendar_reply = await chat_tools.handle_pending_calendar_turn(
+            user_id, conversation_id, transcript,
+        )
+    except Exception:
+        logger.exception("calendar confirmation failed for user %s", user_id)
+        return "I had trouble with that calendar request. Please try again."
+    if calendar_reply:
+        return calendar_reply
+
     name = intent.get("intent", "")
     if _should_route_schedule_followup_to_agent(intent):
         name = "general_question"
@@ -464,37 +487,26 @@ async def _schedule_meeting(intent, user_id, gmail, user_name) -> str:
     else:
         end_local = start_local + timedelta(minutes=duration)
 
-    try:
-        creds = await get_google_credentials(user_id)
-    except Exception:
-        return "I can't access your calendar right now. Reconnect Google in Settings and try again."
-
-    cal = CalendarService(creds)
-
+    # Offer, never create: the date, time and attendee are partly inferred, so
+    # the user confirms the resolved event before anything reaches Google.
     summary = topic or (f"Meeting with {recipient}" if recipient else "Meeting")
-    event_body: dict = {
-        "summary": summary,
-        "start": {
-            "dateTime": start_local.isoformat(),
-            "timeZone": user_tz_name,
-        },
-        "end": {
-            "dateTime": end_local.isoformat(),
-            "timeZone": user_tz_name,
-        },
-    }
-    if recipient and "@" in recipient:
-        event_body["attendees"] = [{"email": recipient}]
-
-    try:
-        await cal.create_event(event_body, user_timezone=user_tz_name)
-    except Exception:
-        logger.exception("create_event failed for user %s", user_id)
-        return "I had trouble creating that calendar event. Please try again."
-
-    when = start_local.strftime("%A %d %b at ") + _format_time_for_speech(start_local)
-    attendee_phrase = f" with {recipient}" if recipient else ""
-    return f"Done — I've added {summary}{attendee_phrase} to your calendar on {when}."
+    conversation_id = intent.get("conversation_id")
+    batch_id = str(uuid4())
+    result = await chat_tools._propose_calendar_event(
+        user_id,
+        conversation_id,
+        batch_id,
+        title=summary,
+        start_iso=start_local.replace(tzinfo=None).isoformat(),
+        end_iso=end_local.replace(tzinfo=None).isoformat(),
+        timezone=user_tz_name,
+        attendees=[recipient] if "@" in recipient else [],
+    )
+    if result.get("error"):
+        return "I can't book that from here. Try again from the Felix chat."
+    return await chat_tools.calendar_offer(user_id, conversation_id, batch_id) or (
+        "I had trouble preparing that event. Please try again."
+    )
 
 
 async def _follow_up_with(intent, user_id, gmail, user_name) -> str:
@@ -786,19 +798,10 @@ async def _check_calendar(intent, user_id, gmail, user_name) -> str:
 
 async def _general_question(intent, user_id, gmail, user_name) -> str:
     from app.services.ai_service import ai_service
-    from app.services.chat_tools import (
-        TOOLS as CHAT_TOOLS,
-        make_dispatcher,
-        try_confirm_pending_calendar_proposals,
-    )
 
     transcript = intent.get("raw_transcript", "")
     if not transcript:
         return "I didn't quite catch that. Could you say that again?"
-
-    confirmed_calendar_add = await try_confirm_pending_calendar_proposals(user_id, transcript)
-    if confirmed_calendar_add:
-        return confirmed_calendar_add
 
     # Build a small "what Felix knows" snapshot so the answer can reference
     # the user's actual state instead of being purely generic.
@@ -882,17 +885,21 @@ async def _general_question(intent, user_id, gmail, user_name) -> str:
     # proposed calendar event when the user replies "yes" in the next turn.
     history = intent.get("history") or []
 
-    dispatcher = make_dispatcher(user_id, latest_user_turn=transcript)
+    conversation_id = intent.get("conversation_id")
+    batch_id = str(uuid4())
+    dispatcher = chat_tools.make_dispatcher(
+        user_id, conversation_id=conversation_id, batch_id=batch_id,
+    )
 
     try:
-        return await ai_service.answer_with_tools(
+        answer = await ai_service.answer_with_tools(
             transcript=transcript,
             user_name=user_name,
             felix_context=felix_context,
             today_str=today_str,
             user_timezone=user_tz,
             history=history,
-            tools=CHAT_TOOLS,
+            tools=chat_tools.TOOLS,
             tool_dispatcher=dispatcher,
             user_id=user_id,
             memory_context=chat_memory,
@@ -900,3 +907,8 @@ async def _general_question(intent, user_id, gmail, user_name) -> str:
     except Exception:
         logger.exception("General question handler failed for user %s", user_id)
         return "I'm not sure how to help with that. You can ask me to check your emails, calendar, or follow-ups."
+
+    # Offers made this turn are listed from their stored payloads, so the user
+    # confirms exactly what would be written, not the model's description of it.
+    offer = await chat_tools.calendar_offer(user_id, conversation_id, batch_id)
+    return f"{answer} {offer}".strip() if offer else answer

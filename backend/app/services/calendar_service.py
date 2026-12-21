@@ -132,6 +132,16 @@ class CalendarService:
             raise
         return self._parse_event(created)
 
+    async def get_event(self, event_id: str, calendar_id: str = "primary") -> dict:
+        """Fetch one event by id. Raises HttpError (e.g. 404) when it is missing."""
+        request = self.service.events().get(calendarId=calendar_id, eventId=event_id)
+        try:
+            raw = await _execute_with_backoff(request, context="get calendar event")
+        except HttpError as e:
+            _handle_http_error(e, context="get calendar event")
+            raise
+        return self._parse_event(raw)
+
     # ------------------------------------------------------------------
     # Free/busy
     # ------------------------------------------------------------------

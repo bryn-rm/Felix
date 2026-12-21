@@ -205,7 +205,7 @@ PROMPT_VERSIONS: dict[str, str] = {
     "meeting_summary":               "v1",
     "briefing":                      "v1",
     "voice_intent":                  "v2",
-    "voice_general":                 "v1",
+    "voice_general":                 "v2",
     "follow_up_detect":              "v2",
     "sentiment":                     "v2",
     "polish_draft":                  "v1",
@@ -928,9 +928,8 @@ class AIService:
             "You are Felix, an AI chief of staff helping the user with email, calendar, "
             "and follow-ups.\n\n"
             "You have tools to search the user's emails (search_emails), read a specific email "
-            "by id (get_email), propose a calendar event (propose_calendar_event), and create "
-            "the previously proposed event(s) (create_calendar_event). Use the email tools whenever "
-            "the user asks something specific — do not guess and do not fall back to a generic "
+            "by id (get_email), and offer a calendar event (propose_calendar_event). Use the "
+            "email tools whenever the user asks something specific — do not guess and do not fall back to a generic "
             "inbox summary if the answer requires looking at actual email content. search_emails "
             "returns source/mailbox metadata and may include live Gmail fallback results. If it "
             "returns no results, say you couldn't find a matching message in the places searched; "
@@ -939,28 +938,19 @@ class AIService:
             "Use them as context for follow-up actions. Do NOT re-run search_emails or "
             "get_email to re-verify details you already gave the user. Re-search only if the "
             "user is asking about something genuinely new or you do not yet have the detail.\n\n"
-            "Calendar event flow (STRICT — the server enforces this):\n"
-            "  Turn 1: gather the details (re-use any details from earlier in the conversation "
-            "before reaching for search_emails / get_email). Then call propose_calendar_event "
-            "ONCE PER EVENT. For 'add both' style requests, call propose_calendar_event multiple "
-            "times in the same turn — once for each event — before replying. This only records "
-            "an internal pending calendar offer. Do not mention staging, queuing, pending state, "
-            "or any technical step. Describe the event details and ask whether the user wants "
-            "you to add it to their calendar.\n"
-            "  Turn 2: ONLY after the user clearly confirms ('yes', 'go ahead', 'book it', 'add "
-            "to calendar', 'add both'), call create_calendar_event (no arguments — the server "
-            "creates all pending proposals). To create just one of several pending proposals, "
-            "pass the proposal_id returned by propose_calendar_event. The server will reject "
-            "the call if there is no pending proposal or if the user has not clearly confirmed.\n"
-            "Never call create_calendar_event on the same turn as propose_calendar_event.\n"
-            "Once create_calendar_event returns ok, do not propose the same event again — it is "
-            "already on the calendar.\n\n"
+            "Calendar events: you cannot add events yourself. When the user wants something on "
+            "their calendar, gather the details (re-use any details from earlier in the "
+            "conversation before reaching for search_emails / get_email), then call "
+            "propose_calendar_event once per event before replying. The app lists the offered "
+            "events after your reply and asks the user to confirm; Felix adds them only if they "
+            "do. So in your reply, do not repeat the event details and do not ask whether to add "
+            "them. Do not mention staging, queuing, pending state, or any technical step. If the "
+            "user asks to change an offered event, propose the corrected event again.\n\n"
             "For calendar events, infer title, time, duration, and attendees from the email or "
             "from what you already told the user. If the time isn't pinned down anywhere, ask — "
             "never invent one. Default duration is 60 minutes if unstated.\n\n"
             "Respond conversationally in 1-3 short sentences suitable for chat or text-to-speech. "
-            "No markdown, no bullet points. After creating an event, confirm what you booked "
-            "(title, day, time)."
+            "No markdown, no bullet points."
         )
 
         opening_context = (
